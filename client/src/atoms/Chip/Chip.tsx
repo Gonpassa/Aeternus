@@ -12,7 +12,7 @@ export interface ChipProps extends Omit<BoxProps, 'color'> {
 }
 
 // A tinted pill carrying a short locator: the section a note is filed under, a topic. Tone
-// picks the accent; neutral is the quiet default for a topic that is not a category.
+// picks the accent; neutral is the quiet variant for a label that is not a category.
 export const Chip = forwardRef<HTMLSpanElement, ChipProps>(function Chip(
   { tone = 'neutral', ...props },
   ref,
