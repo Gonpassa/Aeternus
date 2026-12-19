@@ -29,8 +29,6 @@ export function PassSummary({ tally, heading, onKeepGoing, onStartAgain }: PassS
       label="This sitting"
       catalogNumber=""
       accent="inkBlue"
-      pt="7"
-      pb="9"
     >
       <Stack direction="column" gap="4" pt="1">
         <Text textStyle="cardTitle" color="ink">

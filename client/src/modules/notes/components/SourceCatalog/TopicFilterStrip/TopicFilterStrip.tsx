@@ -40,11 +40,11 @@ export function TopicFilterStrip({ topics, selectedTopicId, onSelect }: TopicFil
                chip shape for every place a Topic is shown. */
             {...TOPIC_CHIP}
             h="auto"
-            // Pressed fills with the same rust the chip is drawn in rather than taking a second
-            // border, so the strip reads as one row with one of its words picked out.
-            bg={pressed ? 'rust' : 'paper'}
+            // Pressed fills solid with the rust the chip is tinted in, so the strip reads as
+            // one row with one of its words picked out.
+            bg={pressed ? 'rust' : 'rust/10'}
             color={pressed ? 'paper' : 'rust'}
-            _hover={{ bg: pressed ? 'rust' : 'paperCard' }}
+            _hover={{ bg: pressed ? 'rust' : 'rust/20' }}
             onClick={() => onSelect(pressed ? null : topic.id)}
           >
             {topic.name}

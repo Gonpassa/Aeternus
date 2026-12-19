@@ -13,8 +13,8 @@ export interface SourceCardProps {
   source: SourceListEntry;
 }
 
-// The catalog's unit: one Source as an index card, kind on the die-cut tab and note count in
-// the catalog number. Both numbers on it are derived per request rather than stored, because
+// The catalog's unit: one Source as a note card, kind on the chip and note count at the
+// header's far end. Both numbers on it are derived per request rather than stored, because
 // the recency of a Source's Literature notes is the only signal that it is active - a Source
 // has no status to show (CONTEXT.md, Source).
 export function SourceCard({ source }: SourceCardProps) {
@@ -32,7 +32,6 @@ export function SourceCard({ source }: SourceCardProps) {
           // been written from, the quieter ink-blue for one still waiting to be.
           accent={read ? 'rust' : 'inkBlue'}
           flex="1"
-          pb="10"
           _hover={{ bg: 'paper' }}
         >
           <Stack direction="column" gap="2" pt="1">

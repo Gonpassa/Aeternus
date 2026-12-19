@@ -1,4 +1,4 @@
-// Fields written straight onto an index card: the blank card capture is written on, the same
+// Fields written straight onto a note card: the blank card capture is written on, the same
 // card reopened for a correction, and the Permanent note composer. Shared rather than copied: `Input` and `Textarea` apply their recipe through `css`,
 // which outranks style props, so every field written on a card needs this same removal.
 export const WRITTEN_ON_CARD = {

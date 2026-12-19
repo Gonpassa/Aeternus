@@ -161,7 +161,7 @@ The unit for a note, replacing v1's index card.
 
 ### Chip
 
-A tinted pill in `{typography.label}`. Neutral (`{colors.subtle}` fill, muted text) for topics; rust, moss or ink-blue at 10% tint with the accent as text for categories.
+A tinted pill in `{typography.label}`: rust, moss or ink-blue at a 10% tint with the accent as text, no border. Topics are rust chips; a note's section is a rust chip (moss or ink-blue as a second category). A neutral chip (`{colors.subtle}` fill, muted text) is the quiet variant for a label that is not a category.
 
 ### Tabs
 

@@ -90,14 +90,9 @@ export function PermanentNoteComposer({
       // itself, and nothing has been filed yet.
       accent="inkBlue"
       label="Permanent note"
-      // No catalog number: a Permanent note is bound to no Source and carries no Locator, so
-      // the corner the card keeps for one stays empty (ADR 0012).
+      // No position: a Permanent note is bound to no Source and carries no Locator, so the
+      // header's far end stays empty (ADR 0012).
       catalogNumber=""
-      // Room for the die-cut tab, which stands proud of the card's top edge: the composer opens
-      // under a row of buttons, and without this the tab touches them.
-      mt="4"
-      pt="6"
-      pb="8"
     >
       <Stack direction="column" gap="3">
         <Controller

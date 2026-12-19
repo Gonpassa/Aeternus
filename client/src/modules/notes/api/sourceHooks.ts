@@ -79,7 +79,7 @@ export const useCreateLiteratureNote = (sourceId: number) => {
     },
     // The filed card is appended to the reading page's cached payload rather than refetched,
     // so the stream grows without a page reload and the capture card keeps the focus it was
-    // just handed. The note's own section joins the tab's suggestions in the same stroke,
+    // just handed. The note's own section joins the chip's suggestions in the same stroke,
     // first, since it is the one the reader is in.
     onSuccess: (note) => {
       queryClient.setQueryData<SourceDetailResponse>(sourceKeys.detail(sourceId), (previous) =>
@@ -180,7 +180,7 @@ export const useUpdateLiteratureNote = (sourceId: number) => {
     mutationFn: ({ noteId, input }) => correctLiteratureNote(noteId, input),
     // The corrected card replaces itself in place: the stream keeps its order, which is the
     // order the notes were written in and never a function of when they were last touched
-    // (#68). A corrected section joins the tab's suggestions as a filed one does.
+    // (#68). A corrected section joins the chip's suggestions as a filed one does.
     onSuccess: (note) => {
       queryClient.setQueryData<SourceDetailResponse>(sourceKeys.detail(sourceId), (previous) => {
         if (!previous) return previous;
@@ -201,7 +201,7 @@ export const useDeleteLiteratureNote = (sourceId: number) => {
     mutationFn: async (noteId) => {
       await apiClient.delete(endpoints.note(noteId));
     },
-    // The card leaves the stream without a reload, and the tab's suggestions are recomputed
+    // The card leaves the stream without a reload, and the chip's suggestions are recomputed
     // from what is left: a section no note uses any more is no longer a suggestion.
     onSuccess: (_result, noteId) => {
       queryClient.setQueryData<SourceDetailResponse>(sourceKeys.detail(sourceId), (previous) => {

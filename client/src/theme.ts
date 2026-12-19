@@ -177,8 +177,6 @@ const config = defineConfig({
           value: '0 2px 6px rgba(40, 30, 15, 0.08), 0 12px 32px rgba(40, 30, 15, 0.16)',
         },
         focusRing: { value: '0 0 0 3px rgba(44, 62, 82, 0.18)' },
-        md: { value: '{shadows.floating}' },
-        lg: { value: '{shadows.floating}' },
       },
     },
     textStyles: {
@@ -224,6 +222,13 @@ const config = defineConfig({
       },
     },
     semanticTokens: {
+      // Chakra's own md and lg are semantic tokens, which a base token of the same name loses
+      // to; the two floating roles are pinned here so every primitive that asks for either
+      // draws the one floating shadow.
+      shadows: {
+        md: { value: '{shadows.floating}' },
+        lg: { value: '{shadows.floating}' },
+      },
       colors: {
         canvas: { value: '{colors.warmWhite}' },
         surface: { value: '{colors.white}' },

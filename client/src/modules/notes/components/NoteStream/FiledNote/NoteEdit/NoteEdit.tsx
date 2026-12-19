@@ -74,8 +74,6 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
       // Ink-blue while it is being written on, as the blank card is: rust on a filed card means
       // an open question, and a card under correction is not making that claim yet.
       accent="inkBlue"
-      pt="6"
-      pb="10"
       label={
         <Controller
           control={control}
@@ -92,7 +90,7 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
               placeholder="Section"
               // Through `css` rather than style props: Input applies its recipe through `css`,
               // which outranks props, so the field would otherwise keep the recipe's box - and
-              // a boxed input in the tab is the one thing a die-cut tab is not.
+              // a boxed input inside a chip would break the chip's pill.
               css={{
                 ...WRITTEN_ON_CARD,
                 width: '9rem',

@@ -17,10 +17,10 @@ import styles from './IconButton.module.css';
 export type IconButtonSize = 'default' | 'xs' | 'sm' | 'lg';
 
 const SQUARE_DIMENSION: Record<IconButtonSize, string> = {
-  xs: '6',
-  sm: '8',
-  default: '9',
-  lg: '10',
+  xs: '7',
+  sm: '9',
+  default: '10',
+  lg: '12',
 };
 
 const ICON_PIXEL_SIZE: Record<IconButtonSize, number> = {

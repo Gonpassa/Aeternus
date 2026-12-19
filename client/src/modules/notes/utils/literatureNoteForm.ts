@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { CreateLiteratureNoteRequest, LiteratureNote } from '@nee3/shared-types';
 
-// The index card's form, shared by the blank card that captures a note and the filed card that
+// The note card's form, shared by the blank card that captures a note and the filed card that
 // corrects one (#73, #83). A correction is held to exactly what capture is held to - the same
 // ceilings, the same Locator rule - so the schema lives here rather than in either component.
 
