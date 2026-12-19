@@ -78,9 +78,8 @@ export function LinkPanel({ fromNoteId, onLink, onClose }: LinkPanelProps) {
       direction="column"
       gap="4"
       w="full"
-      bg="paper"
-      borderWidth="1px"
-      borderColor="borderSoft"
+      bg="subtle"
+      borderRadius="cards"
       p="4"
       aria-label="Link this note"
       role="group"
@@ -109,7 +108,7 @@ export function LinkPanel({ fromNoteId, onLink, onClose }: LinkPanelProps) {
 
       {sameSource.length > 0 && (
         <Stack direction="column" gap="2" w="full">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             From this reading
           </Text>
           {renderCandidates(sameSource)}
@@ -118,7 +117,7 @@ export function LinkPanel({ fromNoteId, onLink, onClose }: LinkPanelProps) {
 
       {topicCandidates.length > 0 && (
         <Stack direction="column" gap="2" w="full">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             Filed under the same Topic
           </Text>
           {renderCandidates(topicCandidates)}
@@ -127,7 +126,7 @@ export function LinkPanel({ fromNoteId, onLink, onClose }: LinkPanelProps) {
 
       {query !== '' && (
         <Stack direction="column" gap="2" w="full">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             Found
           </Text>
           {results.length > 0 ? (

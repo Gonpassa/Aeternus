@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { Topic } from '@nee3/shared-types';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
-import { TOPIC_CHIP } from '../../utils/topicChip.ts';
+import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 
 export interface TopicTagsProps {
   topics: Topic[];
@@ -29,7 +29,7 @@ export function TopicTags({ topics, caption, label = 'Topics', linked = true }: 
   return (
     <Stack direction="row" align="center" gap="2" wrap="wrap">
       {caption && (
-        <Text as="span" textStyle="label" color="inkSoft">
+        <Text as="span" textStyle="label" color="muted">
           {caption}
         </Text>
       )}
@@ -37,23 +37,13 @@ export function TopicTags({ topics, caption, label = 'Topics', linked = true }: 
         {topics.map((topic) => (
           <Text key={topic.id} as="li">
             {linked ? (
-              <Text
-                asChild
-                /* eslint-disable-next-line react/jsx-props-no-spreading -- TOPIC_CHIP is a
-                   shared set of Chakra style props, not forwarded component props. */
-                {...TOPIC_CHIP}
-                display="inline-block"
-                _hover={{ bg: 'rust', color: 'paper' }}
-              >
+              <Chip tone="rust" asChild _hover={{ bg: 'rust', color: 'surface' }}>
                 <Link to="/notes/topics/$topicId" params={{ topicId: String(topic.id) }}>
                   {topic.name}
                 </Link>
-              </Text>
+              </Chip>
             ) : (
-              /* eslint-disable-next-line react/jsx-props-no-spreading -- as above. */
-              <Text as="span" display="inline-block" {...TOPIC_CHIP}>
-                {topic.name}
-              </Text>
+              <Chip tone="rust">{topic.name}</Chip>
             )}
           </Text>
         ))}

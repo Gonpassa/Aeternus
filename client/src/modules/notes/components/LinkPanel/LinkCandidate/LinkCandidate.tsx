@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { LinkTargetCandidate } from '@nee3/shared-types';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
+import { SubCard } from '../../../../../atoms/SubCard/SubCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { noteKindLabel, noteNameplate, openingWords } from '../../../utils/noteLabel.ts';
@@ -37,28 +38,20 @@ export function LinkCandidate({ candidate, fromNoteId, onLink }: LinkCandidatePr
   const { ownReason, otherReason } = attributeReasons(existingLink, fromNoteId);
 
   return (
-    <Stack
-      as="li"
-      direction="column"
-      gap="1"
-      borderLeftWidth="2px"
-      borderLeftColor="borderSoft"
-      pl="3"
-      py="1"
-    >
-      <Text variant="eyebrow" color="inkSoft">
+    <SubCard as="li" display="flex" flexDirection="column" gap="1">
+      <Text variant="eyebrow" color="muted">
         {noteKindLabel(note)}
       </Text>
       <Text textStyle="bodyStrong" color="ink">
         {heading}
       </Text>
       {detail !== null && (
-        <Text textStyle="body" color="inkSoft">
+        <Text textStyle="body" color="muted">
           {detail}
         </Text>
       )}
       {preview !== null && (
-        <Text textStyle="body" color="inkSoft">
+        <Text textStyle="body" color="muted">
           {preview}
         </Text>
       )}
@@ -71,7 +64,7 @@ export function LinkCandidate({ candidate, fromNoteId, onLink }: LinkCandidatePr
         </Text>
       )}
       {ownReason !== null && (
-        <Text textStyle="body" color="inkSoft">
+        <Text textStyle="body" color="muted">
           {ownReason}
         </Text>
       )}
@@ -99,6 +92,6 @@ export function LinkCandidate({ candidate, fromNoteId, onLink }: LinkCandidatePr
           )}
         </Stack>
       )}
-    </Stack>
+    </SubCard>
   );
 }

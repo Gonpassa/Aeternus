@@ -4,7 +4,12 @@ import type {
   CreatePermanentNoteRequest,
   ReviewQueueNote,
 } from '@nee3/shared-types';
+import { CircleHelpIcon, Link2Icon, QuoteIcon, SquarePenIcon, ThumbsUpIcon } from 'lucide-react';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
+import { Chip } from '../../../../../atoms/Chip/Chip.tsx';
+import { IconButton } from '../../../../../atoms/IconButton/IconButton.tsx';
+import { SubCard } from '../../../../../atoms/SubCard/SubCard.tsx';
+import { Tooltip } from '../../../../../atoms/Tooltip/Tooltip.tsx';
 import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
@@ -64,9 +69,10 @@ export function ReviewNoteCard({
         <Stack direction="column" gap="4" pt="2">
           {openQuestion && (
             <Stack align="baseline" justify="space-between" gap="3" wrap="wrap">
-              <Text variant="eyebrow" color="rust">
+              <Chip tone="rust">
+                <CircleHelpIcon size={14} aria-hidden="true" />
                 Open question
-              </Text>
+              </Chip>
               {/* Orthogonal to the Answers: no Answer resolves an open question, and it is
                   usually settled by later reading rather than here, so clearing it is its own
                   quiet action and does not answer anything (CONTEXT.md, Open question). */}
@@ -91,44 +97,37 @@ export function ReviewNoteCard({
           <Text textStyle="body" fontSize="1.1875rem" color="ink" whiteSpace="pre-wrap">
             {note.body}
           </Text>
-          {note.excerpt !== null && (
-            <Stack direction="column" gap="2" align="flex-start">
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                aria-expanded={excerptShown}
-                onClick={() => setExcerptShown(!excerptShown)}
-              >
-                {excerptShown ? "Hide the author's words" : "The author's words"}
-              </Button>
-              {excerptShown && (
-                <Text
-                  textStyle="body"
-                  color="inkSoft"
-                  whiteSpace="pre-wrap"
-                  bg="paper"
-                  borderLeftWidth="3px"
-                  borderLeftColor="rust"
-                  pl="3"
-                  py="2"
-                  w="full"
-                >
-                  {note.excerpt}
-                </Text>
-              )}
-            </Stack>
+          {excerptShown && note.excerpt !== null && (
+            <SubCard>
+              <Text textStyle="body" color="muted" whiteSpace="pre-wrap">
+                {note.excerpt}
+              </Text>
+            </SubCard>
           )}
-          <TopicTags
-            topics={inheritedTopics}
-            caption="From the Source"
-            label="Topics inherited from the Source"
-          />
+          <Stack align="center" justify="space-between" gap="3" wrap="wrap">
+            <TopicTags
+              topics={inheritedTopics}
+              caption="From the Source"
+              label="Topics inherited from the Source"
+            />
+            {note.excerpt !== null && (
+              <Tooltip content={excerptShown ? "Hide the author's words" : "The author's words"}>
+                <IconButton
+                  icon={QuoteIcon}
+                  size="sm"
+                  variant="ghost"
+                  aria-label={excerptShown ? "Hide the author's words" : "The author's words"}
+                  aria-expanded={excerptShown}
+                  onClick={() => setExcerptShown(!excerptShown)}
+                />
+              </Tooltip>
+            )}
+          </Stack>
         </Stack>
       </NoteCard>
 
       <Stack direction="column" gap="3" w="full">
-        <Text variant="eyebrow" color="inkSoft">
+        <Text variant="eyebrow" color="muted">
           Is anything of yours in this?
         </Text>
         {/* The three Answers, side by side and equally weighted: none of them is the right one
@@ -150,6 +149,7 @@ export function ReviewNoteCard({
               }
             }}
           >
+            <ThumbsUpIcon size={16} aria-hidden="true" />
             Nothing of mine here
           </Button>
           <Button
@@ -160,6 +160,7 @@ export function ReviewNoteCard({
               setLinkPanelOpen(true);
             }}
           >
+            <Link2Icon size={16} aria-hidden="true" />
             Link to another note
           </Button>
           <Button
@@ -170,6 +171,7 @@ export function ReviewNoteCard({
               setComposerOpen(true);
             }}
           >
+            <SquarePenIcon size={16} aria-hidden="true" />
             Write a Permanent note from it
           </Button>
         </Stack>

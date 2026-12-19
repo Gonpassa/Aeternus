@@ -124,7 +124,7 @@ export function RenameTopicDialog({
             {topicCarrierLabel(mergeTarget)}). Every carrier ends up wearing “{mergeTarget.name}”,
             and “{topic.name}” leaves the vocabulary.
           </Text>
-          <Text textStyle="label" color="inkSoft">
+          <Text textStyle="label" color="muted">
             No note is deleted.
           </Text>
         </Stack>
@@ -137,7 +137,7 @@ export function RenameTopicDialog({
             maxLength={TOPIC_NAME_MAX}
             placeholder="What is it about?"
           />
-          <Text textStyle="label" color="inkSoft">
+          <Text textStyle="label" color="muted">
             {mergeTarget
               ? `“${mergeTarget.name}” already exists, so renaming merges the two.`
               : `The new name replaces the old one everywhere: ${topicCarrierLabel(topic)}.`}

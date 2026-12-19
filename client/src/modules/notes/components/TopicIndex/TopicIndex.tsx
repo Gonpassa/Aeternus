@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { TopicListEntry } from '@nee3/shared-types';
+import { Card } from '../../../../atoms/Card/Card.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { EmptyState } from '../EmptyState/EmptyState.tsx';
@@ -24,14 +25,14 @@ export function TopicIndex({ topics }: TopicIndexProps) {
   }
 
   return (
-    <Stack as="ul" direction="column" gap="0" listStyleType="none" aria-label="Topics">
+    <Card as="ul" padding="none" listStyleType="none" aria-label="Topics" overflow="hidden">
       {topics.map((topic) => (
         <Stack
           as="li"
           key={topic.id}
           direction="column"
           borderBottomWidth="1px"
-          borderBottomColor="borderSoft"
+          borderBottomColor="line"
           _last={{ borderBottomWidth: 0 }}
         >
           {/* The whole row is the link: a Topic is a place, and a row in an index is one
@@ -43,21 +44,21 @@ export function TopicIndex({ topics }: TopicIndexProps) {
             align="baseline"
             justify="space-between"
             gap="4"
-            px="1"
-            py="3"
-            _hover={{ bg: 'paperCard' }}
+            px="4"
+            py="3.5"
+            _hover={{ bg: 'subtle' }}
           >
             <Link to="/notes/topics/$topicId" params={{ topicId: String(topic.id) }}>
               <Text textStyle="bodyStrong" color="rust">
                 {topic.name}
               </Text>
-              <Text textStyle="label" color="inkSoft" whiteSpace="nowrap">
+              <Text textStyle="label" color="muted" whiteSpace="nowrap">
                 {topicCarrierLabel(topic)}
               </Text>
             </Link>
           </Stack>
         </Stack>
       ))}
-    </Stack>
+    </Card>
   );
 }

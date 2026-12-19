@@ -24,7 +24,7 @@ export function EmptyState({ heading, children, action }: EmptyStateProps) {
           {heading}
         </Heading>
       )}
-      <Text textStyle="body" color="inkSoft">
+      <Text textStyle="body" color="muted">
         {children}
       </Text>
       {action}

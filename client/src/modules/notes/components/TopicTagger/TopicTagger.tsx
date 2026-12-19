@@ -64,7 +64,7 @@ export const TopicTagger = forwardRef<TopicTaggerHandle, TopicTaggerProps>(funct
 
   return (
     <Stack direction="column" gap="2" align="flex-start">
-      <Text as="span" textStyle="label" color="inkSoft">
+      <Text as="span" textStyle="label" color="muted">
         Topics
       </Text>
       {names.length > 0 && (
@@ -106,7 +106,7 @@ export const TopicTagger = forwardRef<TopicTaggerHandle, TopicTaggerProps>(funct
       )}
       {/* The discipline is said here rather than enforced: tag a thing only when it is about
           that thing, and leave it untagged when no word is true of it. */}
-      <Text textStyle="body" fontSize="sm" color="inkSoft">
+      <Text textStyle="body" fontSize="sm" color="muted">
         Optional. A Topic is what this is <em>about</em> - leave it off rather than reach for a
         vague one.
       </Text>

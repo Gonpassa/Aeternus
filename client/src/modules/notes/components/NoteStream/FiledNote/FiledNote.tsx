@@ -5,10 +5,23 @@ import type {
   Topic,
   UpdateLiteratureNoteRequest,
 } from '@nee3/shared-types';
-import { Button } from '../../../../../atoms/Button/Button.tsx';
+import {
+  CircleHelpIcon,
+  EllipsisIcon,
+  Link2Icon,
+  PencilIcon,
+  QuoteIcon,
+  SquarePenIcon,
+  Trash2Icon,
+} from 'lucide-react';
+import { Chip } from '../../../../../atoms/Chip/Chip.tsx';
+import { IconButton } from '../../../../../atoms/IconButton/IconButton.tsx';
+import { Menu } from '../../../../../atoms/Menu/Menu.tsx';
 import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
+import { SubCard } from '../../../../../atoms/SubCard/SubCard.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
+import { Tooltip } from '../../../../../atoms/Tooltip/Tooltip.tsx';
 import { formatLocator, literatureNoteHeading } from '../../../utils/noteLabel.ts';
 import { NoteConnections } from '../../NoteConnections/NoteConnections.tsx';
 import { LinkPanel } from '../../LinkPanel/LinkPanel.tsx';
@@ -91,40 +104,22 @@ export function FiledNote({
     >
       <Stack direction="column" gap="3" pt="1">
         {note.openQuestion && (
-          <Text variant="eyebrow" color="rust">
+          // The badge names the flag in words and in an icon: rust on the marker is not a signal
+          // on its own.
+          <Chip tone="rust" alignSelf="flex-start">
+            <CircleHelpIcon size={14} aria-hidden="true" />
             Open question
-          </Text>
+          </Chip>
         )}
         <Text textStyle="body" color="ink" whiteSpace="pre-wrap">
           {note.body}
         </Text>
-        {note.excerpt !== null && (
-          <Stack direction="column" gap="2" align="flex-start">
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              aria-expanded={excerptShown}
-              onClick={() => setExcerptShown(!excerptShown)}
-            >
-              {excerptShown ? "Hide the author's words" : "The author's words"}
-            </Button>
-            {excerptShown && (
-              <Text
-                textStyle="body"
-                color="inkSoft"
-                whiteSpace="pre-wrap"
-                bg="paper"
-                borderLeftWidth="3px"
-                borderLeftColor="rust"
-                pl="3"
-                py="2"
-                w="full"
-              >
-                {note.excerpt}
-              </Text>
-            )}
-          </Stack>
+        {excerptShown && note.excerpt !== null && (
+          <SubCard>
+            <Text textStyle="body" color="muted" whiteSpace="pre-wrap">
+              {note.excerpt}
+            </Text>
+          </SubCard>
         )}
         {/* Shown as the Source's, and read-only: the card offers no way to tag itself, because
             a Literature note inherits rather than carries (CONTEXT.md, Topic). */}
@@ -133,50 +128,97 @@ export function FiledNote({
           caption="From the Source"
           label="Topics inherited from the Source"
         />
-        {/* Quiet, and at the foot of the card: a filed note is there to be read, and correcting
-            one is the rarer of the two things a reader does with it. */}
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          alignSelf="flex-start"
-          // Named in full for a screen reader: a reading page has one of these per note.
-          aria-label="Edit this note"
-          onClick={() => setCorrecting(true)}
-        >
-          Edit
-        </Button>
 
         {/* What the user has built from this reading, which is the payoff: the inbound group
             on a Literature note is the ideas written from it. */}
         <NoteConnections connections={note.connections} noteId={note.id} />
 
-        {/* The Link affordance sits on the Literature note itself rather than only inside the
-            Permanent note composer: a Link's required reason is the smallest unit of the
-            user's own thought, and a Permanent note is what gets written when that reason
-            outgrows one line (#67, ADR 0015). So the two are offered side by side here. */}
-        {linkActions !== null &&
-          (linkPanelOpen ? (
-            <LinkPanel
-              fromNoteId={note.id}
-              onLink={linkActions.link}
-              onClose={() => setLinkPanelOpen(false)}
-            />
-          ) : (
-            <Button
-              type="button"
-              size="xs"
+        {/* Quiet, at the foot of the card: a filed note is there to be read, and acting on one
+            is the rarer thing. The Link affordance sits on the Literature note itself rather
+            than only inside the Permanent note composer: a Link's required reason is the
+            smallest unit of the user's own thought, and a Permanent note is what gets written
+            when that reason outgrows one line (#67, ADR 0015). So the two are offered side by
+            side here. */}
+        <Stack align="center" gap="1" borderTopWidth="1px" borderTopColor="line" pt="2">
+          {note.excerpt !== null && (
+            <Tooltip content={excerptShown ? "Hide the author's words" : "The author's words"}>
+              <IconButton
+                icon={QuoteIcon}
+                size="sm"
+                variant="ghost"
+                aria-label={excerptShown ? "Hide the author's words" : "The author's words"}
+                aria-expanded={excerptShown}
+                onClick={() => setExcerptShown(!excerptShown)}
+              />
+            </Tooltip>
+          )}
+          {linkActions !== null && (
+            <Tooltip content="Link to another note">
+              <IconButton
+                icon={Link2Icon}
+                size="sm"
+                variant="ghost"
+                aria-label="Link to another note"
+                aria-expanded={linkPanelOpen}
+                onClick={() => {
+                  setComposerOpen(false);
+                  setLinkPanelOpen(true);
+                }}
+              />
+            </Tooltip>
+          )}
+          <Tooltip content="Write a Permanent note">
+            <IconButton
+              icon={SquarePenIcon}
+              size="sm"
               variant="ghost"
-              alignSelf="flex-start"
-              onClick={() => setLinkPanelOpen(true)}
-            >
-              Link to another note
-            </Button>
-          ))}
+              aria-label="Write a Permanent note"
+              aria-expanded={composerOpen}
+              onClick={() => {
+                setLinkPanelOpen(false);
+                setComposerOpen(true);
+              }}
+            />
+          </Tooltip>
+          <Menu
+            trigger={
+              <IconButton
+                icon={EllipsisIcon}
+                size="sm"
+                variant="ghost"
+                aria-label="More about this note"
+                ml="auto"
+              />
+            }
+            items={[
+              {
+                value: 'edit',
+                label: 'Edit this note',
+                icon: PencilIcon,
+                onSelect: () => setCorrecting(true),
+              },
+              {
+                value: 'delete',
+                label: 'Delete this note',
+                icon: Trash2Icon,
+                destructive: true,
+                onSelect: () => setConfirmingDelete(true),
+              },
+            ]}
+          />
+        </Stack>
+
+        {linkActions !== null && linkPanelOpen && (
+          <LinkPanel
+            fromNoteId={note.id}
+            onLink={linkActions.link}
+            onClose={() => setLinkPanelOpen(false)}
+          />
+        )}
 
         {/* The composer is opened from the note that prompted the idea, on the reading page,
             because the user's own thinking happens while reading and not only later (#67). */}
-        {composerOpen ? (
+        {composerOpen && (
           <PermanentNoteComposer
             targetNoteId={note.id}
             targetLabel={literatureNoteHeading({ sourceTitle, ...note })}
@@ -187,18 +229,14 @@ export function FiledNote({
             }}
             onDiscard={() => setComposerOpen(false)}
           />
-        ) : (
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            alignSelf="flex-start"
-            onClick={() => setComposerOpen(true)}
-          >
-            Write a Permanent note
-          </Button>
         )}
       </Stack>
+      <DeleteNoteDialog
+        open={confirmingDelete}
+        locator={formatLocator(note)}
+        onClose={() => setConfirmingDelete(false)}
+        onConfirm={onDelete}
+      />
     </NoteCard>
   );
 }

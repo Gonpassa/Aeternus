@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import type { NoteConnection } from '@nee3/shared-types';
+import { PencilLineIcon, UnlinkIcon } from 'lucide-react';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
+import { IconButton } from '../../../../../atoms/IconButton/IconButton.tsx';
+import { SubCard } from '../../../../../atoms/SubCard/SubCard.tsx';
+import { Tooltip } from '../../../../../atoms/Tooltip/Tooltip.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { useNoteConnections } from '../../../api/noteHooks.ts';
@@ -49,30 +53,22 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
   const editable = !nested && actions !== null;
 
   return (
-    <Stack
-      as="li"
-      direction="column"
-      gap="1"
-      borderLeftWidth="2px"
-      borderLeftColor="borderSoft"
-      pl="3"
-      py="1"
-    >
-      <Text variant="eyebrow" color="inkSoft">
+    <SubCard as="li" display="flex" flexDirection="column" gap="1">
+      <Text variant="eyebrow" color="muted">
         {noteKindLabel(other)}
       </Text>
       <Text textStyle="bodyStrong" color="ink">
         {heading}
       </Text>
       {detail !== null && (
-        <Text textStyle="body" color="inkSoft">
+        <Text textStyle="body" color="muted">
           {detail}
         </Text>
       )}
       {otherReason !== null && (
         <>
           {bothEnds && (
-            <Text variant="eyebrow" color="inkSoft">
+            <Text variant="eyebrow" color="muted">
               Its reason
             </Text>
           )}
@@ -84,7 +80,7 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
       {ownReason !== null && (
         <>
           {bothEnds && (
-            <Text variant="eyebrow" color="inkSoft">
+            <Text variant="eyebrow" color="muted">
               This note&apos;s reason
             </Text>
           )}
@@ -102,7 +98,7 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
               onCancel={() => setEditingReason(false)}
             />
           ) : (
-            <Text textStyle="body" color="inkSoft">
+            <Text textStyle="body" color="muted">
               {ownReason}
             </Text>
           )}
@@ -112,18 +108,25 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
       {editable && !editingReason && (
         <Stack align="center" gap="3" wrap="wrap">
           {ownReason !== null && (
-            <Button type="button" size="xs" variant="ghost" onClick={() => setEditingReason(true)}>
-              Rewrite the reason
-            </Button>
+            <Tooltip content="Rewrite the reason">
+              <IconButton
+                icon={PencilLineIcon}
+                size="sm"
+                variant="ghost"
+                aria-label="Rewrite the reason"
+                onClick={() => setEditingReason(true)}
+              />
+            </Tooltip>
           )}
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            onClick={() => setConfirmingRemoval(true)}
-          >
-            Remove this Link
-          </Button>
+          <Tooltip content="Remove this Link">
+            <IconButton
+              icon={UnlinkIcon}
+              size="sm"
+              variant="ghost"
+              aria-label="Remove this Link"
+              onClick={() => setConfirmingRemoval(true)}
+            />
+          </Tooltip>
         </Stack>
       )}
 
@@ -155,6 +158,6 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
           onConfirm={() => actions.removeLink(link.id)}
         />
       )}
-    </Stack>
+    </SubCard>
   );
 }

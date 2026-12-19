@@ -32,7 +32,7 @@ export function SourceCard({ source }: SourceCardProps) {
           // been written from, the quieter ink-blue for one still waiting to be.
           accent={read ? 'rust' : 'inkBlue'}
           flex="1"
-          _hover={{ bg: 'paper' }}
+          _hover={{ bg: 'subtle' }}
         >
           <Stack direction="column" gap="2" pt="1">
             <Heading as="h2" variant="card">
@@ -41,7 +41,7 @@ export function SourceCard({ source }: SourceCardProps) {
             {/* No "No author" placeholder: a Source without one is not missing anything, so
                 the line is simply absent rather than reporting its own absence. */}
             {source.author && (
-              <Text textStyle="body" color="inkSoft">
+              <Text textStyle="body" color="muted">
                 {source.author}
               </Text>
             )}
@@ -51,7 +51,7 @@ export function SourceCard({ source }: SourceCardProps) {
                 the Source - the Topic view is reached from a tag that stands on its own, on
                 the Source header or on a filed note (#88). */}
             <TopicTags topics={source.topics} label={`Topics on ${source.title}`} linked={false} />
-            <Text textStyle="label" color="inkSoft" mt="2">
+            <Text textStyle="label" color="muted" mt="2">
               {lastNoteLabel(source.lastNoteAt)}
             </Text>
           </Stack>

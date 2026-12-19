@@ -17,7 +17,7 @@ export function TopicSourceRow({ source }: TopicSourceRowProps) {
       as="li"
       direction="column"
       borderBottomWidth="1px"
-      borderBottomColor="borderSoft"
+      borderBottomColor="line"
       _last={{ borderBottomWidth: 0 }}
     >
       <Stack
@@ -26,9 +26,9 @@ export function TopicSourceRow({ source }: TopicSourceRowProps) {
         align="baseline"
         justify="space-between"
         gap="4"
-        px="1"
-        py="3"
-        _hover={{ bg: 'paperCard' }}
+        px="4"
+        py="3.5"
+        _hover={{ bg: 'subtle' }}
       >
         <Link to="/notes/read/$sourceId" params={{ sourceId: String(source.id) }}>
           <Stack direction="column" gap="1">
@@ -37,12 +37,12 @@ export function TopicSourceRow({ source }: TopicSourceRowProps) {
             </Text>
             {/* No "No author" placeholder: a Source without one is not missing anything. */}
             {source.author && (
-              <Text textStyle="body" color="inkSoft">
+              <Text textStyle="body" color="muted">
                 {source.author}
               </Text>
             )}
           </Stack>
-          <Text textStyle="label" color="inkSoft" whiteSpace="nowrap">
+          <Text textStyle="label" color="muted" whiteSpace="nowrap">
             {SOURCE_KIND_LABEL[source.kind]}
           </Text>
         </Link>

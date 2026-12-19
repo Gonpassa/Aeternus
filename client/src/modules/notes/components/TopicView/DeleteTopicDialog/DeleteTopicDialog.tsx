@@ -53,7 +53,7 @@ export function DeleteTopicDialog({ open, topic, onClose, onConfirm }: DeleteTop
           “{topic.name}” leaves the vocabulary and comes off every carrier that wore it:{' '}
           {topicCarrierLabel(topic)}.
         </Text>
-        <Text textStyle="label" color="inkSoft">
+        <Text textStyle="label" color="muted">
           No note and no Source is deleted - they keep every other Topic they wear.
         </Text>
       </Stack>

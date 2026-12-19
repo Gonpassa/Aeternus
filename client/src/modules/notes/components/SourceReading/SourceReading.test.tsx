@@ -261,11 +261,13 @@ describe('SourceReading', () => {
     const onDeleteNote = vi.fn().mockResolvedValue(undefined);
     renderPage({ notes: [note({ id: 11 })], onCorrectNote, onDeleteNote });
 
-    await user.click(screen.getByRole('button', { name: 'Edit this note' }));
+    await user.click(screen.getByRole('button', { name: 'More about this note' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(onCorrectNote).toHaveBeenCalledWith(11, expect.objectContaining({ section: 'Ch. 3' }));
 
-    await user.click(screen.getByRole('button', { name: 'Edit this note' }));
+    await user.click(screen.getByRole('button', { name: 'More about this note' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
     await user.click(screen.getByRole('button', { name: 'Delete this note' }));
     await user.click(screen.getByRole('button', { name: 'Delete note' }));
     expect(onDeleteNote).toHaveBeenCalledWith(11);

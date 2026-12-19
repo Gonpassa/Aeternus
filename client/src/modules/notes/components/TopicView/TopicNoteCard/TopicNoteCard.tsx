@@ -14,7 +14,7 @@ export interface TopicNoteCardProps {
 // the list is in rather than a score, and the most connected note is already at the top (#88).
 export function TopicNoteCard({ note }: TopicNoteCardProps) {
   return (
-    <Card as="li" variant="railed">
+    <Card as="li" padding="md">
       <Stack direction="column" gap="2">
         <Heading as="h3" variant="card">
           {note.title}
@@ -24,7 +24,7 @@ export function TopicNoteCard({ note }: TopicNoteCardProps) {
         <Text textStyle="body" color="ink" whiteSpace="pre-wrap">
           {note.body}
         </Text>
-        <Text textStyle="label" color="inkSoft">
+        <Text textStyle="label" color="muted">
           {countLabel(note.linkCount, 'Link', 'Links')}
         </Text>
       </Stack>

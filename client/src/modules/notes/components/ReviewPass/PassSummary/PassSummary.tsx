@@ -35,11 +35,11 @@ export function PassSummary({ tally, heading, onKeepGoing, onStartAgain }: PassS
           {heading}
         </Text>
         {harvest !== null ? (
-          <Text textStyle="body" color="inkSoft">
+          <Text textStyle="body" color="muted">
             {harvest}
           </Text>
         ) : (
-          <Text textStyle="body" color="inkSoft">
+          <Text textStyle="body" color="muted">
             Nothing came of this one, which is its own kind of answer.
           </Text>
         )}
