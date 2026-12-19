@@ -33,6 +33,8 @@ export function DreamTimeline({ dreams }: DreamTimelineProps) {
                 borderColor="line"
                 _first={{ borderTopWidth: '0' }}
                 _hover={{ bg: 'subtle' }}
+                // The month Card clips overflow, so the ring is drawn inside the row.
+                _focusVisible={{ bg: 'subtle', outlineOffset: '-2px' }}
               >
                 <Link to="/dreams/$dreamId" params={{ dreamId: String(dream.id) }}>
                   <Stack direction="column" align="center" gap="0" minW="3rem">

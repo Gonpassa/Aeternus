@@ -7,14 +7,12 @@ import { Heading } from '../atoms/Heading/Heading.tsx';
 import { Text } from '../atoms/Text/Text.tsx';
 
 const formatDateLine = (date: Date): string =>
-  date
-    .toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-    .toUpperCase();
+  date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 
 export function Dashboard() {
   const { user } = useAuth();

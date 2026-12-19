@@ -36,6 +36,8 @@ export function EntryTimeline({ entries }: EntryTimelineProps) {
                 borderColor="line"
                 _first={{ borderTopWidth: '0' }}
                 _hover={{ bg: 'subtle' }}
+                // The month Card clips overflow, so the ring is drawn inside the row.
+                _focusVisible={{ bg: 'subtle', outlineOffset: '-2px' }}
               >
                 <Link to="/journal/$entryId" params={{ entryId: String(entry.id) }}>
                   <Stack direction="column" align="center" gap="0" minW="3rem">

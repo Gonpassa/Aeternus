@@ -26,7 +26,7 @@ Ink-blue, moss and rust stay as the accents; rust remains a spice.
 
 | Token              | Value     | Use                                                              |
 | ------------------ | --------- | ---------------------------------------------------------------- |
-| `{colors.canvas}`  | `#FAF7F2` | App background, the sidebar, the journal page.                   |
+| `{colors.canvas}`  | `#FAF7F2` | App background and the sidebar.                                  |
 | `{colors.surface}` | `#FFFFFF` | Cards, inputs, selects, dialogs, popovers, the active tab pill.  |
 | `{colors.subtle}`  | `#F3EEE6` | Hover fills, the Tabs track, neutral chips, pill counts at rest. |
 | `{colors.line}`    | `#E6DFD2` | Hairlines, card and input borders, the sidebar's right edge.     |
@@ -107,11 +107,11 @@ At and above `md` it is a full vertical sidebar.
 
 ## Elevation & Depth
 
-| Level              | Treatment                                         | Use                                                         |
-| ------------------ | ------------------------------------------------- | ----------------------------------------------------------- |
-| Level 0 — Flat     | No shadow.                                        | Canvas, the journal page, inputs, the sidebar.              |
-| Level 1 — Card     | `shadows.card` over a 1px `{colors.line}` border. | Cards, note cards, the active tab pill.                     |
-| Level 2 — Floating | `shadows.floating`.                               | Dialogs, drawers, select menus, popovers, suggestion lists. |
+| Level              | Treatment                                         | Use                                                             |
+| ------------------ | ------------------------------------------------- | --------------------------------------------------------------- |
+| Level 0 — Flat     | No shadow.                                        | Canvas, inputs, the sidebar.                                    |
+| Level 1 — Card     | `shadows.card` over a 1px `{colors.line}` border. | Cards, the journal entry page, note cards, the active tab pill. |
+| Level 2 — Floating | `shadows.floating`.                               | Dialogs, drawers, select menus, popovers, suggestion lists.     |
 
 Cards do not lift or change shadow on hover; a hover state is a `{colors.subtle}` fill or a border change.
 
