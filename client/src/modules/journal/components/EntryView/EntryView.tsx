@@ -13,14 +13,14 @@ export interface EntryViewProps {
 
 export function EntryView({ entry }: EntryViewProps) {
   return (
-    <Card as="article" variant="railed" maxW="4xl">
-      <Text variant="eyebrow" letterSpacing="wide" color="inkSoft">
+    <Card as="article" maxW="4xl" p="8">
+      <Text variant="eyebrow" color="muted">
         {entry.date}
       </Text>
       <Heading as="h1" variant="page">
         {entry.title}
       </Heading>
-      <Stack mt="1" align="center" gap="1.5" textStyle="label" color="inkSoft">
+      <Stack mt="1" align="center" gap="1.5" textStyle="label" color="muted">
         <Dot size="2.5" color={MOOD_DOT_COLOR[entry.primaryMood]} />
         {MOOD_LABEL[entry.primaryMood]}
         {entry.specificEmotion && <> &middot; {entry.specificEmotion}</>}

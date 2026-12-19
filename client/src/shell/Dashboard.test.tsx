@@ -49,10 +49,7 @@ describe('Dashboard', () => {
     render(<Dashboard />);
 
     expect(screen.getAllByText('Journal').length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: '+ New entry' })).toHaveAttribute(
-      'href',
-      '/journal/new',
-    );
+    expect(screen.getByRole('link', { name: 'New entry' })).toHaveAttribute('href', '/journal/new');
   });
 
   it('shows the empty-state CTA for a zero-entry user', () => {

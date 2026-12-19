@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router';
 import type { Dream } from '@nee3/shared-types';
 import { excerpt } from '../../../../utils/textUtils.ts';
 import { groupByMonth, dayLabel } from '../../../../utils/dateGrouping.ts';
+import { Card } from '../../../../atoms/Card/Card.tsx';
+import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 
@@ -16,22 +18,25 @@ export function DreamTimeline({ dreams }: DreamTimelineProps) {
     <Stack direction="column" gap="8">
       {groups.map(([month, monthDreams]) => (
         <Stack key={month} direction="column" gap="0">
-          <Text textStyle="label" color="rust" mb="3">
+          <Chip tone="moss" mb="3" alignSelf="flex-start">
             {month}
-          </Text>
-          <Stack direction="column" borderTopWidth="1px" borderColor="line">
+          </Chip>
+          <Card padding="none" overflow="hidden">
             {monthDreams.map((dream) => (
               <Stack
                 asChild
                 key={dream.id}
                 gap="4"
+                px="5"
                 py="4"
-                borderBottomWidth="1px"
+                borderTopWidth="1px"
                 borderColor="line"
+                _first={{ borderTopWidth: '0' }}
+                _hover={{ bg: 'subtle' }}
               >
                 <Link to="/dreams/$dreamId" params={{ dreamId: String(dream.id) }}>
                   <Stack direction="column" align="center" gap="0" minW="3rem">
-                    <Text textStyle="label" color="inkSoft" fontSize="1.5rem" lineHeight="1">
+                    <Text textStyle="label" color="muted" fontSize="1.5rem" lineHeight="1">
                       {dayLabel(dream.date)}
                     </Text>
                   </Stack>
@@ -41,7 +46,7 @@ export function DreamTimeline({ dreams }: DreamTimelineProps) {
                 </Link>
               </Stack>
             ))}
-          </Stack>
+          </Card>
         </Stack>
       ))}
     </Stack>

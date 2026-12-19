@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Trash2, X } from 'lucide-react';
 import type { AnchorWithAttachments } from '@nee3/shared-types';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
+import { Card } from '../../../../../atoms/Card/Card.tsx';
 import { Dot } from '../../../../../atoms/Dot/Dot.tsx';
 import { IconButton } from '../../../../../atoms/IconButton/IconButton.tsx';
-import { RuledNote } from '../../../../../atoms/RuledNote/RuledNote.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { VocabularyInput } from '../../../../../atoms/VocabularyInput/VocabularyInput.tsx';
@@ -63,7 +63,14 @@ export function MarginNote({ anchor, excerpt }: MarginNoteProps) {
   }, [active]);
 
   return (
-    <RuledNote ref={noteRef} rule={active ? 'rust' : 'hairline'}>
+    <Card
+      ref={noteRef}
+      padding="sm"
+      // The rust edge is the active Anchor's colour; a resting note sits flat with no shadow.
+      borderColor={active ? 'rust' : 'line'}
+      boxShadow={active ? 'card' : 'none'}
+      transition="border-color 150ms ease"
+    >
       <Button
         type="button"
         variant="ghost"
@@ -75,7 +82,7 @@ export function MarginNote({ anchor, excerpt }: MarginNoteProps) {
         textAlign="left"
         textStyle="label"
         fontWeight="normal"
-        color="inkSoft"
+        color="muted"
         _hover={{ color: 'ink', bg: 'transparent' }}
         aria-label={`Highlight anchored passage ${truncateExcerpt(excerpt)}`}
         onClick={() => toggleAnchor(anchor.id)}
@@ -195,6 +202,6 @@ export function MarginNote({ anchor, excerpt }: MarginNoteProps) {
         onClose={() => setRemoveDialogOpen(false)}
         onConfirm={() => removeNote(anchor.id)}
       />
-    </RuledNote>
+    </Card>
   );
 }

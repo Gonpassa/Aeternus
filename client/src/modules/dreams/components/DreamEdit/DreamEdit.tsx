@@ -113,7 +113,7 @@ export function DreamEdit({ dream, anchors, onSaved, onCancel }: DreamEditProps)
           },
         }}
       >
-        <Text fontFamily="body" color="inkSoft">
+        <Text color="muted">
           The text you removed carried {countLabel(missingAnchors.length, 'anchor', 'anchors')} with{' '}
           {countLabel(lostBeatsCount, 'emotional beat', 'emotional beats')},{' '}
           {countLabel(lostSymbolTagsCount, 'symbol tag', 'symbol tags')} and{' '}

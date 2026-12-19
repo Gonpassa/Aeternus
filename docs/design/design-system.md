@@ -144,7 +144,7 @@ Chakra's own `md` resolves to controls and `lg`/`xl` to cards, so a primitive th
 - Focus: `{colors.inkBlue}` border and a soft 3px ink-blue halo. Invalid: rust border.
 - Labels are `{typography.label}`, sit above the field, and are never the placeholder alone.
 - Select carries a chevron; its menu is a floating, card-radius panel and a highlighted item fills `{colors.subtle}`.
-- The `title` input variant stays a ruled line in Fraunces for page titles.
+- The `title` input variant stays a single hairline under a Fraunces title; the journal entry page has no other ruled lines.
 
 ### Card
 
@@ -198,9 +198,9 @@ A small filled dot instead of an emoji, with a text label on hover and focus.
 
 ## Motion
 
-Minimal and functional: 150-200ms ease on hover and focus. The journal page's ruled-line draw-in is unchanged.
+Minimal and functional: 150-200ms ease on hover and focus.
 Click-feedback ripples on interactive controls stay, scoped to confirming a click.
-`prefers-reduced-motion` disables the draw-in, the ripple and transitions.
+`prefers-reduced-motion` disables the ripple and transitions.
 
 ## Accessibility Floor
 

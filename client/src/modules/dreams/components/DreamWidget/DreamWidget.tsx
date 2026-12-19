@@ -2,7 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { useDreamSummary } from '../../api/dreamHooks.ts';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
 import { excerpt } from '../../../../utils/textUtils.ts';
-import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
+import { Card } from '../../../../atoms/Card/Card.tsx';
+import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
@@ -19,7 +20,10 @@ export function DreamWidget() {
   const { data, isPending } = useDreamSummary(asOf);
 
   return (
-    <NoteCard label="Dream Journal" catalogNumber="No. 002" accent="moss">
+    <Card p="5">
+      <Chip tone="moss" mb="4">
+        Dream Journal
+      </Chip>
       {isPending ? (
         <LoadingGate w="full" minH="120px" size="sm" />
       ) : (
@@ -54,12 +58,12 @@ export function DreamWidget() {
               borderTopWidth={{ base: '1px', md: '0' }}
               borderColor="line"
             >
-              <Text textStyle="label" color="inkSoft">
+              <Text textStyle="label" color="muted">
                 See also
               </Text>
               <Stack asChild direction="column" gap="1" align="flex-start">
                 <Link to="/dreams/$dreamId" params={{ dreamId: String(data.reEncounter.id) }}>
-                  <Text textStyle="label" color="inkSoft">
+                  <Text textStyle="label" color="muted">
                     {dreamAgePhrase(data.reEncounter.date)}
                   </Text>
                   <Text textStyle="body" color="ink">
@@ -71,6 +75,6 @@ export function DreamWidget() {
           )}
         </Stack>
       )}
-    </NoteCard>
+    </Card>
   );
 }

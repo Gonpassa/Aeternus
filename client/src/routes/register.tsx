@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { AxiosError } from 'axios';
 import { useAuth } from '../shell/AuthProvider.tsx';
 import { Button } from '../atoms/Button/Button.tsx';
+import { Card } from '../atoms/Card/Card.tsx';
 import { PageContainer } from '../atoms/PageContainer/PageContainer.tsx';
 import { Heading } from '../atoms/Heading/Heading.tsx';
 import { Stack } from '../atoms/Stack/Stack.tsx';
@@ -56,42 +57,22 @@ function RegisterPage() {
       <Heading as="h1" mb="4" variant="page">
         Register
       </Heading>
-      <Stack as="form" direction="column" gap="3" onSubmit={handleSubmit(onValid)}>
-        <FormField
-          control={control}
-          name="username"
-          label="Username"
-          borderColor="gray.300"
-          p="2"
-        />
-        <FormField
-          control={control}
-          name="email"
-          label="Email"
-          type="email"
-          borderColor="gray.300"
-          p="2"
-        />
-        <FormField
-          control={control}
-          name="password"
-          label="Password"
-          type="password"
-          borderColor="gray.300"
-          p="2"
-        />
-        <FormField
-          control={control}
-          name="confirmPassword"
-          label="Confirm password"
-          type="password"
-          borderColor="gray.300"
-          p="2"
-        />
-        <Button type="submit" bg="black" p="2" color="white" loading={isSubmitting}>
-          Register
-        </Button>
-      </Stack>
+      <Card p="6">
+        <Stack as="form" direction="column" gap="3" onSubmit={handleSubmit(onValid)}>
+          <FormField control={control} name="username" label="Username" />
+          <FormField control={control} name="email" label="Email" type="email" />
+          <FormField control={control} name="password" label="Password" type="password" />
+          <FormField
+            control={control}
+            name="confirmPassword"
+            label="Confirm password"
+            type="password"
+          />
+          <Button type="submit" mt="2" loading={isSubmitting}>
+            Register
+          </Button>
+        </Stack>
+      </Card>
     </PageContainer>
   );
 }

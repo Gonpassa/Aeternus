@@ -3,8 +3,8 @@ import { format } from 'date-fns';
 import type { AnalysisPass, AnalysisPassType, AnchorWithAttachments } from '@nee3/shared-types';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
 import { Card } from '../../../../../atoms/Card/Card.tsx';
+import { Chip } from '../../../../../atoms/Chip/Chip.tsx';
 import { Heading } from '../../../../../atoms/Heading/Heading.tsx';
-import { RuledNote } from '../../../../../atoms/RuledNote/RuledNote.tsx';
 import { Select } from '../../../../../atoms/Select/Select.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Tab } from '../../../../../atoms/Tab/Tab.tsx';
@@ -100,7 +100,7 @@ export function AnalysisSection({
       <Heading as="h2" variant="section" mb="1">
         Analysis
       </Heading>
-      <Text textStyle="label" color="inkSoft" mb="5">
+      <Text textStyle="label" color="muted" mb="5">
         Append-only - a record of how understanding evolved
       </Text>
 
@@ -112,27 +112,30 @@ export function AnalysisSection({
         <Tab value="analytic" label="Analytic" />
         <Tab value="synthetic" label="Synthetic" />
       </Tabs>
-      <Text textStyle="label" color="inkSoft" mt="2" mb="6">
+      <Text textStyle="label" color="muted" mt="2" mb="6">
         {TAB_DESCRIPTIONS[tab]}
       </Text>
 
       {visiblePasses.map((pass) => (
-        <RuledNote key={pass.id} rule={pass.type === 'analytic' ? 'inkBlue' : 'moss'} mb="6">
-          <Stack direction="row" gap="3" align="baseline" mb="1">
-            <Text as="span" textStyle="label" color="inkSoft">
+        <Card key={pass.id} padding="sm" mb="4">
+          <Stack direction="row" gap="3" align="center" mb="2">
+            <Chip tone={pass.type === 'analytic' ? 'inkBlue' : 'moss'}>
+              {pass.type === 'analytic' ? 'Analytic' : 'Synthetic'}
+            </Chip>
+            <Text as="span" textStyle="label" color="muted">
               {format(new Date(pass.createdAt), 'MMM d, yyyy')}
             </Text>
             {pass.anchorId !== null && (
-              <Text as="span" textStyle="label" color="inkSoft">
+              <Text as="span" textStyle="label" color="muted">
                 “{truncateExcerpt(excerpts[pass.anchorId] ?? '', 30)}”
               </Text>
             )}
           </Stack>
           <Text textStyle="body">{pass.content}</Text>
-        </RuledNote>
+        </Card>
       ))}
       {visiblePasses.length === 0 && (
-        <Text textStyle="body" color="inkSoft" fontStyle="italic" mb="6">
+        <Text textStyle="body" color="muted" fontStyle="italic" mb="6">
           No {tab} passes yet.
         </Text>
       )}
