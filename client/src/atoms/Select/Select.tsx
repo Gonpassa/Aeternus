@@ -97,9 +97,11 @@ export function Select<TOption extends SelectOption>({
           gap="2"
           borderWidth="1px"
           borderColor={invalid ? 'rust' : 'line'}
-          bg="transparent"
+          borderRadius="controls"
+          bg="surface"
           px="3"
-          py="2"
+          py="2.5"
+          _focusVisible={{ borderColor: 'inkBlue', boxShadow: 'focusRing', outline: 'none' }}
           textStyle="label"
           whiteSpace="nowrap"
         >
@@ -135,7 +137,7 @@ export function Select<TOption extends SelectOption>({
               so the chevron can turn on `_open` alone. It is the atom's, not the
               caller's: every select points the same way at the same size. */}
           <ChakraSelect.Indicator
-            color="inkSoft"
+            color="muted"
             transition="transform 150ms"
             _open={{ transform: 'rotate(180deg)' }}
           >
@@ -146,12 +148,12 @@ export function Select<TOption extends SelectOption>({
       <Portal>
         <ChakraSelect.Positioner>
           <ChakraSelect.Content
-            bg="paperCard"
+            bg="surface"
             borderWidth="1px"
             borderColor="line"
-            borderRadius="md"
-            boxShadow="md"
-            p="1"
+            borderRadius="cards"
+            boxShadow="floating"
+            p="1.5"
             css={{ scrollbarGutter: 'stable' }}
           >
             {items.map((item) => (
@@ -166,7 +168,8 @@ export function Select<TOption extends SelectOption>({
                 py="1.5"
                 textStyle="label"
                 color="ink"
-                _highlighted={{ bg: 'line/60' }}
+                borderRadius="controls"
+                _highlighted={{ bg: 'subtle' }}
               >
                 {/* Ark renders the item text as a span, but a slot is free to hand back a
                     block-level row, so `asChild` swaps in a div and keeps the nesting valid. */}

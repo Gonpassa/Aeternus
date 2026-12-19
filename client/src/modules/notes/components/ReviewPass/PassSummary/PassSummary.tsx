@@ -1,5 +1,5 @@
 import { Button } from '../../../../../atoms/Button/Button.tsx';
-import { IndexCard } from '../../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { harvestLine, type SittingTally } from '../ReviewPass.utils.ts';
@@ -23,14 +23,12 @@ export function PassSummary({ tally, heading, onKeepGoing, onStartAgain }: PassS
   const harvest = harvestLine(tally);
 
   return (
-    <IndexCard
+    <NoteCard
       as="section"
       aria-label={heading}
       label="This sitting"
       catalogNumber=""
       accent="inkBlue"
-      pt="7"
-      pb="9"
     >
       <Stack direction="column" gap="4" pt="1">
         <Text textStyle="cardTitle" color="ink">
@@ -56,6 +54,6 @@ export function PassSummary({ tally, heading, onKeepGoing, onStartAgain }: PassS
           </Button>
         </Stack>
       </Stack>
-    </IndexCard>
+    </NoteCard>
   );
 }

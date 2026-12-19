@@ -5,7 +5,7 @@ import type {
   ReviewQueueNote,
 } from '@nee3/shared-types';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
-import { IndexCard } from '../../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { formatLocator, literatureNoteHeading } from '../../../utils/noteLabel.ts';
@@ -51,17 +51,15 @@ export function ReviewNoteCard({
 
   return (
     <Stack direction="column" gap="4" w="full">
-      <IndexCard
+      <NoteCard
         as="article"
         aria-label={heading}
         // The Source labels the card, because that is what the user is being reminded they
-        // were reading; the Locator keeps the corner it keeps everywhere else.
+        // were reading; the Locator keeps the far end of the header it keeps everywhere else.
         label={sourceTitle}
         catalogNumber={formatLocator(note)}
         accent={openQuestion ? 'rust' : 'moss'}
         minH="18rem"
-        pt="8"
-        pb="12"
       >
         <Stack direction="column" gap="4" pt="2">
           {openQuestion && (
@@ -127,7 +125,7 @@ export function ReviewNoteCard({
             label="Topics inherited from the Source"
           />
         </Stack>
-      </IndexCard>
+      </NoteCard>
 
       <Stack direction="column" gap="3" w="full">
         <Text variant="eyebrow" color="inkSoft">

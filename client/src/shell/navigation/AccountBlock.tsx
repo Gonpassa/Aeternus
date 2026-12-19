@@ -19,12 +19,10 @@ export function AccountBlock({ onLinkClick }: { onLinkClick?: () => void }) {
   };
 
   return (
-    <Stack direction="column" textStyle="label" color="paper/45" lineHeight="tall">
+    <Stack direction="column" textStyle="label" color="muted" lineHeight="tall">
       {user ? (
         <Stack direction="column" align="flex-start" gap="2">
-          <Text color="paper/70" textTransform="uppercase" letterSpacing="wide">
-            {user.username}
-          </Text>
+          <Text color="ink">{user.username}</Text>
           <Link to="/" onClick={handleLogout}>
             Log out
           </Link>

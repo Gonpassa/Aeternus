@@ -70,11 +70,11 @@ export function Dialog({
         <ChakraDialog.Backdrop bg="blackAlpha.600" />
         <ChakraDialog.Positioner>
           <ChakraDialog.Content
-            bg="paperCard"
+            bg="surface"
             borderWidth="1px"
             borderColor="line"
-            borderRadius="md"
-            boxShadow="lg"
+            borderRadius="cards"
+            boxShadow="floating"
             maxW={MAX_WIDTH_BY_VARIANT[variant]}
             p="6"
           >

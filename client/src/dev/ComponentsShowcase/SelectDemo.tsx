@@ -37,14 +37,14 @@ export function SelectDemo() {
     <Section title="Select" description="single-value select built on Ark UI">
       <Stack direction="column" align="start" gap="6">
         <Stack direction="column" align="start" gap="1">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             labels only, one option disabled
           </Text>
           <Select aria-label="Mood" items={MOODS} value={mood} onChange={setMood} />
         </Stack>
 
         <Stack direction="column" align="start" gap="1">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             itemSlot, for a row with subtext
           </Text>
           <Select
@@ -55,7 +55,7 @@ export function SelectDemo() {
             itemSlot={(item) => (
               <Stack direction="column" align="start" gap="0">
                 <Text as="span">{item.label}</Text>
-                <Text as="span" variant="eyebrow" color="inkSoft">
+                <Text as="span" variant="eyebrow" color="muted">
                   {item.hint}
                 </Text>
               </Stack>
@@ -64,14 +64,14 @@ export function SelectDemo() {
         </Stack>
 
         <Stack direction="column" align="start" gap="1">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             options of differing width - the trigger holds the widest
           </Text>
           <Select aria-label="Month" items={MONTHS} value={month} onChange={setMonth} />
         </Stack>
 
         <Stack direction="column" align="start" gap="1">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             placeholder, with nothing selected
           </Text>
           <Select
@@ -84,7 +84,7 @@ export function SelectDemo() {
         </Stack>
 
         <Stack direction="column" align="start" gap="1">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             showLabel, for a select that has to carry its own name
           </Text>
           <Select
@@ -98,7 +98,7 @@ export function SelectDemo() {
         </Stack>
 
         <Stack direction="column" align="start" gap="1">
-          <Text variant="eyebrow" color="inkSoft">
+          <Text variant="eyebrow" color="muted">
             invalid, bordered in the error accent
           </Text>
           <Select

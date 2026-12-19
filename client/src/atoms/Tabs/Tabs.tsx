@@ -22,8 +22,8 @@ export interface TabsProps {
   children: ReactNode;
 }
 
-// A row of mono uppercase labels sitting on a hairline rule, the active one underlined in
-// rust. Switches between views, unlike ToggleButtonGroup, which picks a form value with
+// A segmented row of pills on a tinted track, the active one lifted onto a white pill.
+// Switches between views, unlike ToggleButtonGroup, which picks a form value with
 // button-styled options. Controlled, and composed from `Tab` children:
 //
 //   <Tabs value={tab} onChange={setTab} aria-label="Analysis mode">
@@ -86,9 +86,11 @@ export function Tabs({ value, onChange, 'aria-label': ariaLabel, children }: Tab
       <Flex
         role="tablist"
         aria-label={ariaLabel}
-        gap="6"
-        borderBottomWidth="1px"
-        borderBottomColor="line"
+        gap="1"
+        alignSelf="flex-start"
+        p="1"
+        borderRadius="pills"
+        bg="subtle"
         onKeyDown={handleKeyDown}
       >
         {children}

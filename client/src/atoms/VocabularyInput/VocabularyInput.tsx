@@ -98,11 +98,11 @@ export function VocabularyInput({
           right="0"
           mt="1"
           zIndex="dropdown"
-          bg="paperCard"
+          bg="surface"
           borderWidth="1px"
           borderColor="line"
-          borderRadius="md"
-          boxShadow="md"
+          borderRadius="controls"
+          boxShadow="floating"
           overflow="hidden"
         >
           {suggestions.map((term) => (

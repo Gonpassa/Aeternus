@@ -1,7 +1,8 @@
+import { Repeat2 } from 'lucide-react';
 import { RailLink } from '../../../../shell/navigation/RailLink.tsx';
 import { useReviewDueCount } from '../../api/reviewHooks.ts';
 
-// The rail's Review link, carrying the one number the module shows: "Review · N due", counting
+// The rail's Review link, carrying the one number the module shows, as a "N due" pill, counting
 // the Literature notes that have never been answered (ADR 0016). It is not a nag - there is no
 // overdue state and nothing accrues, so a count that has reached zero says so plainly rather
 // than disappearing, and nothing here is an interval, a next-due date or a streak.
@@ -14,7 +15,7 @@ export function ReviewRailLink({ onClick }: { onClick?: () => void }) {
   return (
     <RailLink
       to="/notes/review"
-      nested
+      icon={Repeat2}
       onClick={onClick}
       // Until the count is read there is no badge, rather than a flickering zero.
       badge={dueCount.data === undefined ? undefined : `${dueCount.data.dueCount} due`}

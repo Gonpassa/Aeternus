@@ -62,8 +62,8 @@ export function Drawer({
             aria-label={ariaLabel}
             data-placement={placement}
             className={styles.content}
-            bg="paperCard"
-            boxShadow="lg"
+            bg="surface"
+            boxShadow="floating"
             w={width}
             maxW={width}
           >

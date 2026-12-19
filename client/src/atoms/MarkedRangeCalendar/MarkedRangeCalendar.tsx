@@ -57,7 +57,7 @@ function MarkedDayButton({
   const moodColor = markedDates.get(iso);
   const inRange = isInRange(day.date, selectedRange);
   const endpoint = isEndpoint(day.date, selectedRange);
-  const textColor = endpoint ? 'paper' : 'ink';
+  const textColor = endpoint ? 'canvas' : 'ink';
 
   let bgColor: string | undefined;
   if (endpoint) bgColor = 'moss';

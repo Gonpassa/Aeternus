@@ -3,7 +3,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CreateLiteratureNoteRequest } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
-import { IndexCard } from '../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
 import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
@@ -25,11 +25,11 @@ export interface NoteCaptureProps {
   onFile: (input: CreateLiteratureNoteRequest) => Promise<void>;
 }
 
-// The capture form is not a form - it is a blank index card, the object the note becomes
-// (#73, Variant B): the section as the die-cut tab along the top, the position as the catalog
-// number in the bottom-right, the body as the card face, and the author's exact words as a
+// The capture form is not a form - it is a blank note card, the object the note becomes
+// (#73, Variant B): the section as the chip in the header, the position beside it at the far
+// end, the body as the card face, and the author's exact words as a
 // slip tucked underneath, revealed on demand rather than shown as an empty field. Filing it
-// moves the card into the stack and hands back a blank with the tab still set and the position
+// moves the card into the stack and hands back a blank with the section still set and the position
 // cleared and focused, so the next note costs nothing the user does not have to spend.
 // The card carries one error line rather than a message per field, so every field it can be
 // about points at it: without a visible label beside them, that line is the only thing naming
@@ -44,7 +44,7 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<NoteCardValues, unknown, NoteCardOutput>({
-    // The tab opens on the section the last note was filed under: a reader resuming a Source
+    // The chip opens on the section the last note was filed under: a reader resuming a Source
     // is almost always still in that chapter (#68), and the chips below change it in one tap.
     defaultValues: { ...BLANK_CARD, section: sections[0] ?? '' },
     resolver: zodResolver(literatureNoteSchema),
@@ -56,7 +56,7 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
   // controlled-atom rule requires.
   const positionRef = useRef<HTMLInputElement>(null);
   const [excerptOpen, setExcerptOpen] = useState(false);
-  // The tab already shows the section it is set to, so offering it again as a chip is a
+  // The chip already shows the section it is set to, so offering it again as a chip is a
   // suggestion to do what has been done.
   const currentSection = useWatch({ control, name: 'section' });
   const suggestions = sections.filter((section) => section !== currentSection.trim());
@@ -72,7 +72,7 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
   const onValid = async (values: NoteCardOutput) => {
     try {
       await onFile(toNotePayload(values));
-      // The tab stays set and the position is cleared: the reader has moved on a page, not to
+      // The chip stays set and the position is cleared: the reader has moved on a page, not to
       // another chapter. The excerpt slip is tucked away again with the card it belonged to.
       reset({ ...BLANK_CARD, section: values.section });
       setExcerptOpen(false);
@@ -84,16 +84,14 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
   };
 
   return (
-    <IndexCard
+    <NoteCard
       as="form"
-      // IndexCard's props are typed against its div-rendering default; `as="form"` changes the
+      // NoteCard's props are typed against its div-rendering default; `as="form"` changes the
       // rendered element at runtime but not the typed handler signature, hence the cast.
       onSubmit={handleSubmit(onValid) as unknown as FormEventHandler<HTMLDivElement>}
       // Ink-blue, not rust: on a filed card rust means a note left as an open question, and a
       // blank card is not a flagged one.
       accent="inkBlue"
-      pt="6"
-      pb="12"
       label={
         <Controller
           control={control}
@@ -110,16 +108,16 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
               placeholder="Section"
               // Through `css` rather than style props: Input applies its recipe through `css`,
               // which outranks props, so the field would otherwise keep the recipe's box - and
-              // a boxed input in the tab is the one thing a die-cut tab is not.
+              // a boxed input inside a chip would break the chip's pill.
               css={{
                 ...WRITTEN_ON_CARD,
                 width: '9rem',
-                color: 'paper',
+                color: 'inherit',
                 textStyle: 'label',
-                '&::placeholder': { color: 'paper', opacity: 0.6 },
-                // The ring is replaced rather than merely hidden: a rule under the tab's own
-                // text says "you are typing here" without boxing the tab.
-                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 {colors.paper}' },
+                '&::placeholder': { color: 'inherit', opacity: 0.6 },
+                // The ring is replaced rather than merely hidden: a rule under the chip's own
+                // text says "you are typing here" without boxing the chip.
+                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 currentColor' },
               }}
             />
           )}
@@ -142,7 +140,7 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
               // eslint-disable-next-line jsx-a11y/no-autofocus -- the position is where writing
               // a note starts, and the card exists on the page in order to be written on.
               autoFocus
-              // As above: the catalog number is written in the corner of the card, not into a
+              // As above: the position is written into the card's header, not into a
               // box drawn over it, so the recipe's own border and background are replaced here.
               css={{
                 ...WRITTEN_ON_CARD,
@@ -260,6 +258,6 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
           </Button>
         </Stack>
       </Stack>
-    </IndexCard>
+    </NoteCard>
   );
 }

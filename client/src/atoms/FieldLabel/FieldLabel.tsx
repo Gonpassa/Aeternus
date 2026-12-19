@@ -9,8 +9,9 @@ export interface FieldLabelProps extends HTMLChakraProps<'label'> {
   eyebrow?: boolean;
 }
 
+// Every field label is the label rung; an eyebrow label sits quieter, in the muted ink.
 const eyebrowStyle = {
-  textStyle: 'label',
+  color: 'muted',
 } as const;
 
 export const FieldLabel = forwardRef<HTMLLabelElement, FieldLabelProps>(function FieldLabel(
@@ -22,7 +23,9 @@ export const FieldLabel = forwardRef<HTMLLabelElement, FieldLabelProps>(function
       ref={ref}
       display="flex"
       flexDirection="column"
-      gap="1"
+      gap="1.5"
+      textStyle="label"
+      color="ink"
       {...(eyebrow ? eyebrowStyle : undefined)}
       {...props}
     />

@@ -17,7 +17,7 @@ export function Section({
         {title}
       </Heading>
       {description && (
-        <Text fontFamily="body" fontSize="sm" color="inkSoft" mb="4">
+        <Text fontFamily="body" fontSize="sm" color="muted" mb="4">
           {description}
         </Text>
       )}

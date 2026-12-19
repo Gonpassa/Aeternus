@@ -3,7 +3,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { LiteratureNote, UpdateLiteratureNoteRequest } from '@nee3/shared-types';
 import { Button } from '../../../../../../atoms/Button/Button.tsx';
-import { IndexCard } from '../../../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Input } from '../../../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../../atoms/Text/Text.tsx';
@@ -65,17 +65,15 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
   };
 
   return (
-    <IndexCard
+    <NoteCard
       as="form"
-      // IndexCard's props are typed against its div-rendering default; `as="form"` changes the
+      // NoteCard's props are typed against its div-rendering default; `as="form"` changes the
       // rendered element at runtime but not the typed handler signature, hence the cast.
       onSubmit={handleSubmit(onValid) as unknown as FormEventHandler<HTMLDivElement>}
       aria-label={`Editing the note on ${note.section ?? note.position ?? 'this Source'}`}
       // Ink-blue while it is being written on, as the blank card is: rust on a filed card means
       // an open question, and a card under correction is not making that claim yet.
       accent="inkBlue"
-      pt="6"
-      pb="10"
       label={
         <Controller
           control={control}
@@ -92,14 +90,14 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
               placeholder="Section"
               // Through `css` rather than style props: Input applies its recipe through `css`,
               // which outranks props, so the field would otherwise keep the recipe's box - and
-              // a boxed input in the tab is the one thing a die-cut tab is not.
+              // a boxed input inside a chip would break the chip's pill.
               css={{
                 ...WRITTEN_ON_CARD,
                 width: '9rem',
-                color: 'paper',
+                color: 'inherit',
                 textStyle: 'label',
-                '&::placeholder': { color: 'paper', opacity: 0.6 },
-                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 {colors.paper}' },
+                '&::placeholder': { color: 'inherit', opacity: 0.6 },
+                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 currentColor' },
               }}
             />
           )}
@@ -222,6 +220,6 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
           </Stack>
         </Stack>
       </Stack>
-    </IndexCard>
+    </NoteCard>
   );
 }

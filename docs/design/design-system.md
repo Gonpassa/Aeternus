@@ -1,215 +1,216 @@
-# Aeternus Design System
+# Aeternus Design System (v2)
 
 ## Overview
 
-Aeternus is two things worn as one: a private journal and a research commonplace book.
-The visual language treats both as the same physical object — a bound notebook whose pages are either written by hand (journal entries) or filed as index cards (research notes, cataloged by book/chapter).
-Nothing here should feel like generic "journaling app" cream-paper-and-terracotta.
-The paper tone is real — it's genuinely the right material for this subject — but the accent hierarchy leans ink-blue and moss, with rust held back for small, deliberate marks: mood, tags, active catalog tabs.
+Aeternus is a private journal and a research commonplace book, and v2 lets it look like a modern app that happens to care about writing.
+Version 1 dressed both as one physical object — a bound notebook and a card catalog — and the dress had become a constraint: square beige cards on a beige page, uppercase mono on every control, no icons, and a die-cut tab that made a note's section a piece of furniture rather than a field.
+v2 keeps what carried the identity (the palette's three accents and the serif that reads like a book) and drops the paper literalism.
+The move and its reasons are recorded in `docs/adr/0018-design-system-v2-evolves-the-paper-system.md`.
 
-Type carries the second voice, and it works the same two-face way the concept does: a display serif for the handwritten register, a workhorse serif for reading, and a monospace for everything that's been filed rather than written.
-`{typography.pageTitle}` through `{typography.cardTitle}` are set in Fraunces.
-`{typography.body}` is set in Newsreader.
-`{typography.button}` and `{typography.label}` are set in IBM Plex Mono, always uppercase — the "typed card catalog" voice that should read as filed, not written.
+The look is **warm modern**: a warm white page, white cards with 16px corners and one soft shadow, Inter for every control and label in sentence case, icons on actions, and locator chips where v1 had the die-cut tab.
+Fraunces still sets titles and Newsreader still sets prose that is read start to end.
+Ink-blue, moss and rust stay as the accents; rust remains a spice.
 
 **Key Characteristics:**
 
-- A single canonical type scale with exactly six named rungs — `{typography.pageTitle}` down to `{typography.label}` — and nothing in between. Every heading, button, and caption in the app maps onto one of these six; there is no seventh size.
-- Fraunces for anything that is a heading, Newsreader for anything that is read start-to-end, IBM Plex Mono uppercase for anything that is a label, control, or piece of filed metadata. Font family signals role before size does.
-- Warm paper canvas `{colors.paper}` (`#F3EEE2`) — never pure white. The temperature carries the "real paper" premise.
-- Rust `{colors.rust}` is a spice, not a base — reserved for tags, the mood mark, and a 2px underline at most. It should never cover more than that at a time.
-- `{rounded.md}` 4px for buttons, cards, and dialogs — deliberately tight and rectilinear, so the one flourish in the system (the index card's die-cut tab) keeps its weight.
+- Exactly six type rungs, unchanged in name and in number — `{typography.pageTitle}` down to `{typography.label}`. The button and label rungs changed face and case, not count.
+- Font family still signals role: Fraunces for headings, Newsreader for reading, Inter for controls, labels and the text of a note, IBM Plex Mono for code-like data only (it is no longer the voice of every label).
+- Warm white canvas `{colors.canvas}`; white `{colors.surface}` for anything that is a card, field or floating panel; a `{colors.subtle}` tint for hover, tracks and quiet chips.
+- Three radii by role — controls, cards, pills — instead of one 4px radius.
+- One card shadow and one floating shadow. Nothing else casts a shadow.
+- Colors are named by role (canvas, surface, subtle, line, ink, muted) so a dark palette can later replace their values without touching a call site. There is no dark mode yet.
 
 ## Colors
 
-### Surface
+### Semantic tokens
 
-- **Paper** (`{colors.paper}` — `#F3EEE2`): App background, journal page.
-- **Paper Card** (`{colors.paperCard}` — `#EAE2CC`): Index card / catalog surface, subtle panel fills.
+| Token              | Value     | Use                                                              |
+| ------------------ | --------- | ---------------------------------------------------------------- |
+| `{colors.canvas}`  | `#FAF7F2` | App background, the sidebar, the journal page.                   |
+| `{colors.surface}` | `#FFFFFF` | Cards, inputs, selects, dialogs, popovers, the active tab pill.  |
+| `{colors.subtle}`  | `#F3EEE6` | Hover fills, the Tabs track, neutral chips, pill counts at rest. |
+| `{colors.line}`    | `#E6DFD2` | Hairlines, card and input borders, the sidebar's right edge.     |
+| `{colors.ink}`     | `#1C1A17` | Primary text.                                                    |
+| `{colors.muted}`   | `#645E55` | Secondary text, placeholders, captions, rail labels.             |
 
-### Text
+Contrast: `ink` on `canvas` is 16.3:1; `muted` is 6.0:1 on `canvas`, 6.4:1 on `surface` and 5.5:1 on `subtle`.
 
-- **Ink** (`{colors.ink}` — `#000000`): Primary text.
-- **Ink Soft** (`{colors.inkSoft}` — `#565656`): Secondary text, placeholders, captions.
+### Accents
 
-### Brand & Accent
+- **Ink Blue** (`{colors.inkBlue}` — `#2C3E52`): primary buttons, the active sidebar item, page-level emphasis, the focus ring.
+- **Moss** (`{colors.moss}` — `#55684A`): a second chip category, links, success.
+- **Rust** (`{colors.rust}` — `#A8532F`): the default locator chip, the mood mark, error and destructive state. A spice, not a base.
 
-- **Ink Blue** (`{colors.inkBlue}` — `#2C3E52`): Primary accent — nav rail, primary buttons, page headings.
-- **Moss** (`{colors.moss}` — `#55684A`): Secondary accent — links, secondary buttons, focus ring.
-- **Rust** (`{colors.rust}` — `#A8532F`): Tertiary accent — tags, mood mark, active tab, error/destructive state. A spice, not a base.
+### Mood taxonomy
 
-### Structure
+Unchanged from v1: happy moss, calm `#C9743A`, sad ink-blue, anxious `#5C4A72`, angry `#7A2E1E`, steady `#B8860B`.
+Mood marks carry a text label on hover and focus, so they never rely on color alone.
 
-- **Line** (`{colors.line}` — `#D8CFB8`): Hairlines, ruled paper lines, card borders.
+### Names v1 had
 
-### Mood taxonomy (6-value primary scale)
-
-Phase 4a's two-tier feelings-wheel taxonomy needs six distinct primary-mood colors, one per mood plus a neutral "steady" option.
-Mood marks still carry a text label on hover/focus per the accessibility floor below, so mood pairs never rely on color alone to stay distinguishable.
-
-| Primary mood | Token                  | Hex       |
-| ------------ | ---------------------- | --------- |
-| happy        | `{colors.moss}`        | `#55684A` |
-| calm         | `{colors.moodCalm}`    | `#C9743A` |
-| sad          | `{colors.inkBlue}`     | `#2C3E52` |
-| anxious      | `{colors.moodAnxious}` | `#5C4A72` |
-| angry        | `{colors.moodAngry}`   | `#7A2E1E` |
-| steady       | `{colors.moodSteady}`  | `#B8860B` |
+`paper`, `paperCard` and `inkSoft` still resolve, to `canvas`, `subtle` and `muted`, so module code that has not moved yet keeps rendering.
+They are deprecated and go when nothing reads them.
 
 ## Typography
 
 ### Font Family
 
-Three faces, each with one job:
-
-1. **Fraunces** (variable, opsz 24-144, weights 500/600) — headings only, at generous size and tight tracking. Its ink-trap softness is the closest thing to "handwriting adjacent" without being a script font.
-2. **Newsreader** (weights 400/500, italic for emphasis) — journal entry text, card notes, any long-form reading. Optimized for paragraphs, not UI chrome.
-3. **IBM Plex Mono** (weights 400/500) — dates, chapter/catalog numbers, form labels, button labels, tags. This is the "typed card catalog" voice: it should read as filed, not written, and it is always uppercase.
+1. **Fraunces** (500/600) — headings, at generous size.
+2. **Newsreader** (400/500, italic) — journal entries and dream narratives: anything read as prose.
+3. **Inter** (400/500/600) — buttons, labels, inputs, the sidebar, and the text of a note. Loaded from the same Google Fonts link as the others.
+4. **IBM Plex Mono** (400/500) — verbatim and code-like data (a URL, a position), not labels.
 
 ### Hierarchy
 
-There are exactly six rungs.
-Nothing in the app should use a font size outside this table — a new size is never added to fit a single call site; the call site is fit onto the nearest existing rung instead.
+There are exactly six rungs. A new size is never added for a single call site; fit the call site onto the nearest rung.
 
-| Token                         | Size             | Weight | Line Height | Letter Spacing | Face                     | Use                                                                                                                 |
-| ----------------------------- | ---------------- | ------ | ----------- | -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `{typography.pageTitle}`      | 36px (2.25rem)   | 600    | 1.15        | 0              | Fraunces                 | The single h1 on a page — dashboard greeting, "Journal", entry title, auth headings.                                |
-| `{typography.sectionHeading}` | 24px (1.5rem)    | 600    | 1.25        | 0              | Fraunces                 | An h2 that introduces a region of a page — the nav wordmark, a grouped section within a longer page.                |
-| `{typography.cardTitle}`      | 18px (1.125rem)  | 500    | 1.3         | 0              | Fraunces                 | The heading inside a card or dialog — an entry-list card's title, a dialog's title.                                 |
-| `{typography.body}`           | 17px (1.0625rem) | 400    | 1.6         | 0              | Newsreader               | Journal entry text, card body copy, any long-form reading.                                                          |
-| `{typography.button}`         | 13px (0.8125rem) | 500    | 1           | 0.04em         | IBM Plex Mono, uppercase | Every button label, at every button height. A `lg` button is taller than an `xs` button; its label is never bigger. |
-| `{typography.label}`          | 12px (0.75rem)   | 500    | 1           | 0.06em         | IBM Plex Mono, uppercase | Form labels, dates, mood tags, catalog numbers, nav account block — anything "filed" rather than "written."         |
+| Token                         | Size             | Weight | Line Height | Face       | Use                                                                      |
+| ----------------------------- | ---------------- | ------ | ----------- | ---------- | ------------------------------------------------------------------------ |
+| `{typography.pageTitle}`      | 36px (2.25rem)   | 600    | 1.15        | Fraunces   | The single h1 on a page.                                                 |
+| `{typography.sectionHeading}` | 24px (1.5rem)    | 600    | 1.25        | Fraunces   | An h2 introducing a region of a page; the wordmark.                      |
+| `{typography.cardTitle}`      | 18px (1.125rem)  | 500    | 1.3         | Fraunces   | The heading inside a card or dialog.                                     |
+| `{typography.body}`           | 17px (1.0625rem) | 400    | 1.6         | Newsreader | Long-form reading. A note's own text uses this rung in Inter.            |
+| `{typography.button}`         | 14px (0.875rem)  | 500    | 1           | Inter      | Every button label, at every button height. Sentence case.               |
+| `{typography.label}`          | 13px (0.8125rem) | 500    | 1.2         | Inter      | Form labels, chips, dates, nav labels, the account block. Sentence case. |
 
 ### Principles
 
-- **Six rungs, no exceptions.** A raw `fontSize` prop anywhere in the client is a bug report waiting to happen; every text element should carry one of the six named `textStyle` tokens above (or a component variant built from one).
-- **Font family signals role, not just face.** Fraunces headings scale by prominence (page → section → card); Newsreader is body-only and does not scale; IBM Plex Mono is always uppercase and only ever appears at the two smallest rungs.
-- **Button labels don't scale with button height.** Height changes via padding; the label stays fixed at `{typography.button}` regardless of `xs`/`sm`/`default`/`lg`.
-- **Sentence-case for Fraunces, uppercase for mono.** The two faces never swap case conventions.
+- **Six rungs, no exceptions.** A raw `fontSize` is a bug waiting to happen.
+- **Button labels do not scale with button height.** Height is padding.
+- **Sentence case everywhere.** Uppercase and letter-spacing are gone from both small rungs; do not reintroduce them with a style prop.
+- **Reading is serif, acting is sans.** Prose a person reads start to end is Newsreader; anything that is a control, a label or a note's text is Inter.
 
 ## Layout
 
-Single shell, two modes, switched by a left rail:
+A light sidebar beside the content:
 
 ```
-┌───────┬──────────────────────────────────────┐
-│ RAIL  │  MODE CONTENT                          │
-│       │                                        │
-│ logo  │  Journal: single notebook page,        │
-│ Journal│ stitched left margin, ruled lines,    │
-│ Catalog│ date + mood select + textarea         │
-│ ...   │                                        │
-│       │  Catalog: filter bar (search, select,  │
-│       │  button) + grid of index cards         │
-└───────┴──────────────────────────────────────┘
+┌─────────────┬────────────────────────────────────┐
+│ Aeternus    │  MODE CONTENT                      │
+│             │                                    │
+│ ▢ Journal   │  white cards on the warm canvas,   │
+│ ☾ Dreams    │  one card shadow, 16px corners     │
+│ Notes       │                                    │
+│  ◇ Topics   │                                    │
+│  ▤ Read     │                                    │
+│  ⟳ Review 3 │                                    │
+└─────────────┴────────────────────────────────────┘
 ```
 
-Rail is `{colors.inkBlue}` on paper, fixed width, icon-free — mono text labels only, which keeps the typewritten-label voice consistent.
-Content area caps at a comfortable reading width (`42rem`) for the journal page.
-The catalog grid is allowed to breathe wider since cards are scannable, not read start-to-end.
+The sidebar is `{colors.canvas}` with a `{colors.line}` right edge, 15rem wide, one lucide icon per link, the active link tinted ink-blue, and a count pill on Review.
+Content caps at a comfortable reading width (`42rem`) for the journal page; card grids may run wider.
 
 ### Responsive strategy
 
-Below the `md` (768px) breakpoint, the rail collapses to a slim sticky top bar showing only the wordmark and a hamburger toggle.
-Tapping the toggle opens the nav content (section links, dev-only link, account block) in a right-side `Drawer` atom rather than inline on the page.
-This supersedes an earlier decision to collapse into a horizontal bar with labels left visible; a bar wide enough to hold every rail label (including the account block) stopped fitting comfortably at phone widths, so the drawer trades always-visible labels for a single deliberate tap.
-At and above the `md` breakpoint, the rail is unchanged - full vertical rail, no hamburger, no drawer.
+Below `md` (768px) the sidebar collapses to a sticky top bar with the wordmark and a menu toggle that opens the same content in a right-side `Drawer`.
+At and above `md` it is a full vertical sidebar.
 
 ## Elevation & Depth
 
-| Level              | Treatment                         | Use                                                                                      |
-| ------------------ | --------------------------------- | ---------------------------------------------------------------------------------------- |
-| Level 0 — Flat     | No shadow, no border.             | Default page background, journal page.                                                   |
-| Level 1 — Hairline | 1px solid `{colors.line}` border. | Index cards, inputs, selects.                                                            |
-| Level 2 — Lifted   | `boxShadow: md/lg`.               | Dialogs, select dropdowns, popovers — the only surfaces allowed to float above the page. |
+| Level              | Treatment                                         | Use                                                         |
+| ------------------ | ------------------------------------------------- | ----------------------------------------------------------- |
+| Level 0 — Flat     | No shadow.                                        | Canvas, the journal page, inputs, the sidebar.              |
+| Level 1 — Card     | `shadows.card` over a 1px `{colors.line}` border. | Cards, note cards, the active tab pill.                     |
+| Level 2 — Floating | `shadows.floating`.                               | Dialogs, drawers, select menus, popovers, suggestion lists. |
 
-The paper metaphor means content stays flat on the page; shadow is reserved for things that are genuinely floating above it (an open dialog, a dropdown), never for hover states on cards.
+Cards do not lift or change shadow on hover; a hover state is a `{colors.subtle}` fill or a border change.
 
 ## Shapes
 
-### Border Radius
+| Token                | Value  | Use                                                                |
+| -------------------- | ------ | ------------------------------------------------------------------ |
+| `{rounded.controls}` | 10px   | Buttons, inputs, selects, sidebar links, tooltips, menu items.     |
+| `{rounded.cards}`    | 16px   | Cards, note cards, dialogs, popovers, select menus.                |
+| `{rounded.pills}`    | 9999px | Chips, count pills, the Tabs track and its active pill, mood dots. |
 
-| Token            | Value       | Use                                                                                                                                                                                                                       |
-| ---------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{rounded.none}` | 0px         | Ruled inputs, select chrome inside filter bars — full-bleed, no chrome.                                                                                                                                                   |
-| `{rounded.sm}`   | Chakra `sm` | Tooltip chips.                                                                                                                                                                                                            |
-| `{rounded.md}`   | 4px         | The canonical radius — buttons, cards, dialogs, popovers, select menus. Deliberately tight and rectilinear, not the friendly-rounded default, so the card motif's one flourish (the die-cut tab) keeps its visual weight. |
-| `{rounded.full}` | 9999px      | Mood dots, circular filter pills.                                                                                                                                                                                         |
+Chakra's own `md` resolves to controls and `lg`/`xl` to cards, so a primitive that asks for its default radius follows the system.
+`sm` is 6px for small inline marks.
 
 ## Components
 
 ### Buttons
 
-- **Primary**: `{colors.inkBlue}` fill, paper text, `{typography.button}` label, `{rounded.md}`, no shadow.
-- **Destructive**: `{colors.rust}` fill, paper text, same typography/shape.
-- **Outline**: transparent fill, `{colors.inkBlue}` 1px border, `{colors.inkBlue}` text.
-- **Ghost**: `{colors.moss}` text, underline on hover — used for low-emphasis actions.
-- **Link**: `{colors.moss}` text, underline on hover, no button chrome.
-- All variants share one `{typography.button}` label regardless of size (`xs`/`sm`/`default`/`lg`) — only height and padding change between sizes.
-- All buttons: 150ms ease transitions on background/border only — no movement, no shadow pop.
+- **Primary**: `{colors.inkBlue}` fill, white text, `{rounded.controls}`.
+- **Destructive**: `{colors.rust}` fill, white text.
+- **Outline**: white fill, 1px `{colors.line}` border, `{colors.ink}` text; fills `{colors.subtle}` on hover.
+- **Ghost**: no chrome, `{colors.muted}` text; fills `{colors.subtle}` on hover. Use it for low-emphasis actions, with an icon where one helps.
+- **Link**: `{colors.moss}` text, underline on hover.
+- Heights 28/36/40/48px for `xs`/`sm`/`default`/`lg`; one `{typography.button}` label at all of them.
+- `IconButton` shares the variants and is square at the same heights. Prefer an icon with a visible label; an icon alone needs an `aria-label` and a tooltip.
 
 ### Inputs & Selects
 
-- Flat `{colors.paperCard}` fill, 1px `{colors.line}` border, `{colors.inkBlue}` border + `{colors.moss}` glow ring on focus.
-- Labels are `{typography.label}` and sit above the field — never inside as placeholder-only.
-- Select carries a plain chevron, no native OS styling; select trigger and menu items are set in `{typography.label}`.
+- White fill, 1px `{colors.line}` border, `{rounded.controls}`, Inter text.
+- Focus: `{colors.inkBlue}` border and a soft 3px ink-blue halo. Invalid: rust border.
+- Labels are `{typography.label}`, sit above the field, and are never the placeholder alone.
+- Select carries a chevron; its menu is a floating, card-radius panel and a highlighted item fills `{colors.subtle}`.
+- The `title` input variant stays a ruled line in Fraunces for page titles.
 
-### Index Card
+### Card
 
-The signature component: a research note rendered as a library index card.
+White `{colors.surface}`, 1px `{colors.line}` border, `{rounded.cards}`, `shadows.card`. Padding 16px (`md`) or 12px (`sm`).
 
-- `{colors.paperCard}` background, 1px `{colors.line}` border.
-- A die-cut tab along the top edge in `{colors.rust}` (or `{colors.moss}` for a second category) carries the chapter/category label in `{typography.label}`.
-- A monospace catalog number (`No. 014`) in `{typography.label}` sits in the bottom-right corner.
-- Card body copy, when present, is set in `{typography.body}`.
-- This is the one place the design allows itself a flourish. Everywhere else — buttons, inputs, selects — stays quiet and rectilinear so the card motif keeps its weight.
+### Note card
+
+The unit for a note, replacing v1's index card.
+
+- A card with a header row: a **locator chip** at the start (the section or source kind, in rust by default or moss/ink-blue as a second category) and the position, quietly, at the far end.
+- The note's text is `{typography.body}` in Inter — the snapshot chose sans for notes so a note reads as something written down, not typeset.
+- The chip and the position each take a node, so a capture form can put a field in either place; a rendered position is hidden from assistive tech because the card already says it in words.
+- There is no die-cut tab and no catalog-number corner.
+
+### Chip
+
+A tinted pill in `{typography.label}`: rust, moss or ink-blue at a 10% tint with the accent as text, no border. Topics are rust chips; a note's section is a rust chip (moss or ink-blue as a second category). A neutral chip (`{colors.subtle}` fill, muted text) is the quiet variant for a label that is not a category.
+
+### Tabs
+
+A segmented control: a `{colors.subtle}` pill track, the active tab a white pill with `shadows.card`. Same roving-tabindex keyboard behavior as before.
 
 ### Mood Mark
 
-A small filled dot (rust/moss/ink-soft/mood-taxonomy color) instead of an emoji — keeps the journal's tone literary rather than cute, while still giving a fast visual scan of entry mood.
-Mood marks carry a text label on hover/focus per the accessibility floor below, so mood pairs never rely on color alone to stay distinguishable.
+A small filled dot instead of an emoji, with a text label on hover and focus.
 
 ### Navigation
 
-- **Rail**: `{colors.inkBlue}` fill, `{typography.sectionHeading}` wordmark, `{typography.button}` nav-item labels, `{typography.label}` for the account block at the bottom.
-- Icon-free by design — the mono text labels are the whole visual language of the rail and its drawer content.
-- **Exception**: below the `md` breakpoint, the collapsed top bar's hamburger/X toggle (`lucide-react`'s `Menu`/`X`) is the one deliberate, scoped departure from icon-free navigation - a recognizable open/close affordance for a slim bar with no room for a text label.
+- **Sidebar**: light, `{typography.button}` item labels, `{typography.label}` for the group label and account block, lucide icons at 18px beside every link.
+- **Active**: ink-blue text on a 10% ink-blue tint. **Hover**: `{colors.subtle}`.
+- **Count pill**: a pill after the label with the count and its unit (`3 due`), `{colors.subtle}` at rest and solid ink-blue on the active link. The link's accessible name states it whole (`Review · 3 due`). A count of zero is shown as zero, not hidden.
+- Below `md` the toggle is `Menu`/`X` from `lucide-react`.
 
 ## Do's and Don'ts
 
 ### Do
 
-- Use one of the six `{typography}` tokens for every piece of text in the app — no other font size.
-- Keep Fraunces for headings only, at the size matching its role (page/section/card), and Newsreader for anything meant to be read as prose.
-- Keep button labels fixed at `{typography.button}` regardless of button height.
-- Keep paper warm — `{colors.paper}` `#F3EEE2`, not pure white. The temperature is the brand voice.
-- Reserve `{rounded.md}` 4px, tight and rectilinear, for buttons/cards/dialogs, so the index card's die-cut tab stays the one flourish in the system.
+- Use one of the six `{typography}` tokens for every piece of text.
+- Name colors by role: canvas, surface, subtle, line, ink, muted.
+- Round by role: controls 10px, cards 16px, pills full.
+- Put an icon on an action when it makes the action quicker to find, and keep the label.
+- Keep headings in Fraunces and long prose in Newsreader.
 
 ### Don't
 
-- Don't introduce a new font size for a single call site. If nothing in the six-rung scale fits, that's a signal the scale needs a real conversation, not a one-off pixel value.
-- Don't scale a button's label with its height. Height is padding; the label is fixed.
-- Don't use pure white for surfaces. The paper's warmth carries through every surface color. (Text is the one exception: `{colors.ink}` is pure black for maximum reading contrast against the warm paper.)
-- Don't reach for rust outside a tag, a dot, or a thin underline — it's a spice, not a base.
-- Don't add hover lift or shadow pop to cards. The paper metaphor means things stay flat on the page; shadow is reserved for things genuinely floating above it (dialogs, dropdowns).
+- Don't set uppercase text or letter-spacing on a control or label.
+- Don't add a shadow other than the card and floating shadows, or lift a card on hover.
+- Don't tint a page or card beige to suggest paper; warmth lives in the canvas and the ink, not in the cards.
+- Don't reach for rust outside a chip, a dot, an error or a thin mark.
+- Don't introduce a new font size, or a new radius, for one call site.
 
 ## Motion
 
-Minimal and functional only: 150-200ms ease on hover/focus states, a single on-load moment where the journal page's ruled lines draw in left-to-right (the one orchestrated flourish).
-No scroll-triggered reveals, no hover lift/shadow on cards — the paper metaphor means things stay flat on the page.
-
-Exception: deliberate click-feedback animation (e.g. a ripple) is allowed on interactive controls, to confirm a click landed.
-This is scoped narrowly to that purpose — it doesn't reopen hover lift, shadow pop, or scroll-triggered motion elsewhere, which stay off the table.
-Respect `prefers-reduced-motion` per the accessibility floor below.
+Minimal and functional: 150-200ms ease on hover and focus. The journal page's ruled-line draw-in is unchanged.
+Click-feedback ripples on interactive controls stay, scoped to confirming a click.
+`prefers-reduced-motion` disables the draw-in, the ripple and transitions.
 
 ## Accessibility Floor
 
-- All interactive elements have a visible focus ring (`{colors.moss}`, 2px, offset).
-- Text contrast: `{colors.ink}` on `{colors.paper}` and `{colors.paperCard}` both exceed 4.5:1.
-- `prefers-reduced-motion` disables the ruled-line draw-in and all transitions.
-- Mood marks carry a text label on hover/focus, not color alone.
+- All interactive elements have a visible focus state: the ink-blue border and halo on fields, a 2px ink-blue outline on buttons.
+- Text contrast: `{colors.ink}` and `{colors.muted}` both exceed 4.5:1 on canvas, surface and subtle; white on ink-blue is 10.9:1.
+- Mood marks carry a text label, not color alone.
+- An icon without a visible label has an `aria-label`.
 
 ## Files
 
-- `demo.html` — standalone static demo (open directly in a browser, no build step) covering the Journal page and the Research Catalog, with buttons, inputs, and selects per this spec.
-- `client/src/theme.ts` — the Chakra implementation of this spec: `textStyles.pageTitle` through `textStyles.label` are the six typography tokens above, and the `button`/`text`/`heading` recipes consume them so no component defines its own font size.
+- `demo.html` — standalone static demo (open directly in a browser, no build step): the sidebar, buttons, fields, chips, tabs, note cards and a dialog in the v2 look.
+- `client/src/theme.ts` — the Chakra implementation: the semantic color tokens, the radius scale, the two shadows, the font tokens, the six text styles, and the button/text/heading/input recipes.
+- `client/src/dev/ComponentsShowcase/` — `/dev/components`, one demo per atom.

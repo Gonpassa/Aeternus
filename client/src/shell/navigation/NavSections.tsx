@@ -1,3 +1,4 @@
+import { BookMarked, BookOpen, Component, Moon, Tags } from 'lucide-react';
 import { useAuth } from '../AuthProvider.tsx';
 import { Stack } from '../../atoms/Stack/Stack.tsx';
 import { Text } from '../../atoms/Text/Text.tsx';
@@ -11,10 +12,10 @@ export function NavSections({ onLinkClick }: { onLinkClick?: () => void }) {
     <>
       {user && (
         <Stack direction="column" gap="1">
-          <RailLink to="/journal" onClick={onLinkClick}>
+          <RailLink to="/journal" icon={BookOpen} onClick={onLinkClick}>
             Journal
           </RailLink>
-          <RailLink to="/dreams" onClick={onLinkClick}>
+          <RailLink to="/dreams" icon={Moon} onClick={onLinkClick}>
             Dream Journal
           </RailLink>
           {/* Notes is a heading rather than a link: the module has no landing page of its
@@ -22,13 +23,13 @@ export function NavSections({ onLinkClick }: { onLinkClick?: () => void }) {
               right. Topics is an entry like the other two rather than a link beside the
               heading, where it read as a different kind of thing from the pages below it
               (#104). */}
-          <Text textStyle="label" color="paper/50" px="2.5" pt="3" pb="1">
+          <Text textStyle="label" color="muted" px="3" pt="4" pb="1">
             Notes
           </Text>
-          <RailLink to="/notes/topics" nested onClick={onLinkClick}>
+          <RailLink to="/notes/topics" icon={Tags} onClick={onLinkClick}>
             Topics
           </RailLink>
-          <RailLink to="/notes/read" nested onClick={onLinkClick}>
+          <RailLink to="/notes/read" icon={BookMarked} onClick={onLinkClick}>
             Read
           </RailLink>
           {/* Review carries the badge, so it asks the module for the link rather than the
@@ -39,7 +40,7 @@ export function NavSections({ onLinkClick }: { onLinkClick?: () => void }) {
 
       {import.meta.env.DEV && (
         <Stack direction="column" gap="1">
-          <RailLink to="/dev/components" onClick={onLinkClick}>
+          <RailLink to="/dev/components" icon={Component} onClick={onLinkClick}>
             UI components
           </RailLink>
         </Stack>

@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { SourceListEntry } from '@nee3/shared-types';
 import { countLabel } from '../../../../../utils/countLabel.ts';
 import { Heading } from '../../../../../atoms/Heading/Heading.tsx';
-import { IndexCard } from '../../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { SOURCE_KIND_LABEL } from '../../../sourceKinds.ts';
@@ -13,8 +13,8 @@ export interface SourceCardProps {
   source: SourceListEntry;
 }
 
-// The catalog's unit: one Source as an index card, kind on the die-cut tab and note count in
-// the catalog number. Both numbers on it are derived per request rather than stored, because
+// The catalog's unit: one Source as a note card, kind on the chip and note count at the
+// header's far end. Both numbers on it are derived per request rather than stored, because
 // the recency of a Source's Literature notes is the only signal that it is active - a Source
 // has no status to show (CONTEXT.md, Source).
 export function SourceCard({ source }: SourceCardProps) {
@@ -25,14 +25,13 @@ export function SourceCard({ source }: SourceCardProps) {
   return (
     <Stack asChild h="full">
       <Link to="/notes/read/$sourceId" params={{ sourceId: String(source.id) }}>
-        <IndexCard
+        <NoteCard
           label={SOURCE_KIND_LABEL[source.kind]}
           catalogNumber={read ? countLabel(source.noteCount, 'note', 'notes') : 'No notes'}
           // The accent carries the one distinction the card makes: rust for a Source that has
           // been written from, the quieter ink-blue for one still waiting to be.
           accent={read ? 'rust' : 'inkBlue'}
           flex="1"
-          pb="10"
           _hover={{ bg: 'paper' }}
         >
           <Stack direction="column" gap="2" pt="1">
@@ -56,7 +55,7 @@ export function SourceCard({ source }: SourceCardProps) {
               {lastNoteLabel(source.lastNoteAt)}
             </Text>
           </Stack>
-        </IndexCard>
+        </NoteCard>
       </Link>
     </Stack>
   );

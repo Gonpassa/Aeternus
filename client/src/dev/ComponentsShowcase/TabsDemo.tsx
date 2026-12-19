@@ -25,7 +25,7 @@ export function TabsDemo() {
           <Tab value="synthetic" label="Synthetic" />
           <Tab value="associative" label="Associative" />
         </Tabs>
-        <Text fontFamily="body" fontSize="sm" color="inkSoft" mt="3">
+        <Text fontFamily="body" fontSize="sm" color="muted" mt="3">
           {PANELS[tab]}
         </Text>
       </Stack>
