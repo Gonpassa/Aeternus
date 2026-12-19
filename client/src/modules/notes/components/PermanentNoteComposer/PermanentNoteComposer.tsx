@@ -2,7 +2,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CreatePermanentNoteRequest } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
-import { IndexCard } from '../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
 import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
@@ -82,7 +82,7 @@ export function PermanentNoteComposer({
   const { topicTagger, submit } = useSubmitWithPendingTopic(handleSubmit(onValid));
 
   return (
-    <IndexCard
+    <NoteCard
       as="form"
       onSubmit={submit}
       aria-label="Write a Permanent note"
@@ -215,6 +215,6 @@ export function PermanentNoteComposer({
           </Button>
         </Stack>
       </Stack>
-    </IndexCard>
+    </NoteCard>
   );
 }

@@ -80,7 +80,7 @@ export function SelectionToolbarDemo() {
             { label: 'Copy', onSelect: () => select('Copy') },
           ]}
         />
-        <Text fontFamily="mono" fontSize="xs" color="inkSoft">
+        <Text fontFamily="mono" fontSize="xs" color="muted">
           Last action: {lastAction ?? 'none yet'}
         </Text>
       </Stack>

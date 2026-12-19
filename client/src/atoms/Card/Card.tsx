@@ -41,7 +41,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
       ref={ref}
       borderWidth="1px"
       borderColor="line"
-      bg="paperCard"
+      borderRadius="cards"
+      boxShadow="card"
+      bg="surface"
       p={paddingValue[padding]}
       {...props}
     />

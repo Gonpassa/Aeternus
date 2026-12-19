@@ -15,12 +15,14 @@ export function DesktopNav() {
       flexShrink="0"
       h="100vh"
       overflowY="auto"
-      bg="inkBlue"
-      color="paper"
-      px="6"
+      bg="canvas"
+      color="ink"
+      borderRightWidth="1px"
+      borderRightColor="line"
+      px="4"
       py="7"
     >
-      <Stack asChild direction="column" textStyle="sectionHeading">
+      <Stack asChild direction="column" textStyle="sectionHeading" px="3" color="inkBlue">
         <Link to="/">
           Aeternus
           <Text
@@ -28,7 +30,7 @@ export function DesktopNav() {
             display="block"
             variant="eyebrow"
             fontWeight="normal"
-            color="paper/60"
+            color="muted"
             mt="1.5"
           >
             Journal &amp; commonplace book

@@ -10,14 +10,7 @@ export function ButtonDemo() {
       <Stack direction="column" gap="4">
         {BUTTON_VARIANTS.map((variant) => (
           <Stack key={variant} align="center" gap="3" wrap="wrap">
-            <Text
-              fontFamily="mono"
-              fontSize="xs"
-              textTransform="uppercase"
-              color="inkSoft"
-              w="24"
-              flexShrink="0"
-            >
+            <Text textStyle="label" color="muted" w="24" flexShrink="0">
               {variant}
             </Text>
             {BUTTON_SIZES.map((size) => (

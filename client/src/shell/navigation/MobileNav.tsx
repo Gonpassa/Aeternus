@@ -23,8 +23,10 @@ export function MobileNav() {
         position="sticky"
         top="0"
         zIndex="tooltip"
-        bg="inkBlue"
-        color="paper"
+        bg="canvas"
+        color="inkBlue"
+        borderBottomWidth="1px"
+        borderBottomColor="line"
         h={HEADER_HEIGHT}
         px="5"
       >
@@ -35,8 +37,7 @@ export function MobileNav() {
           icon={drawerOpen ? X : Menu}
           aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
           variant="ghost"
-          color="paper"
-          _hover={{ bg: 'paper/8' }}
+          color="ink"
           onClick={() => setDrawerOpen((open) => !open)}
         />
       </Stack>
@@ -52,7 +53,7 @@ export function MobileNav() {
         offsetTop={HEADER_HEIGHT}
         width={{ base: '100%', sm: '15rem' }}
       >
-        <Stack direction="column" gap="10" h="100%" bg="inkBlue" color="paper" px="5" py="4">
+        <Stack direction="column" gap="10" h="100%" bg="canvas" color="ink" px="4" py="4">
           <NavSections onLinkClick={closeDrawer} />
           <Stack direction="column" mt="auto">
             <AccountBlock onLinkClick={closeDrawer} />

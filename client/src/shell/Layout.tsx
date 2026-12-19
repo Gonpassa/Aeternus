@@ -8,7 +8,7 @@ export function Layout({ children }: PropsWithChildren) {
       h={{ base: 'auto', md: '100vh' }}
       minH="100vh"
       direction={{ base: 'column', md: 'row' }}
-      bg="paper"
+      bg="canvas"
       color="ink"
     >
       <Nav />

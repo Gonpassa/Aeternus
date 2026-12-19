@@ -6,7 +6,7 @@ import type {
   UpdateLiteratureNoteRequest,
 } from '@nee3/shared-types';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
-import { IndexCard } from '../../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { formatLocator, literatureNoteHeading } from '../../../utils/noteLabel.ts';
@@ -76,7 +76,7 @@ export function FiledNote({
   }
 
   return (
-    <IndexCard
+    <NoteCard
       // The card splits its Locator across the tab and the corner, and the corner is decoration
       // to a screen reader. Naming the article with the whole Locator keeps the promise that it
       // reads as one string wherever a note appears (CONTEXT.md, Locator).
@@ -200,6 +200,6 @@ export function FiledNote({
           </Button>
         )}
       </Stack>
-    </IndexCard>
+    </NoteCard>
   );
 }

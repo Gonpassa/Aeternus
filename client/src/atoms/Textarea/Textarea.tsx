@@ -15,13 +15,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <ChakraTextarea
         ref={ref}
-        bg="paper"
+        bg="surface"
         borderWidth="1px"
         borderColor="line"
-        borderRadius="md"
+        borderRadius="controls"
         textStyle="body"
+        fontFamily="ui"
         color="ink"
-        _focusVisible={{ borderColor: 'moss', boxShadow: 'none' }}
+        _placeholder={{ color: 'muted' }}
+        _focusVisible={{ borderColor: 'inkBlue', boxShadow: 'focusRing', outline: 'none' }}
         {...props}
       />
     );

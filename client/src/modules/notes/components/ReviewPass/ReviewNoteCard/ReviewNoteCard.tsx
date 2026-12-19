@@ -5,7 +5,7 @@ import type {
   ReviewQueueNote,
 } from '@nee3/shared-types';
 import { Button } from '../../../../../atoms/Button/Button.tsx';
-import { IndexCard } from '../../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { formatLocator, literatureNoteHeading } from '../../../utils/noteLabel.ts';
@@ -51,7 +51,7 @@ export function ReviewNoteCard({
 
   return (
     <Stack direction="column" gap="4" w="full">
-      <IndexCard
+      <NoteCard
         as="article"
         aria-label={heading}
         // The Source labels the card, because that is what the user is being reminded they
@@ -127,7 +127,7 @@ export function ReviewNoteCard({
             label="Topics inherited from the Source"
           />
         </Stack>
-      </IndexCard>
+      </NoteCard>
 
       <Stack direction="column" gap="3" w="full">
         <Text variant="eyebrow" color="inkSoft">

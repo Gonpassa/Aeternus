@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useDreamSummary } from '../../api/dreamHooks.ts';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
 import { excerpt } from '../../../../utils/textUtils.ts';
-import { IndexCard } from '../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
 import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
@@ -19,7 +19,7 @@ export function DreamWidget() {
   const { data, isPending } = useDreamSummary(asOf);
 
   return (
-    <IndexCard label="Dream Journal" catalogNumber="No. 002" accent="moss">
+    <NoteCard label="Dream Journal" catalogNumber="No. 002" accent="moss">
       {isPending ? (
         <LoadingGate w="full" minH="120px" size="sm" />
       ) : (
@@ -71,6 +71,6 @@ export function DreamWidget() {
           )}
         </Stack>
       )}
-    </IndexCard>
+    </NoteCard>
   );
 }

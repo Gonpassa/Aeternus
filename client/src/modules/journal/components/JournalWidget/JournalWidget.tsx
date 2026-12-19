@@ -3,7 +3,7 @@ import type { JournalSummaryResponse, PrimaryMood } from '@nee3/shared-types';
 import { useJournalSummary } from '../../api/journalHooks.ts';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
 import { MOOD_DOT_COLOR, MOOD_LABEL } from '../../moodColors.ts';
-import { IndexCard } from '../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
 import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
@@ -84,7 +84,7 @@ export function JournalWidget() {
   const summary = useJournalSummary(asOf);
 
   return (
-    <IndexCard label="Journal" catalogNumber="No. 001">
+    <NoteCard label="Journal" catalogNumber="No. 001">
       <Stack direction="column" gap="4" align="flex-start">
         <QuickEntryLink />
         {summary.isPending && <LoadingGate w="full" minH="120px" size="sm" />}
@@ -93,6 +93,6 @@ export function JournalWidget() {
           <PopulatedState summary={summary.data} />
         )}
       </Stack>
-    </IndexCard>
+    </NoteCard>
   );
 }

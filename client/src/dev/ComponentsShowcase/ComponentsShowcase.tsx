@@ -18,8 +18,9 @@ import { TextareaDemo } from './TextareaDemo.tsx';
 import { SelectionToolbarDemo } from './SelectionToolbarDemo.tsx';
 import { VocabularyInputDemo } from './VocabularyInputDemo.tsx';
 import { RuledNoteDemo } from './RuledNoteDemo.tsx';
-import { IndexCardDemo } from './IndexCardDemo.tsx';
-import { DieCutTabDemo } from './DieCutTabDemo.tsx';
+import { NoteCardDemo } from './NoteCardDemo.tsx';
+import { ChipDemo } from './ChipDemo.tsx';
+import { CardDemo } from './CardDemo.tsx';
 import { CalendarDemo } from './CalendarDemo.tsx';
 import { DialogDemo } from './DialogDemo.tsx';
 import { VisuallyHiddenDemo } from './VisuallyHiddenDemo.tsx';
@@ -32,7 +33,7 @@ export function ComponentsShowcase() {
       <Heading as="h1" variant="page" mb="2">
         UI components
       </Heading>
-      <Text fontFamily="body" color="inkSoft" mb="10">
+      <Text fontFamily="body" color="muted" mb="10">
         Dev-only reference of every primitive in <code>atoms/</code>, rendered with representative
         props so their functionality can be exercised without navigating the real app.
       </Text>
@@ -54,8 +55,9 @@ export function ComponentsShowcase() {
       <SelectionToolbarDemo />
       <VocabularyInputDemo />
       <RuledNoteDemo />
-      <IndexCardDemo />
-      <DieCutTabDemo />
+      <NoteCardDemo />
+      <ChipDemo />
+      <CardDemo />
       <CalendarDemo />
       <DialogDemo />
       <VisuallyHiddenDemo />

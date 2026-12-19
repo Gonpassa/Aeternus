@@ -25,11 +25,11 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
           <ChakraTooltip.Content
             ref={ref}
             bg="ink"
-            color="paper"
+            color="canvas"
             textStyle="label"
             px="2"
             py="1"
-            borderRadius="sm"
+            borderRadius="controls"
             {...contentProps}
           >
             {content}

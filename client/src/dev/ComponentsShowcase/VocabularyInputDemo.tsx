@@ -16,14 +16,14 @@ export function VocabularyInputDemo() {
       description="entry for a controlled-but-growing vocabulary - type “t” for suggestions from the terms already used, anything else to create a new term"
     >
       <Stack direction="column" align="start" gap="4">
-        <Text fontFamily="mono" fontSize="sm" color="inkSoft">
+        <Text fontFamily="mono" fontSize="sm" color="muted">
           submitted: {terms.length > 0 ? terms.join(', ') : '-'} · cancelled: {cancelled}
         </Text>
 
         {/* Side by side, since the suggestion list drops over whatever sits below it. */}
         <Stack direction="row" align="start" gap="10" pb="40">
           <Stack direction="column" align="start" gap="1" w="56">
-            <Text variant="eyebrow" color="inkSoft">
+            <Text variant="eyebrow" color="muted">
               existing vocabulary, submit label “Tag”
             </Text>
             <VocabularyInput
@@ -37,7 +37,7 @@ export function VocabularyInputDemo() {
           </Stack>
 
           <Stack direction="column" align="start" gap="1" w="56">
-            <Text variant="eyebrow" color="inkSoft">
+            <Text variant="eyebrow" color="muted">
               empty vocabulary, default submit label
             </Text>
             <VocabularyInput

@@ -36,12 +36,12 @@ const variantStyles: Record<
   // elevation change on hover, per the design system.
   ink: {
     container: { bg: 'inkBlue' },
-    action: { color: 'paper', _hover: { bg: 'moss' } },
+    action: { color: 'canvas', _hover: { bg: 'moss' } },
   },
   // The paper-card look of the module-scoped toolbar this atom replaced, kept expressible
   // for contexts where a dark bar would fight its surroundings. No current caller uses it.
   paper: {
-    container: { bg: 'paperCard', borderWidth: '1px', borderColor: 'line' },
+    container: { bg: 'surface', borderWidth: '1px', borderColor: 'line' },
     action: { color: 'inkBlue', _hover: { bg: 'line/40' } },
   },
 };

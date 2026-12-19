@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { SourceListEntry } from '@nee3/shared-types';
 import { countLabel } from '../../../../../utils/countLabel.ts';
 import { Heading } from '../../../../../atoms/Heading/Heading.tsx';
-import { IndexCard } from '../../../../../atoms/IndexCard/IndexCard.tsx';
+import { NoteCard } from '../../../../../atoms/NoteCard/NoteCard.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { SOURCE_KIND_LABEL } from '../../../sourceKinds.ts';
@@ -25,7 +25,7 @@ export function SourceCard({ source }: SourceCardProps) {
   return (
     <Stack asChild h="full">
       <Link to="/notes/read/$sourceId" params={{ sourceId: String(source.id) }}>
-        <IndexCard
+        <NoteCard
           label={SOURCE_KIND_LABEL[source.kind]}
           catalogNumber={read ? countLabel(source.noteCount, 'note', 'notes') : 'No notes'}
           // The accent carries the one distinction the card makes: rust for a Source that has
@@ -56,7 +56,7 @@ export function SourceCard({ source }: SourceCardProps) {
               {lastNoteLabel(source.lastNoteAt)}
             </Text>
           </Stack>
-        </IndexCard>
+        </NoteCard>
       </Link>
     </Stack>
   );

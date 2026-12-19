@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FormField } from '../../atoms/FormField/FormField.tsx';
+import { Stack } from '../../atoms/Stack/Stack.tsx';
 import { Section } from './Section.tsx';
 
 const formFieldSchema = z.object({
@@ -19,7 +20,7 @@ function FormFieldShowcase() {
   });
 
   return (
-    <>
+    <Stack direction="column" gap="4">
       <FormField control={control} name="email" label="Email" placeholder="you@example.com" />
       <FormField
         control={control}
@@ -28,7 +29,7 @@ function FormFieldShowcase() {
         placeholder="Type  Some Name  and tab away"
         normalizeOnBlur={(value) => value.trim().toLowerCase().replace(/\s+/g, '-')}
       />
-    </>
+    </Stack>
   );
 }
 

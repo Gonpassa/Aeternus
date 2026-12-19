@@ -26,12 +26,12 @@ const PopoverContent = forwardRef<HTMLDivElement, ChakraPopover.ContentProps>(
         <ChakraPopover.Positioner>
           <ChakraPopover.Content
             ref={ref}
-            bg="paperCard"
+            bg="surface"
             borderWidth="1px"
             borderColor="line"
-            borderRadius="md"
+            borderRadius="cards"
             p="4"
-            boxShadow="md"
+            boxShadow="floating"
             {...props}
           />
         </ChakraPopover.Positioner>

@@ -34,11 +34,11 @@ export function DialogDemo() {
             },
           }}
         >
-          <Text fontFamily="body" color="inkSoft">
+          <Text fontFamily="body" color="muted">
             This action cannot be undone.
           </Text>
         </Dialog>
-        <Text fontFamily="mono" fontSize="xs" color="inkSoft">
+        <Text fontFamily="mono" fontSize="xs" color="muted">
           Confirmed {confirmCount} time{confirmCount === 1 ? '' : 's'}
         </Text>
       </Stack>

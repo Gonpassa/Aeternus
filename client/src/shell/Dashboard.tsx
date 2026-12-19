@@ -26,7 +26,7 @@ export function Dashboard() {
         <Heading as="h1" variant="page">
           {greeting}
         </Heading>
-        <Text variant="eyebrow" color="inkSoft">
+        <Text variant="eyebrow" color="muted">
           {formatDateLine(new Date())}
         </Text>
       </Stack>

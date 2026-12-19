@@ -37,14 +37,15 @@ export function Tab({ value, label }: TabProps) {
       aria-selected={selected}
       tabIndex={rovingValue === value ? 0 : -1}
       cursor="pointer"
-      pb="2"
-      mb="-1px"
-      borderBottomWidth="2px"
-      borderBottomStyle="solid"
-      borderBottomColor={selected ? 'rust' : 'transparent'}
+      px="3"
+      py="1.5"
+      borderRadius="pills"
+      bg={selected ? 'surface' : 'transparent'}
+      boxShadow={selected ? 'card' : 'none'}
       textStyle="label"
-      color={selected ? 'ink' : 'inkSoft'}
-      transition="color 150ms ease-out, border-color 150ms ease-out"
+      color={selected ? 'ink' : 'muted'}
+      _hover={{ color: 'ink' }}
+      transition="color 150ms ease-out, background-color 150ms ease-out"
       onFocus={() => onTabFocus(value)}
       onBlur={() => onTabBlur(value)}
       onClick={() => onChange(value)}
