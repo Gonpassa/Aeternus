@@ -160,7 +160,7 @@ export function JournalCalendarFilter({
         onRangeChange={onRangeChange}
       />
       {hasFilter && (
-        <Text mt="3" variant="eyebrow" color="inkSoft">
+        <Text mt="3" variant="eyebrow" color="muted">
           {formatRangeLabel(selectedRange)}
           {entryCount !== undefined ? ` · ${entryCount} entries` : ''}
         </Text>

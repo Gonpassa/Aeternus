@@ -79,9 +79,7 @@ function EntryDetailPage() {
           },
         }}
       >
-        <Text fontFamily="body" color="inkSoft">
-          This action cannot be undone.
-        </Text>
+        <Text color="muted">This action cannot be undone.</Text>
       </Dialog>
     </PageContainer>
   );

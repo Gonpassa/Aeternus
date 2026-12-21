@@ -40,7 +40,7 @@ export function AssociationsList({ associations, active }: AssociationsListProps
           />
         ) : (
           <Stack key={association.id} direction="row" align="baseline" gap="2">
-            <Text as="span" textStyle="body" fontSize="sm" color="inkSoft">
+            <Text as="span" textStyle="body" fontSize="sm" color="muted">
               {association.kind === 'cultural' ? '◦' : '•'} {association.content}
             </Text>
             {active && (

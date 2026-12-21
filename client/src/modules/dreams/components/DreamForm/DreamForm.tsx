@@ -112,14 +112,14 @@ export function DreamForm({
   return (
     <Card
       as="form"
-      variant="railed"
       // Card's props are typed against its div-rendering default; `as="form"` changes the
       // rendered element at runtime but not the typed handler signature, hence the cast.
       onSubmit={handleSubmit(onValid) as unknown as FormEventHandler<HTMLDivElement>}
       display="flex"
       flexDirection="column"
-      gap="4"
+      gap="5"
       maxW="2xl"
+      p="6"
     >
       <Controller
         control={control}
@@ -137,14 +137,12 @@ export function DreamForm({
                   type="button"
                   variant="outline"
                   justifyContent="flex-start"
-                  fontFamily="body"
-                  textTransform="none"
                   w="fit-content"
                 >
                   {format(parseIsoDate(field.value), 'MMM d, yyyy')}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent w="auto" borderColor="line" bg="paperCard" p="2">
+              <PopoverContent w="auto" borderColor="line" bg="surface" p="2">
                 <Calendar
                   mode="single"
                   selected={parseIsoDate(field.value)}
@@ -196,9 +194,7 @@ export function DreamForm({
             primary: { label: 'Discard', variant: 'destructive', onClick: confirmDiscard },
           }}
         >
-          <Text fontFamily="body" color="inkSoft">
-            Unsaved changes will be lost.
-          </Text>
+          <Text color="muted">Unsaved changes will be lost.</Text>
         </Dialog>
         <Button type="submit" loading={isSubmitting}>
           {submitLabel}

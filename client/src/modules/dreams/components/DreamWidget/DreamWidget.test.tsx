@@ -31,14 +31,6 @@ const FIRST_DREAM_PROMPT =
 
 const loaded = (data: DreamSummaryResponse) => ({ data, isPending: false });
 
-// The card's visible text, with aria-hidden chrome (the catalog number) removed -
-// the surface the no-metrics assertions run against.
-const visibleText = (container: HTMLElement): string => {
-  const clone = container.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
-  return clone.textContent ?? '';
-};
-
 describe('DreamWidget', () => {
   beforeEach(() => {
     mockUseDreamSummary.mockReset();
@@ -79,7 +71,7 @@ describe('DreamWidget', () => {
     expect(screen.getByRole('link', { name: CTA })).toHaveAttribute('href', '/dreams/new');
     expect(screen.queryByText('See also')).not.toBeInTheDocument();
 
-    const leftover = visibleText(container)
+    const leftover = container.textContent
       .replace(CARD_LABEL, '')
       .replace(HEADLINE, '')
       .replace(FIRST_DREAM_PROMPT, '')
@@ -96,7 +88,7 @@ describe('DreamWidget', () => {
     expect(screen.queryByText('See also')).not.toBeInTheDocument();
 
     // No explanatory text in the empty slot: nothing renders beyond the record zone.
-    const leftover = visibleText(container)
+    const leftover = container.textContent
       .replace(CARD_LABEL, '')
       .replace(HEADLINE, '')
       .replace(CTA, '');
@@ -155,7 +147,7 @@ describe('DreamWidget', () => {
 
     const { container } = render(<DreamWidget />);
 
-    const outsideAgePhrase = visibleText(container).replace('A dream from 15 days ago', '');
+    const outsideAgePhrase = container.textContent.replace('A dream from 15 days ago', '');
     expect(outsideAgePhrase).not.toMatch(/\d/);
   });
 });

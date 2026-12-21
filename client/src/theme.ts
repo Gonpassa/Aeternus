@@ -116,8 +116,9 @@ export const inputRecipe = defineRecipe({
     variant: {
       default: {},
       title: {
-        border: 'none',
+        borderWidth: '0',
         borderBottomWidth: '1px',
+        borderBottomStyle: 'solid',
         borderColor: 'line',
         borderRadius: '0',
         bg: 'transparent',

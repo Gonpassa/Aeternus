@@ -11,6 +11,7 @@ import { MoodPicker } from '../MoodPicker/MoodPicker.tsx';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { Calendar } from '../../../../atoms/Calendar/Calendar.tsx';
 import { Card } from '../../../../atoms/Card/Card.tsx';
+import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 import { Dialog } from '../../../../atoms/Dialog/Dialog.tsx';
 import { useDialogState } from '../../../../atoms/Dialog/useDialogState.ts';
 import { FieldLabel } from '../../../../atoms/FieldLabel/FieldLabel.tsx';
@@ -21,7 +22,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '../../../../atoms/Popov
 import { RichTextEditor } from '../../../../atoms/RichTextEditor/RichTextEditor.tsx';
 import { VisuallyHidden } from '../../../../atoms/VisuallyHidden/VisuallyHidden.tsx';
 import { entrySchema, type EntryFormValues, type EntryFormOutput } from './EntryForm.utils.ts';
-import styles from './EntryForm.module.css';
 
 const todayIsoDate = (): string => new Date().toISOString().slice(0, 10);
 
@@ -204,22 +204,19 @@ export function EntryForm({
   return (
     <Card
       as="form"
-      variant="railed"
       // Card's props are typed against its div-rendering default; `as="form"` changes the
       // rendered element at runtime but not the typed handler signature, hence the cast.
       onSubmit={handleSubmit(onValid) as unknown as FormEventHandler<HTMLDivElement>}
       display="flex"
       flexDirection="column"
-      gap="4"
+      gap="5"
       maxW="2xl"
+      p="6"
     >
       {existingEntryId && !initialEntry && (
-        <Card variant="default" padding="none" position="relative">
-          <div className={styles.collisionRail} aria-hidden="true" />
-          <Text px="3" py="2" variant="eyebrow" color="rust">
-            An entry already exists for this date &mdash; editing it instead.
-          </Text>
-        </Card>
+        <Chip tone="rust" alignSelf="flex-start">
+          An entry already exists for this date &mdash; editing it instead.
+        </Chip>
       )}
       <Controller
         control={control}
@@ -237,15 +234,13 @@ export function EntryForm({
                   type="button"
                   variant="outline"
                   justifyContent="flex-start"
-                  fontFamily="body"
-                  textTransform="none"
                   w="fit-content"
                   disabled={Boolean(initialEntry)}
                 >
                   {format(parseIsoDate(field.value), 'MMM d, yyyy')}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent w="auto" borderColor="line" bg="paperCard" p="2">
+              <PopoverContent w="auto" borderColor="line" bg="surface" p="2">
                 <Calendar
                   mode="single"
                   selected={parseIsoDate(field.value)}
@@ -305,9 +300,7 @@ export function EntryForm({
                 primary: { label: 'Delete', variant: 'destructive', onClick: handleDelete },
               }}
             >
-              <Text fontFamily="body" color="inkSoft">
-                This action cannot be undone.
-              </Text>
+              <Text color="muted">This action cannot be undone.</Text>
             </Dialog>
           </>
         ) : (
@@ -326,9 +319,7 @@ export function EntryForm({
                 primary: { label: 'Discard', variant: 'destructive', onClick: confirmDiscard },
               }}
             >
-              <Text fontFamily="body" color="inkSoft">
-                Unsaved changes will be lost.
-              </Text>
+              <Text color="muted">Unsaved changes will be lost.</Text>
             </Dialog>
           </>
         )}
@@ -347,7 +338,7 @@ export function EntryForm({
           primary: { label: 'Keep my changes', onClick: keepRecoveredChanges },
         }}
       >
-        <Text fontFamily="body" color="inkSoft">
+        <Text color="muted">
           You have unsaved changes to this entry from a previous session that differ from
           what&apos;s saved. Which version would you like to keep?
         </Text>

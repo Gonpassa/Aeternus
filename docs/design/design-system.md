@@ -26,7 +26,7 @@ Ink-blue, moss and rust stay as the accents; rust remains a spice.
 
 | Token              | Value     | Use                                                              |
 | ------------------ | --------- | ---------------------------------------------------------------- |
-| `{colors.canvas}`  | `#FAF7F2` | App background, the sidebar, the journal page.                   |
+| `{colors.canvas}`  | `#FAF7F2` | App background and the sidebar.                                  |
 | `{colors.surface}` | `#FFFFFF` | Cards, inputs, selects, dialogs, popovers, the active tab pill.  |
 | `{colors.subtle}`  | `#F3EEE6` | Hover fills, the Tabs track, neutral chips, pill counts at rest. |
 | `{colors.line}`    | `#E6DFD2` | Hairlines, card and input borders, the sidebar's right edge.     |
@@ -107,11 +107,11 @@ At and above `md` it is a full vertical sidebar.
 
 ## Elevation & Depth
 
-| Level              | Treatment                                         | Use                                                         |
-| ------------------ | ------------------------------------------------- | ----------------------------------------------------------- |
-| Level 0 — Flat     | No shadow.                                        | Canvas, the journal page, inputs, the sidebar.              |
-| Level 1 — Card     | `shadows.card` over a 1px `{colors.line}` border. | Cards, note cards, the active tab pill.                     |
-| Level 2 — Floating | `shadows.floating`.                               | Dialogs, drawers, select menus, popovers, suggestion lists. |
+| Level              | Treatment                                         | Use                                                             |
+| ------------------ | ------------------------------------------------- | --------------------------------------------------------------- |
+| Level 0 — Flat     | No shadow.                                        | Canvas, inputs, the sidebar.                                    |
+| Level 1 — Card     | `shadows.card` over a 1px `{colors.line}` border. | Cards, the journal entry page, note cards, the active tab pill. |
+| Level 2 — Floating | `shadows.floating`.                               | Dialogs, drawers, select menus, popovers, suggestion lists.     |
 
 Cards do not lift or change shadow on hover; a hover state is a `{colors.subtle}` fill or a border change.
 
@@ -144,7 +144,7 @@ Chakra's own `md` resolves to controls and `lg`/`xl` to cards, so a primitive th
 - Focus: `{colors.inkBlue}` border and a soft 3px ink-blue halo. Invalid: rust border.
 - Labels are `{typography.label}`, sit above the field, and are never the placeholder alone.
 - Select carries a chevron; its menu is a floating, card-radius panel and a highlighted item fills `{colors.subtle}`.
-- The `title` input variant stays a ruled line in Fraunces for page titles.
+- The `title` input variant stays a single hairline under a Fraunces title; the journal entry page has no other ruled lines.
 
 ### Card
 
@@ -198,9 +198,9 @@ A small filled dot instead of an emoji, with a text label on hover and focus.
 
 ## Motion
 
-Minimal and functional: 150-200ms ease on hover and focus. The journal page's ruled-line draw-in is unchanged.
+Minimal and functional: 150-200ms ease on hover and focus.
 Click-feedback ripples on interactive controls stay, scoped to confirming a click.
-`prefers-reduced-motion` disables the draw-in, the ripple and transitions.
+`prefers-reduced-motion` disables the ripple and transitions.
 
 ## Accessibility Floor
 

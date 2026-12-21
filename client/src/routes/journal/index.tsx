@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import { PlusIcon } from 'lucide-react';
 import { useEntries, useEntriesByRange } from '../../modules/journal/api/journalHooks.ts';
 import { toIsoDate } from '../../utils/dateUtils.ts';
 import { requireAuth } from '../../auth/requireAuth.ts';
@@ -32,8 +33,11 @@ function JournalIndexPage() {
         <Heading as="h1" variant="page">
           Journal
         </Heading>
-        <Button asChild bg="inkBlue" px="3" py="2" color="paper">
-          <Link to="/journal/new">New entry</Link>
+        <Button asChild>
+          <Link to="/journal/new">
+            <PlusIcon size={16} aria-hidden="true" />
+            New entry
+          </Link>
         </Button>
       </Stack>
       <Stack direction="column" mb="4">

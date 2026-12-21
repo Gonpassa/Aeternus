@@ -88,7 +88,7 @@ export function MoodPicker({ control }: MoodPickerProps) {
 
   return (
     <Stack as="fieldset" flexDirection="column" gap="2">
-      <Text as="legend" variant="eyebrow" color="inkSoft">
+      <Text as="legend" variant="eyebrow" color="muted">
         Mood
       </Text>
       <Stack wrap="wrap" gap="3" role="radiogroup" aria-label="Primary mood">
@@ -123,12 +123,9 @@ export function MoodPicker({ control }: MoodPickerProps) {
             value={customText}
             onChange={(e) => handleCustomChange(e.target.value)}
             h="7"
-            borderWidth="1px"
-            borderColor="line"
-            bg="paperCard"
-            px="2"
-            fontFamily="mono"
-            fontSize="0.75rem"
+            borderRadius="pills"
+            px="3"
+            textStyle="label"
             w="auto"
           />
         </Stack>

@@ -18,7 +18,7 @@ function DreamsIndexPage() {
         <Heading as="h1" variant="page">
           Dream Journal
         </Heading>
-        <Button asChild bg="inkBlue" px="3" py="2" color="paper">
+        <Button asChild>
           <Link to="/dreams/new">Record a dream</Link>
         </Button>
       </Stack>

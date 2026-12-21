@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { IconButton } from '../../../../../../../atoms/IconButton/IconButton.tsx';
 import { Stack } from '../../../../../../../atoms/Stack/Stack.tsx';
-import { Text } from '../../../../../../../atoms/Text/Text.tsx';
+import { Chip } from '../../../../../../../atoms/Chip/Chip.tsx';
 
 export interface SymbolLabelProps {
   name: string;
@@ -11,23 +11,12 @@ export interface SymbolLabelProps {
   onRemove: () => void;
 }
 
-// Specimen-label treatment: a Symbol is a taxonomy term, not an action - mono small-caps
-// over a dotted ink-blue rule, no fill and no leading glyph so it cannot read as a button.
+// A Symbol is a taxonomy term, not an action: an ink-blue chip, with no hover state and no
+// leading glyph so it cannot read as a button.
 export function SymbolLabel({ name, showRemove, onRemove }: SymbolLabelProps) {
   return (
     <Stack direction="row" align="baseline" gap="2">
-      <Text
-        as="span"
-        textStyle="label"
-        color="inkBlue"
-        letterSpacing="0.08em"
-        borderBottomWidth="1px"
-        borderBottomStyle="dotted"
-        borderBottomColor="inkBlue"
-        pb="0.5"
-      >
-        {name}
-      </Text>
+      <Chip tone="inkBlue">{name}</Chip>
       {showRemove && (
         <IconButton
           type="button"

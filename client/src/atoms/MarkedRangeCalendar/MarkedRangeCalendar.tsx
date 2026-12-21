@@ -79,7 +79,7 @@ function MarkedDayButton({
       alignItems="center"
       justifyContent="center"
       borderRadius="md"
-      fontFamily="mono"
+      fontFamily="ui"
       fontSize="0.75rem"
       fontWeight={marked ? 'semibold' : 'normal'}
       cursor="pointer"

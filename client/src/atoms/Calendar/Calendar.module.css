@@ -30,7 +30,7 @@
   width: 2rem;
   height: 2rem;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 10px;
   color: #55684a;
   user-select: none;
 }
@@ -57,13 +57,13 @@
 }
 .dropdownRoot {
   position: relative;
-  border: 1px solid #d8cfb8;
-  border-radius: 4px;
+  border: 1px solid #e6dfd2;
+  border-radius: 10px;
 }
 .dropdown {
   position: absolute;
   inset: 0;
-  background: #eae2cc;
+  background: #f3eee6;
   opacity: 0;
 }
 .captionLabel {
@@ -80,10 +80,10 @@
 }
 .weekday {
   flex: 1;
-  border-radius: 4px;
+  border-radius: 10px;
   font-size: 0.8rem;
   font-weight: 400;
-  color: #5b564c;
+  color: #645e55;
   user-select: none;
 }
 .week {
@@ -97,7 +97,7 @@
 }
 .weekNumber {
   font-size: 0.8rem;
-  color: #5b564c;
+  color: #645e55;
   user-select: none;
 }
 .weekNumberCell {
@@ -130,10 +130,10 @@
   background: #55684a;
 }
 .outside {
-  color: #5b564c;
+  color: #645e55;
 }
 .disabled {
-  color: #5b564c;
+  color: #645e55;
   opacity: 0.5;
 }
 .hidden {
