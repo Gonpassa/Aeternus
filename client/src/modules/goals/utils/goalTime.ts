@@ -13,7 +13,9 @@ export const goalTimeLabel = (
   if (goal.status !== 'active') return null;
   if (goal.targetDate) {
     const days = daysBetween(today, goal.targetDate);
-    const name = goal.targetName?.toLowerCase();
+    // Only the first letter is lowered, so a name with a place in it stays "a week in Rome".
+    const name =
+      goal.targetName && goal.targetName.charAt(0).toLowerCase() + goal.targetName.slice(1);
     if (days > 0) return `${plural(days, 'day')} to ${name ?? 'go'}`;
     if (days === 0) return name ? `Today is ${name}` : 'Today is the day';
     return formatDate(goal.targetDate);

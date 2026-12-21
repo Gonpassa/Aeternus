@@ -156,12 +156,14 @@ export function GoalView({ goalId }: { goalId: number }) {
         </Stack>
       )}
 
-      <Stack as="section" direction="column" gap="3" aria-label="Milestones">
-        <Heading as="h2" variant="section">
-          Milestones
-        </Heading>
-        <MilestoneList goal={g} />
-      </Stack>
+      {(active || g.milestones.length > 0) && (
+        <Stack as="section" direction="column" gap="3" aria-label="Milestones">
+          <Heading as="h2" variant="section">
+            Milestones
+          </Heading>
+          <MilestoneList goal={g} />
+        </Stack>
+      )}
 
       {g.planIf && g.planThen && (
         <Stack as="section" direction="column" gap="2" aria-label="Plan">

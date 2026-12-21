@@ -12,6 +12,15 @@ describe('goalTimeLabel', () => {
     ).toBe('196 days to race day');
   });
 
+  it('keeps the capitals inside a name, so a place stays a place', () => {
+    expect(
+      goalTimeLabel(
+        { ...base, targetDate: '2027-10-15', targetName: 'A week in Rome' },
+        '2027-10-01',
+      ),
+    ).toBe('14 days to a week in Rome');
+  });
+
   it('counts down without a name, and in the singular for one day', () => {
     expect(goalTimeLabel({ ...base, targetDate: '2027-03-20' }, '2027-03-14')).toBe('6 days to go');
     expect(goalTimeLabel({ ...base, targetDate: '2027-03-15' }, '2027-03-14')).toBe('1 day to go');
