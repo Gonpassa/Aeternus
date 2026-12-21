@@ -1,0 +1,189 @@
+import { useState } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { CircleCheck, Pencil, Undo2 } from 'lucide-react';
+import type { CloseGoalRequest } from '@nee3/shared-types';
+import { Button } from '../../../../atoms/Button/Button.tsx';
+import { Card } from '../../../../atoms/Card/Card.tsx';
+import { Chip } from '../../../../atoms/Chip/Chip.tsx';
+import { Heading } from '../../../../atoms/Heading/Heading.tsx';
+import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
+import { Stack } from '../../../../atoms/Stack/Stack.tsx';
+import { Text } from '../../../../atoms/Text/Text.tsx';
+import { useCloseGoal, useCreateCheckIn, useGoal, useUpdateGoal } from '../../api/goalHooks.ts';
+import { measureProgress, milestoneProgress } from '../../utils/goalProgress.ts';
+import { goalTimeLabel } from '../../utils/goalTime.ts';
+import { formatDate, localDate } from '../../utils/localDate.ts';
+import { CheckInForm } from '../CheckInForm/CheckInForm.tsx';
+import { CheckInHistory } from '../CheckInHistory/CheckInHistory.tsx';
+import { CloseGoalForm } from '../CloseGoalForm/CloseGoalForm.tsx';
+import { GoalForm } from '../GoalForm/GoalForm.tsx';
+import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
+import { MilestoneList } from '../MilestoneList/MilestoneList.tsx';
+
+type Panel = 'edit' | 'check-in' | CloseGoalRequest['status'] | null;
+
+// One goal in full: why it matters, what the user can do with it, where it stands, its
+// milestones, its plan and its history. An ended goal keeps all of it and offers no action,
+// so it stays readable as a decision made (ADR 0019).
+export function GoalView({ goalId }: { goalId: number }) {
+  const goal = useGoal(goalId);
+  const [panel, setPanel] = useState<Panel>(null);
+  const update = useUpdateGoal(goalId);
+  const close = useCloseGoal(goalId);
+  const checkIn = useCreateCheckIn(goalId);
+  const navigate = useNavigate();
+
+  if (goal.isPending) return <LoadingGate minH="30vh" />;
+  if (goal.isError || !goal.data) {
+    return (
+      <Stack direction="column" gap="3" align="flex-start">
+        <Text variant="muted">That goal is not here.</Text>
+        <Button asChild variant="outline">
+          <Link to="/goals">Back to Goals</Link>
+        </Button>
+      </Stack>
+    );
+  }
+
+  const g = goal.data;
+  const today = localDate();
+  const time = goalTimeLabel(g, today);
+  const measureReading =
+    g.measure && g.currentValue !== null ? measureProgress(g.measure, g.currentValue) : null;
+  const milestoneReading = milestoneProgress(g.milestones);
+  const active = g.status === 'active';
+
+  if (panel === 'edit') {
+    return (
+      <GoalForm
+        goal={g}
+        thisYear={Number(today.slice(0, 4))}
+        submitLabel="Save changes"
+        onSubmit={async (input) => {
+          await update.mutateAsync(input);
+          setPanel(null);
+        }}
+        onDiscard={() => setPanel(null)}
+      />
+    );
+  }
+
+  return (
+    <Stack direction="column" gap="6">
+      <Stack direction="column" gap="2">
+        <Stack align="center" gap="2" wrap="wrap">
+          <Chip tone="inkBlue">{g.year ?? 'Someday'}</Chip>
+          {g.status === 'achieved' && <Chip tone="moss">Achieved</Chip>}
+          {g.status === 'let_go' && <Chip>Let go</Chip>}
+          {time && (
+            <Text textStyle="label" color="inkBlue">
+              {time}
+            </Text>
+          )}
+        </Stack>
+        <Heading as="h1" variant="page">
+          {g.title}
+        </Heading>
+        {g.targetDate && (
+          <Text variant="muted">
+            {g.targetName ? `${g.targetName}: ` : 'Target date: '}
+            {formatDate(g.targetDate)}
+          </Text>
+        )}
+        {g.why && <Text whiteSpace="pre-wrap">{g.why}</Text>}
+      </Stack>
+
+      {!active && g.statusNote && (
+        <Card>
+          <Stack direction="column" gap="1">
+            <Heading as="h2" variant="card">
+              {g.status === 'achieved' ? 'Achieved' : 'Let go'}
+              {g.statusAt ? ` on ${formatDate(g.statusAt.slice(0, 10))}` : ''}
+            </Heading>
+            <Text whiteSpace="pre-wrap">{g.statusNote}</Text>
+          </Stack>
+        </Card>
+      )}
+
+      {active && panel === null && (
+        <Stack gap="3" wrap="wrap" aria-label="Actions" role="group">
+          <Button onClick={() => setPanel('check-in')}>
+            <CircleCheck size={16} aria-hidden="true" /> Check in
+          </Button>
+          <Button variant="outline" onClick={() => setPanel('edit')}>
+            <Pencil size={16} aria-hidden="true" /> Edit
+          </Button>
+          <Button variant="outline" onClick={() => setPanel('achieved')}>
+            Mark achieved
+          </Button>
+          <Button variant="ghost" onClick={() => setPanel('let_go')}>
+            <Undo2 size={16} aria-hidden="true" /> Let go
+          </Button>
+        </Stack>
+      )}
+
+      {panel === 'check-in' && (
+        <CheckInForm
+          goal={g}
+          localDate={today}
+          onCancel={() => setPanel(null)}
+          onSubmit={async (input) => {
+            await checkIn.mutateAsync(input);
+            setPanel(null);
+          }}
+        />
+      )}
+      {(panel === 'achieved' || panel === 'let_go') && (
+        <CloseGoalForm
+          status={panel}
+          onCancel={() => setPanel(null)}
+          onSubmit={async (note) => {
+            await close.mutateAsync({ status: panel, note });
+            setPanel(null);
+          }}
+        />
+      )}
+
+      {(measureReading || milestoneReading) && (
+        <Stack as="section" direction="column" gap="3" aria-label="Progress">
+          <Heading as="h2" variant="section">
+            Progress
+          </Heading>
+          {measureReading && g.measure && (
+            <GoalProgressBar reading={measureReading} name={g.measure.name} />
+          )}
+          {milestoneReading && <GoalProgressBar reading={milestoneReading} name="Milestones" />}
+        </Stack>
+      )}
+
+      <Stack as="section" direction="column" gap="3" aria-label="Milestones">
+        <Heading as="h2" variant="section">
+          Milestones
+        </Heading>
+        <MilestoneList goal={g} />
+      </Stack>
+
+      {g.planIf && g.planThen && (
+        <Stack as="section" direction="column" gap="2" aria-label="Plan">
+          <Heading as="h2" variant="section">
+            When it gets hard
+          </Heading>
+          <Text>
+            If {g.planIf}, I will {g.planThen}.
+          </Text>
+        </Stack>
+      )}
+
+      <Stack as="section" direction="column" gap="3" aria-label="Check-ins">
+        <Heading as="h2" variant="section">
+          Check-ins
+        </Heading>
+        <CheckInHistory checkIns={g.checkIns} measure={g.measure} />
+      </Stack>
+
+      <Button variant="ghost" alignSelf="flex-start" onClick={() => navigate({ to: '/goals' })}>
+        All goals
+      </Button>
+    </Stack>
+  );
+}

@@ -16,6 +16,9 @@ import { Route as DevComponentsRouteImport } from './routes/dev/components'
 import { Route as DreamsIndexRouteImport } from './routes/dreams/index'
 import { Route as DreamsDreamIdRouteImport } from './routes/dreams/$dreamId'
 import { Route as DreamsNewRouteImport } from './routes/dreams/new'
+import { Route as GoalsIndexRouteImport } from './routes/goals/index'
+import { Route as GoalsGoalIdRouteImport } from './routes/goals/$goalId'
+import { Route as GoalsNewRouteImport } from './routes/goals/new'
 import { Route as JournalIndexRouteImport } from './routes/journal/index'
 import { Route as JournalEntryIdRouteImport } from './routes/journal/$entryId'
 import { Route as JournalNewRouteImport } from './routes/journal/new'
@@ -61,6 +64,21 @@ const DreamsDreamIdRoute = DreamsDreamIdRouteImport.update({
 const DreamsNewRoute = DreamsNewRouteImport.update({
   id: '/dreams/new',
   path: '/dreams/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoalsIndexRoute = GoalsIndexRouteImport.update({
+  id: '/goals/',
+  path: '/goals/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoalsGoalIdRoute = GoalsGoalIdRouteImport.update({
+  id: '/goals/$goalId',
+  path: '/goals/$goalId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoalsNewRoute = GoalsNewRouteImport.update({
+  id: '/goals/new',
+  path: '/goals/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JournalIndexRoute = JournalIndexRouteImport.update({
@@ -126,9 +144,12 @@ export interface FileRoutesByFullPath {
   '/dev/components': typeof DevComponentsRoute
   '/dreams/$dreamId': typeof DreamsDreamIdRoute
   '/dreams/new': typeof DreamsNewRoute
+  '/goals/$goalId': typeof GoalsGoalIdRoute
+  '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
   '/dreams/': typeof DreamsIndexRoute
+  '/goals/': typeof GoalsIndexRoute
   '/journal/': typeof JournalIndexRoute
   '/dreams/$dreamId/edit': typeof DreamsDreamIdEditRoute
   '/journal/$entryId/edit': typeof JournalEntryIdEditRoute
@@ -146,9 +167,12 @@ export interface FileRoutesByTo {
   '/dev/components': typeof DevComponentsRoute
   '/dreams/$dreamId': typeof DreamsDreamIdRoute
   '/dreams/new': typeof DreamsNewRoute
+  '/goals/$goalId': typeof GoalsGoalIdRoute
+  '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
   '/dreams': typeof DreamsIndexRoute
+  '/goals': typeof GoalsIndexRoute
   '/journal': typeof JournalIndexRoute
   '/dreams/$dreamId/edit': typeof DreamsDreamIdEditRoute
   '/journal/$entryId/edit': typeof JournalEntryIdEditRoute
@@ -167,9 +191,12 @@ export interface FileRoutesById {
   '/dev/components': typeof DevComponentsRoute
   '/dreams/$dreamId': typeof DreamsDreamIdRoute
   '/dreams/new': typeof DreamsNewRoute
+  '/goals/$goalId': typeof GoalsGoalIdRoute
+  '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
   '/dreams/': typeof DreamsIndexRoute
+  '/goals/': typeof GoalsIndexRoute
   '/journal/': typeof JournalIndexRoute
   '/dreams/$dreamId_/edit': typeof DreamsDreamIdEditRoute
   '/journal/$entryId_/edit': typeof JournalEntryIdEditRoute
@@ -189,9 +216,12 @@ export interface FileRouteTypes {
     | '/dev/components'
     | '/dreams/$dreamId'
     | '/dreams/new'
+    | '/goals/$goalId'
+    | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
     | '/dreams/'
+    | '/goals/'
     | '/journal/'
     | '/dreams/$dreamId/edit'
     | '/journal/$entryId/edit'
@@ -209,9 +239,12 @@ export interface FileRouteTypes {
     | '/dev/components'
     | '/dreams/$dreamId'
     | '/dreams/new'
+    | '/goals/$goalId'
+    | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
     | '/dreams'
+    | '/goals'
     | '/journal'
     | '/dreams/$dreamId/edit'
     | '/journal/$entryId/edit'
@@ -229,9 +262,12 @@ export interface FileRouteTypes {
     | '/dev/components'
     | '/dreams/$dreamId'
     | '/dreams/new'
+    | '/goals/$goalId'
+    | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
     | '/dreams/'
+    | '/goals/'
     | '/journal/'
     | '/dreams/$dreamId_/edit'
     | '/journal/$entryId_/edit'
@@ -250,9 +286,12 @@ export interface RootRouteChildren {
   DevComponentsRoute: typeof DevComponentsRoute
   DreamsDreamIdRoute: typeof DreamsDreamIdRoute
   DreamsNewRoute: typeof DreamsNewRoute
+  GoalsGoalIdRoute: typeof GoalsGoalIdRoute
+  GoalsNewRoute: typeof GoalsNewRoute
   JournalEntryIdRoute: typeof JournalEntryIdRoute
   JournalNewRoute: typeof JournalNewRoute
   DreamsIndexRoute: typeof DreamsIndexRoute
+  GoalsIndexRoute: typeof GoalsIndexRoute
   JournalIndexRoute: typeof JournalIndexRoute
   DreamsDreamIdEditRoute: typeof DreamsDreamIdEditRoute
   JournalEntryIdEditRoute: typeof JournalEntryIdEditRoute
@@ -313,6 +352,27 @@ declare module '@tanstack/react-router' {
       path: '/dreams/new'
       fullPath: '/dreams/new'
       preLoaderRoute: typeof DreamsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/goals/': {
+      id: '/goals/'
+      path: '/goals'
+      fullPath: '/goals/'
+      preLoaderRoute: typeof GoalsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/goals/$goalId': {
+      id: '/goals/$goalId'
+      path: '/goals/$goalId'
+      fullPath: '/goals/$goalId'
+      preLoaderRoute: typeof GoalsGoalIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/goals/new': {
+      id: '/goals/new'
+      path: '/goals/new'
+      fullPath: '/goals/new'
+      preLoaderRoute: typeof GoalsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journal/': {
@@ -402,9 +462,12 @@ const rootRouteChildren: RootRouteChildren = {
   DevComponentsRoute: DevComponentsRoute,
   DreamsDreamIdRoute: DreamsDreamIdRoute,
   DreamsNewRoute: DreamsNewRoute,
+  GoalsGoalIdRoute: GoalsGoalIdRoute,
+  GoalsNewRoute: GoalsNewRoute,
   JournalEntryIdRoute: JournalEntryIdRoute,
   JournalNewRoute: JournalNewRoute,
   DreamsIndexRoute: DreamsIndexRoute,
+  GoalsIndexRoute: GoalsIndexRoute,
   JournalIndexRoute: JournalIndexRoute,
   DreamsDreamIdEditRoute: DreamsDreamIdEditRoute,
   JournalEntryIdEditRoute: JournalEntryIdEditRoute,

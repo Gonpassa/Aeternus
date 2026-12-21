@@ -18,6 +18,7 @@ import { TextareaDemo } from './TextareaDemo.tsx';
 import { SelectionToolbarDemo } from './SelectionToolbarDemo.tsx';
 import { VocabularyInputDemo } from './VocabularyInputDemo.tsx';
 import { NoteCardDemo } from './NoteCardDemo.tsx';
+import { CheckboxDemo } from './CheckboxDemo.tsx';
 import { ChipDemo } from './ChipDemo.tsx';
 import { ChipButtonDemo } from './ChipButtonDemo.tsx';
 import { MenuDemo } from './MenuDemo.tsx';
@@ -57,6 +58,7 @@ export function ComponentsShowcase() {
       <SelectionToolbarDemo />
       <VocabularyInputDemo />
       <NoteCardDemo />
+      <CheckboxDemo />
       <ChipDemo />
       <ChipButtonDemo />
       <MenuDemo />

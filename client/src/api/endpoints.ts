@@ -55,6 +55,18 @@ export const endpoints = {
     dueCount: '/review/due-count',
     answers: '/review/answers',
   },
+  // Goals: the summary and the home order are read and written apart from any one goal, so they
+  // are not addressed as /goals/:id. A check-in has no address of its own - it is appended
+  // under its goal and never changed (ADR 0019).
+  goals: '/goals',
+  goalsSummary: '/goals/summary',
+  goalsHome: '/goals/home',
+  goal: (id: number) => `/goals/${id}`,
+  goalStatus: (id: number) => `/goals/${id}/status`,
+  goalMilestones: (id: number) => `/goals/${id}/milestones`,
+  goalMilestone: (goalId: number, milestoneId: number) =>
+    `/goals/${goalId}/milestones/${milestoneId}`,
+  goalCheckIns: (id: number) => `/goals/${id}/check-ins`,
   links: '/links',
   link: (id: number) => `/links/${id}`,
 } as const;

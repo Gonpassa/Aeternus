@@ -183,6 +183,16 @@ describe('Nav', () => {
       expect(screen.getByRole('link', { name: 'Topics' })).toHaveAttribute('href', '/notes/topics');
     });
 
+    // AETE-13: the Goals link sits first in the rail, above Journal.
+    it('puts Goals above Journal at the top of the rail', () => {
+      render(<Nav />);
+
+      const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+
+      expect(screen.getByRole('link', { name: 'Goals' })).toHaveAttribute('href', '/goals');
+      expect(hrefs.indexOf('/goals')).toBeLessThan(hrefs.indexOf('/journal'));
+    });
+
     it('badges Review with the notes that have never been answered', () => {
       render(<Nav />);
 
