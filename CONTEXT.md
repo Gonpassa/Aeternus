@@ -135,3 +135,59 @@ A tag carried by a Source or a Permanent note, optional on both. Literature note
 _Avoid_: Folder, category, subject
 
 The **Topic view** - the page a Topic tag leads to - collects the Permanent notes carrying the Topic, most-linked first, and then the Sources carrying it. It does not list inherited Literature notes individually; those stay reachable through their Source. This is the browsing view only: filtering a list by a Topic still collects every note that carries or inherits it, as above.
+
+## Goals
+
+General personal goals - "run a marathon next year" - kept so the user stays conscious of the direction they are heading, which means being brought back to them, tracking progress and, with luck, being motivated by it. Goals is its own module and reads no other module's data. It is the one module that shows numbers on a widget and a countdown, and nothing in it shows lateness or a streak. The decisions behind that live in ADR 0019, which records the exception to ADR 0010 and what it keeps from ADR 0016; **Check-ins** are append-only history as Review **Answers** are (ADR 0011).
+
+**Goal**:
+An outcome the user wants to reach, titled as what they will reach ("Run a marathon"), not as the work of getting there. Carries a **Why**, a **Year** or Someday, an optional **Target date**, **Milestones**, one optional **Measure**, an optional **Plan**, and its **Check-ins**. Active until it ends as **Achieved** or **Let go**.
+_Avoid_: Task, todo, habit (a Goal is an outcome, not something repeated)
+
+**Why**:
+One or two sentences on why the Goal matters to the user, in their words. Shown wherever the Goal is shown, because a goal that fits the user's own values draws more sustained effort than one they merely hold.
+
+**Year**:
+The calendar year a Goal belongs to, which is how the Goals page groups them. A Goal with no year is **Someday**: wanted, but not yet placed in a year, and never counted down.
+_Avoid_: Deadline, due year
+
+**Target date**:
+An optional day the Goal aims at, with an optional name for it ("Race day"). It exists to be counted down to, so the Goal reads "196 days to race day". Passing it is not an event: nothing turns red, and the Goal stays active until the user ends it.
+_Avoid_: Due date, deadline, overdue
+
+**Milestone**:
+A step on the way to a Goal, titled by the user, optionally dated, ticked off when reached. Ticking records when; unticking clears it. Milestones are ordered as the user added them.
+_Avoid_: Subtask, checklist item
+
+**Measure**:
+The one optional number a Goal carries: a start, a target, a name and a unit, and a kind - a **latest** reading ("longest run, 16 of 42 km") or a running **total** ("books read, 3 of 24"). Its current value is whatever the latest Check-in that carried a number said, or the start before any did. Never required: a Goal made only of Milestones is complete as it stands.
+_Avoid_: Metric, KPI, score
+
+**Progress label**:
+How a Goal's progress is worded, and it follows the smaller part: before halfway it reads what is done ("16 of 42 km", "1 of 3 milestones"), and past halfway it reads what is left ("8 km to go", "1 milestone to go"). It never states a pace.
+_Avoid_: On track, behind, ahead
+
+**Plan**:
+An optional if-then line for the Goal: the obstacle first, then what the user will do about it ("If it rains on a long-run day, I will run the treadmill"). Both halves or neither.
+
+**Check-in**:
+One saved look at a Goal: a line of the user's own words, the Measure's number if the Goal has one, and optionally a **Direction**, on a day the user names. Append-only - a later Check-in never corrects an earlier one, because the earlier one was not wrong - so a Goal carries a history, not a current state. A Check-in needs at least one of the three. A Goal that has ended takes no more.
+_Avoid_: Update, log entry, review (Review is the Notes module's)
+
+**Direction**:
+The user's own mark on a Check-in of which way the stretch moved them: **closer**, **held** or **drifted**. Self-reported and never computed, and "drifted" is a fact about a week, not a grade; nothing is derived from it.
+_Avoid_: Rating, score, on track, off track
+
+**Open for check-in**:
+Said of an active Goal with no Check-in since the most recent Sunday on or before the day asked about. The count of them is the one number on the Goals rail link; it resets each Sunday and cannot exceed the number of active Goals, so a missed week never piles up.
+_Avoid_: Overdue, missed, due (Due is the Notes module's)
+
+**On home**:
+Pinned to the home page, up to three active Goals, in an order the user sets. Ending a Goal takes it off home.
+
+**Achieved**:
+A Goal that ended because the user reached it, closed with a note in their words.
+
+**Let go**:
+A Goal that ended because the user chose to stop pursuing it, closed with a note. Not a failure state and not a lesser Achieved: the note says why, and the Goal stays on the Goals page as a decision made.
+_Avoid_: Abandoned, failed, dropped, cancelled

@@ -1,6 +1,7 @@
 import { findByUsername } from '../db/users';
 import { createEntry, DuplicateEntryError } from '../db/entries';
 import { pool } from '../db/index';
+import { closeGoal, createCheckIn, createGoal, listGoalsByUser } from '../db/goals';
 import { NewEntry } from '../db/schema';
 import config from '../config/default';
 
@@ -73,6 +74,141 @@ const SAMPLE_ENTRIES: Omit<NewEntry, 'userId'>[] = [
   },
 ];
 
+interface SampleGoal {
+  fields: Parameters<typeof createGoal>[0];
+  milestones: { title: string; targetDate: string | null }[];
+  checkIn?: {
+    localDate: string;
+    note: string;
+    value: string | null;
+    direction: 'closer' | 'held' | 'drifted';
+  };
+  close?: { status: 'achieved' | 'let_go'; note: string };
+}
+
+const NO_MEASURE = {
+  measureName: null,
+  measureUnit: null,
+  measureKind: null,
+  measureStart: null,
+  measureTarget: null,
+};
+
+// A mix that exercises every group on the Goals page: a dated goal with a number, a running
+// total, a milestones-only goal, a Someday goal, and one of each way a goal ends.
+const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
+  {
+    fields: {
+      userId,
+      title: 'Run a marathon',
+      why: 'To prove to myself I can train for something for months, not days.',
+      year: 2027,
+      targetDate: '2027-09-26',
+      targetName: 'Race day',
+      planIf: 'it rains on a long-run day',
+      planThen: 'run the treadmill instead',
+      measureName: 'Longest run',
+      measureUnit: 'km',
+      measureKind: 'latest',
+      measureStart: '0',
+      measureTarget: '42',
+    },
+    milestones: [
+      { title: 'Run a 10k', targetDate: '2027-02-14' },
+      { title: 'Run a half marathon', targetDate: '2027-04-25' },
+      { title: 'Run a 32 km long run', targetDate: '2027-08-01' },
+    ],
+    checkIn: {
+      localDate: '2026-12-20',
+      note: '16 km along the river.',
+      value: '16',
+      direction: 'closer',
+    },
+  },
+  {
+    fields: {
+      userId,
+      title: 'Read 24 books',
+      why: 'Reading is where my best ideas start.',
+      year: 2027,
+      targetDate: null,
+      measureName: 'Books read',
+      measureUnit: 'books',
+      measureKind: 'total',
+      measureStart: '0',
+      measureTarget: '24',
+    },
+    milestones: [],
+    checkIn: {
+      localDate: '2026-12-20',
+      note: 'Finished the third.',
+      value: '3',
+      direction: 'held',
+    },
+  },
+  {
+    fields: {
+      userId,
+      title: 'Hold a conversation in Italian',
+      why: 'To talk with friends in Rome without switching to English.',
+      year: 2027,
+      targetDate: '2027-10-15',
+      targetName: 'A week in Rome',
+      ...NO_MEASURE,
+    },
+    milestones: [
+      { title: 'Finish the beginner course', targetDate: null },
+      { title: 'Order a whole meal in Italian', targetDate: null },
+      { title: 'A week in Rome', targetDate: '2027-10-15' },
+    ],
+  },
+  {
+    fields: { userId, title: 'Learn to sail', year: null, targetDate: null, ...NO_MEASURE },
+    milestones: [],
+  },
+  {
+    fields: {
+      userId,
+      title: 'Ship the Aeternus journal',
+      why: 'To have a place of my own to write.',
+      year: 2026,
+      targetDate: null,
+      ...NO_MEASURE,
+    },
+    milestones: [],
+    close: { status: 'achieved', note: 'Live since the autumn.' },
+  },
+  {
+    fields: { userId, title: 'Learn the cello', year: 2026, targetDate: null, ...NO_MEASURE },
+    milestones: [],
+    close: { status: 'let_go', note: 'It took time I wanted for other things.' },
+  },
+];
+
+const seedGoals = async (userId: number): Promise<{ created: number; skipped: number }> => {
+  const existing = new Set((await listGoalsByUser({ userId })).map((row) => row.goal.title));
+  let created = 0;
+  let skipped = 0;
+  for (const sample of SAMPLE_GOALS(userId)) {
+    if (existing.has(sample.fields.title)) {
+      skipped += 1;
+    } else {
+      // eslint-disable-next-line no-await-in-loop
+      const goalId = await createGoal(sample.fields, sample.milestones);
+      if (sample.checkIn) {
+        // eslint-disable-next-line no-await-in-loop
+        await createCheckIn({ goalId, ...sample.checkIn });
+      }
+      if (sample.close) {
+        // eslint-disable-next-line no-await-in-loop
+        await closeGoal({ id: goalId, userId, ...sample.close });
+      }
+      created += 1;
+    }
+  }
+  return { created, skipped };
+};
+
 const seed = async (): Promise<void> => {
   const username = process.argv[2] ?? 'test';
   const user = await findByUsername(username);
@@ -98,6 +234,11 @@ const seed = async (): Promise<void> => {
     }
   }
 
+  const goalCounts = await seedGoals(user.id);
+  // eslint-disable-next-line no-console
+  console.log(
+    `Seeded goals for "${username}": ${goalCounts.created} created, ${goalCounts.skipped} skipped (already existed).`,
+  );
   // eslint-disable-next-line no-console
   console.log(
     `Seeded entries for "${username}": ${created} created, ${skipped} skipped (already existed).`,
