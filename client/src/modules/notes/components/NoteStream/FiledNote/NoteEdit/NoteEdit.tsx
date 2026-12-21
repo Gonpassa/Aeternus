@@ -46,8 +46,7 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
   // written stays a slip to add on demand, as it is on a blank card.
   const [excerptOpen, setExcerptOpen] = useState(note.excerpt !== null);
 
-  // One error line for the whole card rather than a message under each field, as on capture:
-  // the card has no field labels to hang them from.
+  // One error line for the whole card rather than a message under each field, as on capture.
   const error =
     errors.body?.message ??
     errors.position?.message ??

@@ -78,7 +78,10 @@ export function LinkPanel({ fromNoteId, onLink, onClose }: LinkPanelProps) {
       direction="column"
       gap="4"
       w="full"
-      bg="subtle"
+      // White with a hairline, so the candidate sub-cards inside it keep their own tinted edge.
+      bg="surface"
+      borderWidth="1px"
+      borderColor="line"
       borderRadius="cards"
       p="4"
       aria-label="Link this note"

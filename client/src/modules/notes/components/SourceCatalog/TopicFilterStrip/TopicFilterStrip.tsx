@@ -1,7 +1,7 @@
 import type { Topic } from '@nee3/shared-types';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
-import { ChipButton } from '../../../../../atoms/Chip/Chip.tsx';
+import { ChipButton } from '../../../../../atoms/ChipButton/ChipButton.tsx';
 
 export interface TopicFilterStripProps {
   // Only the Topics the catalog can actually be filtered by - the ones its Sources carry. A
@@ -31,6 +31,7 @@ export function TopicFilterStrip({ topics, selectedTopicId, onSelect }: TopicFil
             // A pressed toggle rather than a link or a radio: the strip is a way of looking at
             // the shelf, and pressing the pressed one puts the whole shelf back.
             aria-pressed={pressed}
+            whiteSpace="nowrap"
             // Pressed fills solid with the rust the chip is tinted in, so the strip reads as
             // one row with one of its words picked out.
             bg={pressed ? 'rust' : 'rust/10'}

@@ -10,9 +10,6 @@ import { Text } from '../Text/Text.tsx';
 export type NoteCardAccent = Exclude<ChipTone, 'neutral'>;
 
 export interface NoteCardProps extends BoxProps {
-  // Both take a node rather than a string so the card can be written on as well as read: the
-  // Notes capture card puts an input in the chip and another beside it, which is the whole
-  // point of writing a note on the object it becomes.
   label: ReactNode;
   catalogNumber: ReactNode;
   accent?: NoteCardAccent;

@@ -34,7 +34,7 @@ describe('NoteCapture', () => {
     expect(screen.getByLabelText('Position')).toHaveFocus();
   });
 
-  // #73 question 2: the section and the page are labelled fields the reader can see, with the
+  // ADR 0018: the section and the page are labelled fields the reader can see, with the
   // stored column's name kept as the page field's accessible name.
   it('shows Section and Page as visible labels over their fields', () => {
     renderCard();

@@ -19,7 +19,9 @@ import { SelectionToolbarDemo } from './SelectionToolbarDemo.tsx';
 import { VocabularyInputDemo } from './VocabularyInputDemo.tsx';
 import { NoteCardDemo } from './NoteCardDemo.tsx';
 import { ChipDemo } from './ChipDemo.tsx';
+import { ChipButtonDemo } from './ChipButtonDemo.tsx';
 import { MenuDemo } from './MenuDemo.tsx';
+import { SubCardDemo } from './SubCardDemo.tsx';
 import { CardDemo } from './CardDemo.tsx';
 import { CalendarDemo } from './CalendarDemo.tsx';
 import { DialogDemo } from './DialogDemo.tsx';
@@ -56,7 +58,9 @@ export function ComponentsShowcase() {
       <VocabularyInputDemo />
       <NoteCardDemo />
       <ChipDemo />
+      <ChipButtonDemo />
       <MenuDemo />
+      <SubCardDemo />
       <CardDemo />
       <CalendarDemo />
       <DialogDemo />

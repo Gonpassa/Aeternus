@@ -21,8 +21,6 @@ describe('NoteCard', () => {
     expect(queryByText('undefined')).not.toBeInTheDocument();
   });
 
-  // The Notes capture card writes on the object the note becomes, so the chip and the catalog
-  // number each take a node: an input in the chip is the section being entered.
   it('takes a node in the chip and in the catalog number', () => {
     const { getByLabelText } = render(
       <NoteCard

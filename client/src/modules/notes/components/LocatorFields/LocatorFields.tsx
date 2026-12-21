@@ -1,4 +1,3 @@
-import type { Ref } from 'react';
 import { Controller, type Control } from 'react-hook-form';
 import { FieldLabel } from '../../../../atoms/FieldLabel/FieldLabel.tsx';
 import { Input } from '../../../../atoms/Input/Input.tsx';
@@ -10,21 +9,21 @@ export interface LocatorFieldsProps {
   // Points both fields at the card's one error line, which is the only thing naming why a
   // note was refused.
   errorId?: string;
-  // The page field is where writing a note starts, so capture asks for focus on it by hand
-  // rather than through RHF's `setFocus`, which needs a registered DOM ref (ADR 0004).
-  pageRef?: Ref<HTMLInputElement>;
+  // Capture also keeps the page input's element, to focus it after filing; the form's own ref
+  // stays attached so a refused correction can still move focus here.
+  onPageElement?: (element: HTMLInputElement | null) => void;
   autoFocusPage?: boolean;
 }
 
 // A note's Locator, written in two labelled fields rather than typed into the card's marker and
-// corner (#73 question 2): the section can be a chapter name that is longer than any chip, and
+// corner (ADR 0018): the section can be a chapter name that is longer than any chip, and
 // a visible label says what each field takes without the reader learning the card's anatomy.
 // The page field keeps its accessible name "Position", which is what the stored column and
 // every message about it call the field; "Page" is the word the reader sees.
 export function LocatorFields({
   control,
   errorId,
-  pageRef,
+  onPageElement,
   autoFocusPage = false,
 }: LocatorFieldsProps) {
   return (
@@ -55,7 +54,10 @@ export function LocatorFields({
           <FieldLabel flex="1" minW="0">
             <span aria-hidden="true">Page</span>
             <Input
-              ref={pageRef}
+              ref={(element) => {
+                field.ref(element);
+                onPageElement?.(element);
+              }}
               name={field.name}
               value={field.value}
               onChange={field.onChange}

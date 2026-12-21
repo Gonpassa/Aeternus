@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { CreateLiteratureNoteRequest } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
-import { ChipButton } from '../../../../atoms/Chip/Chip.tsx';
+import { ChipButton } from '../../../../atoms/ChipButton/ChipButton.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { Textarea } from '../../../../atoms/Textarea/Textarea.tsx';
@@ -26,8 +26,7 @@ export interface NoteCaptureProps {
 }
 
 // The capture form is a blank note card, the object the note becomes (#73): labelled Section and
-// Page fields at the top with this Source's recent sections as chips under them (#73 question
-// 2), the body as the card face, and the author's exact words as a slip tucked underneath,
+// Page fields at the top with this Source's recent sections as chips under them (ADR 0018), the body as the card face, and the author's exact words as a slip tucked underneath,
 // revealed on demand rather than shown as an empty field. Filing it moves the card into the
 // stream and hands back a blank with the section still set and the page cleared and focused, so
 // the next note costs nothing the user does not have to spend. The card carries one error line
@@ -49,18 +48,17 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
     mode: 'onBlur',
     reValidateMode: 'onChange',
   });
-  // The page is focused by hand rather than through RHF's `setFocus`, which needs a
-  // registered DOM ref; every field here binds through `Controller` instead, as ADR 0004's
-  // controlled-atom rule requires.
-  const positionRef = useRef<HTMLInputElement>(null);
+  // Focused by hand after filing: RHF's `setFocus` finds no ref once `reset` has re-registered
+  // the fields, so the page input's own ref is kept (ADR 0004).
+  const positionRef = useRef<HTMLInputElement | null>(null);
   const [excerptOpen, setExcerptOpen] = useState(false);
   // The field already shows the section it is set to, so offering it again as a chip is a
   // suggestion to do what has been done.
   const currentSection = useWatch({ control, name: 'section' });
   const suggestions = sections.filter((section) => section !== currentSection.trim());
 
-  // One error line for the whole card rather than a message under each field: the card has no
-  // field labels to hang them from, and only one of these can be the reason a note was refused.
+  // One error line for the whole card rather than a message under each field: only one of these
+  // can be the reason a note was refused.
   const error =
     errors.body?.message ??
     errors.position?.message ??
@@ -97,7 +95,9 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
         <LocatorFields
           control={control}
           errorId={error ? ERROR_ID : undefined}
-          pageRef={positionRef}
+          onPageElement={(element) => {
+            positionRef.current = element;
+          }}
           autoFocusPage
         />
         {/* This Source's earlier sections, one tap away: a reader stays in a chapter for

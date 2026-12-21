@@ -161,7 +161,6 @@ export function FiledNote({
                 aria-label="Link to another note"
                 aria-expanded={linkPanelOpen}
                 onClick={() => {
-                  setComposerOpen(false);
                   setLinkPanelOpen(true);
                 }}
               />
@@ -175,7 +174,6 @@ export function FiledNote({
               aria-label="Write a Permanent note"
               aria-expanded={composerOpen}
               onClick={() => {
-                setLinkPanelOpen(false);
                 setComposerOpen(true);
               }}
             />

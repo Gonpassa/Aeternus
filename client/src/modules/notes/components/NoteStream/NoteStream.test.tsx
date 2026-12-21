@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AxiosError } from 'axios';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import type { LiteratureNoteWithConnections, Topic } from '@nee3/shared-types';
@@ -120,7 +120,7 @@ describe('NoteStream', () => {
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
 
-    expect(screen.getByLabelText('Note')).toHaveValue('Reading is not understanding.');
+    expect(await screen.findByLabelText('Note')).toHaveValue('Reading is not understanding.');
     expect(screen.getByLabelText('Section')).toHaveValue('Ch. 3');
     // As typed, not as rendered: "p. N" is a rendering rule over a digits-only position.
     expect(screen.getByLabelText('Position')).toHaveValue('42');
@@ -135,7 +135,7 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
-    await user.clear(screen.getByLabelText('Note'));
+    await user.clear(await screen.findByLabelText('Note'));
     await user.type(screen.getByLabelText('Note'), 'A corrected draft.');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -156,7 +156,7 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
-    await user.click(screen.getByRole('button', { name: 'Open question' }));
+    await user.click(await screen.findByRole('button', { name: 'Open question' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onCorrect).toHaveBeenCalledWith(9, expect.objectContaining({ openQuestion: true }));
@@ -169,6 +169,7 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
+    await screen.findByRole('button', { name: 'Save' });
     await user.clear(screen.getByLabelText("The author's words"));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -182,7 +183,7 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
-    await user.clear(screen.getByLabelText('Section'));
+    await user.clear(await screen.findByLabelText('Section'));
     await user.clear(screen.getByLabelText('Position'));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -199,7 +200,7 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
-    await user.clear(screen.getByLabelText('Note'));
+    await user.clear(await screen.findByLabelText('Note'));
     await user.type(screen.getByLabelText('Note'), 'A change never saved.');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
@@ -214,7 +215,7 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
-    await user.click(screen.getByRole('button', { name: 'Delete this note' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete this note' }));
 
     expect(onDelete).not.toHaveBeenCalled();
     expect(screen.getByText(/leaves the stream for good/)).toBeInTheDocument();
@@ -225,7 +226,7 @@ describe('NoteStream', () => {
   });
 
   // The card's menu holds Delete as well as Edit, so a note can be thrown away without opening
-  // it for correction first (#73 follow-up: icon action row).
+  // it for correction first (ADR 0018).
   it('deletes straight from the card menu once confirmed, and keeps the note when cancelled', async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn().mockResolvedValue(undefined);
@@ -233,15 +234,28 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Delete this note' }));
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
 
     expect(onDelete).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Delete this note' }));
-    await user.click(screen.getByRole('button', { name: 'Delete note' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete note' }));
 
     expect(onDelete).toHaveBeenCalledWith(4);
+  });
+
+  // The menu hands focus back to its trigger as it closes; the confirm has to end up holding it,
+  // or a keyboard reader is left outside a modal.
+  it('puts focus inside the delete confirmation after Delete is chosen from the menu', async () => {
+    const user = userEvent.setup();
+    renderStream([note({ id: 4 })]);
+
+    await user.click(screen.getByRole('button', { name: 'More about this note' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete this note' }));
+    const dialog = await screen.findByRole('alertdialog');
+
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
   });
 
   it('badges an open question in words on the card', () => {
@@ -270,7 +284,7 @@ describe('NoteStream', () => {
 
     await user.click(screen.getByRole('button', { name: 'More about this note' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit this note' }));
-    await user.click(screen.getByRole('button', { name: 'Delete this note' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete this note' }));
     await user.click(screen.getByRole('button', { name: 'Delete note' }));
 
     expect(await screen.findByText(refusal)).toBeInTheDocument();
@@ -397,6 +411,32 @@ describe('NoteStream, with the Link affordances provided', () => {
 
     // The same panel every linking path uses, opened on the note it was reached from.
     expect(screen.getByLabelText('Search your notes')).toBeInTheDocument();
+  });
+
+  // Writing a Permanent note takes a while, and the reader may reach for a Link meanwhile: the two
+  // panels open independently, so a draft survives opening the other.
+  it('keeps a Permanent note draft when the Link panel is opened beside it', async () => {
+    const user = userEvent.setup();
+    render(
+      <LinkActionsProvider value={linkActions}>
+        <NoteStream
+          notes={[note()]}
+          sourceTitle="How to Take Smart Notes"
+          sourceTopics={[]}
+          onCorrect={vi.fn()}
+          onDelete={vi.fn()}
+          onWritePermanentNote={vi.fn()}
+        />
+      </LinkActionsProvider>,
+      { wrapper: queryWrapper() },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Write a Permanent note' }));
+    await user.type(screen.getByLabelText('The claim'), 'Notes are for thinking.');
+    await user.click(screen.getByRole('button', { name: 'Link to another note' }));
+
+    expect(screen.getByLabelText('Search your notes')).toBeInTheDocument();
+    expect(screen.getByLabelText('The claim')).toHaveValue('Notes are for thinking.');
   });
 
   it('does not offer it where the affordances are not provided', () => {

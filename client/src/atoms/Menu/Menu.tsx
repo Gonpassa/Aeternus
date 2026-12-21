@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Menu as ChakraMenu, Portal } from '@chakra-ui/react';
 
@@ -21,8 +21,19 @@ export interface MenuProps {
 // them would be noise. A destructive item reads in rust, since colour is only half the signal
 // and its label already says what it does.
 export function Menu({ trigger, items }: MenuProps) {
+  // The chosen action runs once the menu has closed: the menu hands focus back to its trigger as
+  // it closes, which would pull it out of a dialog the action had already opened.
+  const chosen = useRef<(() => void) | null>(null);
+
   return (
-    <ChakraMenu.Root positioning={{ placement: 'bottom-end' }}>
+    <ChakraMenu.Root
+      positioning={{ placement: 'bottom-end' }}
+      onExitComplete={() => {
+        const action = chosen.current;
+        chosen.current = null;
+        action?.();
+      }}
+    >
       <ChakraMenu.Trigger asChild>{trigger}</ChakraMenu.Trigger>
       <Portal>
         <ChakraMenu.Positioner>
@@ -39,7 +50,9 @@ export function Menu({ trigger, items }: MenuProps) {
               <ChakraMenu.Item
                 key={value}
                 value={value}
-                onSelect={onSelect}
+                onSelect={() => {
+                  chosen.current = onSelect;
+                }}
                 display="flex"
                 alignItems="center"
                 gap="2.5"
