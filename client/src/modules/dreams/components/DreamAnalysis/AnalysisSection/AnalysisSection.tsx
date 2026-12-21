@@ -118,11 +118,11 @@ export function AnalysisSection({
 
       {visiblePasses.map((pass) => (
         <Card key={pass.id} padding="sm" mb="4">
-          <Stack direction="row" gap="3" align="center" mb="2">
+          <Stack direction="row" gap="3" align="center" wrap="wrap" mb="2">
             <Chip tone={pass.type === 'analytic' ? 'inkBlue' : 'moss'}>
               {pass.type === 'analytic' ? 'Analytic' : 'Synthetic'}
             </Chip>
-            <Text as="span" textStyle="label" color="muted">
+            <Text as="span" textStyle="label" color="muted" whiteSpace="nowrap">
               {format(new Date(pass.createdAt), 'MMM d, yyyy')}
             </Text>
             {pass.anchorId !== null && (
