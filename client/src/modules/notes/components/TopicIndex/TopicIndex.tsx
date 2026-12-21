@@ -43,7 +43,9 @@ export function TopicIndex({ topics }: TopicIndexProps) {
             direction="row"
             align="baseline"
             justify="space-between"
-            gap="4"
+            wrap="wrap"
+            rowGap="1"
+            columnGap="4"
             px="4"
             py="3.5"
             _hover={{ bg: 'subtle' }}

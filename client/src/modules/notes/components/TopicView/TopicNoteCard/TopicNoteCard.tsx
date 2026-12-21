@@ -21,7 +21,7 @@ export function TopicNoteCard({ note }: TopicNoteCardProps) {
         </Heading>
         {/* Plain text, rendered as written: the line breaks the user typed are the one piece
             of structure the body carries (ADR 0017). */}
-        <Text textStyle="body" color="ink" whiteSpace="pre-wrap">
+        <Text textStyle="body" fontFamily="ui" color="ink" whiteSpace="pre-wrap">
           {note.body}
         </Text>
         <Text textStyle="label" color="muted">

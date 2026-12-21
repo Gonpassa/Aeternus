@@ -32,7 +32,14 @@ export const NoteCard = forwardRef<HTMLDivElement, NoteCardProps>(function NoteC
       p="5"
       {...props}
     >
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap="3" mb="3">
+      <Box
+        display="flex"
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
+        gap="2"
+        mb="3"
+      >
         <Chip tone={accent}>{label}</Chip>
         <Text
           // A rendered catalog number is decoration - it repeats what the card already says in
@@ -40,6 +47,8 @@ export const NoteCard = forwardRef<HTMLDivElement, NoteCardProps>(function NoteC
           // would put a focusable input behind aria-hidden.
           aria-hidden={typeof catalogNumber === 'string' ? 'true' : undefined}
           textStyle="label"
+          whiteSpace="nowrap"
+          flexShrink={0}
           fontWeight="400"
           color="muted"
         >

@@ -46,12 +46,12 @@ export function LinkCandidate({ candidate, fromNoteId, onLink }: LinkCandidatePr
         {heading}
       </Text>
       {detail !== null && (
-        <Text textStyle="body" color="muted">
+        <Text textStyle="body" fontFamily="ui" color="muted">
           {detail}
         </Text>
       )}
       {preview !== null && (
-        <Text textStyle="body" color="muted">
+        <Text textStyle="body" fontFamily="ui" color="muted">
           {preview}
         </Text>
       )}
@@ -59,12 +59,12 @@ export function LinkCandidate({ candidate, fromNoteId, onLink }: LinkCandidatePr
       {/* What the pair already says, when it says anything: the panel shows the Link rather
           than offering a second one. */}
       {otherReason !== null && (
-        <Text textStyle="body" color="ink">
+        <Text textStyle="body" fontFamily="ui" color="ink">
           {otherReason}
         </Text>
       )}
       {ownReason !== null && (
-        <Text textStyle="body" color="muted">
+        <Text textStyle="body" fontFamily="ui" color="muted">
           {ownReason}
         </Text>
       )}

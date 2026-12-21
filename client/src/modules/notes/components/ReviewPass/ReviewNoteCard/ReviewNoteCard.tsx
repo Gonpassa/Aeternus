@@ -94,7 +94,13 @@ export function ReviewNoteCard({
               </Button>
             </Stack>
           )}
-          <Text textStyle="body" fontSize="1.1875rem" color="ink" whiteSpace="pre-wrap">
+          <Text
+            textStyle="body"
+            fontFamily="ui"
+            fontSize="1.1875rem"
+            color="ink"
+            whiteSpace="pre-wrap"
+          >
             {note.body}
           </Text>
           {excerptShown && note.excerpt !== null && (

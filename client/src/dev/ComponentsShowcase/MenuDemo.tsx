@@ -6,9 +6,7 @@ import { Section } from './Section.tsx';
 
 export function MenuDemo() {
   return (
-    <Section
-      title="Menu" description="actions behind one control"
-    >
+    <Section title="Menu" description="actions behind one control">
       <Stack gap="4" align="flex-start" wrap="wrap">
         <Menu
           trigger={<IconButton icon={EllipsisIcon} aria-label="More actions" variant="ghost" />}

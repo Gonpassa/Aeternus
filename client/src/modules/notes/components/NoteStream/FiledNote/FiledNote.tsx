@@ -111,7 +111,7 @@ export function FiledNote({
             Open question
           </Chip>
         )}
-        <Text textStyle="body" color="ink" whiteSpace="pre-wrap">
+        <Text textStyle="body" fontFamily="ui" color="ink" whiteSpace="pre-wrap">
           {note.body}
         </Text>
         {excerptShown && note.excerpt !== null && (

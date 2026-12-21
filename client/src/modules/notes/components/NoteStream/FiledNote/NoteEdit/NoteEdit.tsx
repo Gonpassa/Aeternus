@@ -141,7 +141,7 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
               </ToggleButton>
             )}
           />
-          <Stack align="center" gap="2">
+          <Stack align="center" gap="2" wrap="wrap">
             {/* Throwing the card away sits with correcting it, since noticing a note is wrong
                 is the same moment as deciding it is not worth keeping. */}
             <Button type="button" size="xs" variant="ghost" onClick={onDelete}>

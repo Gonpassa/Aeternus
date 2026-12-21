@@ -37,13 +37,20 @@ export function TopicTags({ topics, caption, label = 'Topics', linked = true }: 
         {topics.map((topic) => (
           <Text key={topic.id} as="li">
             {linked ? (
-              <Chip tone="rust" whiteSpace="nowrap" asChild _hover={{ bg: 'rust', color: 'surface' }}>
+              <Chip
+                tone="rust"
+                whiteSpace="nowrap"
+                asChild
+                _hover={{ bg: 'rust', color: 'surface' }}
+              >
                 <Link to="/notes/topics/$topicId" params={{ topicId: String(topic.id) }}>
                   {topic.name}
                 </Link>
               </Chip>
             ) : (
-              <Chip tone="rust" whiteSpace="nowrap">{topic.name}</Chip>
+              <Chip tone="rust" whiteSpace="nowrap">
+                {topic.name}
+              </Chip>
             )}
           </Text>
         ))}

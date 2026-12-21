@@ -71,7 +71,7 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
         {heading}
       </Text>
       {detail !== null && (
-        <Text textStyle="body" color="muted">
+        <Text textStyle="body" fontFamily="ui" color="muted">
           {detail}
         </Text>
       )}
@@ -82,7 +82,7 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
               Its reason
             </Text>
           )}
-          <Text textStyle="body" color="ink">
+          <Text textStyle="body" fontFamily="ui" color="ink">
             {otherReason}
           </Text>
         </>
@@ -108,7 +108,7 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
               onCancel={() => setEditingReason(false)}
             />
           ) : (
-            <Text textStyle="body" color="muted">
+            <Text textStyle="body" fontFamily="ui" color="muted">
               {ownReason}
             </Text>
           )}
