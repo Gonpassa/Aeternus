@@ -614,3 +614,154 @@ export interface RecordReviewAnswerRequest {
 export interface ReviewAnswerResponse {
   reviewAnswer: ReviewAnswer;
 }
+
+// Goals (CONTEXT.md, Goals; ADR 0019). Nothing here is lateness, pace or a streak: time is a
+// countdown the client computes from `targetDate`, and progress is milestones plus one
+// optional measure.
+export const GOAL_STATUSES = ['active', 'achieved', 'let_go'] as const;
+
+export type GoalStatus = (typeof GOAL_STATUSES)[number];
+
+export const GOAL_MEASURE_KINDS = ['latest', 'total'] as const;
+
+export type GoalMeasureKind = (typeof GOAL_MEASURE_KINDS)[number];
+
+export const GOAL_DIRECTIONS = ['closer', 'held', 'drifted'] as const;
+
+export type GoalDirection = (typeof GOAL_DIRECTIONS)[number];
+
+// How many Goals may sit On home at once.
+export const GOAL_HOME_LIMIT = 3;
+
+// The one optional number a Goal can carry: a latest reading ("longest run, km") or a running
+// total ("books read").
+export interface GoalMeasure {
+  name: string;
+  unit: string;
+  kind: GoalMeasureKind;
+  start: number;
+  target: number;
+}
+
+export interface GoalMilestone {
+  id: number;
+  goalId: number;
+  title: string;
+  position: number;
+  targetDate: string | null;
+  doneAt: string | null;
+}
+
+// Append-only (ADR 0011): there is no update or delete for a check-in.
+export interface GoalCheckIn {
+  id: number;
+  goalId: number;
+  localDate: string;
+  note: string | null;
+  value: number | null;
+  direction: GoalDirection | null;
+  createdAt: string;
+}
+
+export interface Goal {
+  id: number;
+  userId: number;
+  title: string;
+  why: string | null;
+  // Null means Someday.
+  year: number | null;
+  targetDate: string | null;
+  targetName: string | null;
+  planIf: string | null;
+  planThen: string | null;
+  // 1 to GOAL_HOME_LIMIT while On home, else null.
+  homePosition: number | null;
+  status: GoalStatus;
+  statusNote: string | null;
+  statusAt: string | null;
+  measure: GoalMeasure | null;
+  // The value of the latest check-in that carried one, else the measure's start. Null with no measure.
+  currentValue: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// A goal with its milestones, which is all a list card or the home band needs to draw progress.
+export interface GoalWithMilestones extends Goal {
+  milestones: GoalMilestone[];
+}
+
+export interface GoalDetail extends GoalWithMilestones {
+  // Newest first.
+  checkIns: GoalCheckIn[];
+}
+
+export interface GoalMilestoneInput {
+  title: string;
+  targetDate?: string | null;
+}
+
+export interface CreateGoalRequest {
+  title: string;
+  why?: string | null;
+  year?: number | null;
+  targetDate?: string | null;
+  targetName?: string | null;
+  planIf?: string | null;
+  planThen?: string | null;
+  measure?: GoalMeasure | null;
+  milestones?: GoalMilestoneInput[];
+}
+
+// Every field is optional, and a field left out keeps its stored value. Milestones, check-ins,
+// status and home position have their own endpoints.
+export type UpdateGoalRequest = Partial<Omit<CreateGoalRequest, 'milestones'>>;
+
+export interface UpdateGoalMilestoneRequest {
+  title?: string;
+  targetDate?: string | null;
+  done?: boolean;
+}
+
+export interface CreateGoalCheckInRequest {
+  // The user's own day, so the Sunday rule reads the day they lived rather than the server's.
+  localDate: string;
+  note?: string | null;
+  value?: number | null;
+  direction?: GoalDirection | null;
+}
+
+export interface CloseGoalRequest {
+  status: Exclude<GoalStatus, 'active'>;
+  note: string;
+}
+
+// The goals On home, in order. Sending fewer than before takes the rest off home.
+export interface SetGoalHomeRequest {
+  goalIds: number[];
+}
+
+export interface GoalsResponse {
+  goals: GoalWithMilestones[];
+}
+
+export interface GoalResponse {
+  goal: GoalDetail;
+}
+
+export interface GoalMilestoneResponse {
+  milestone: GoalMilestone;
+}
+
+export interface GoalCheckInResponse {
+  checkIn: GoalCheckIn;
+}
+
+// What the Goals rail link and the home band read. `openCheckInCount` is the active goals with
+// no check-in since the most recent Sunday on or before `asOf`, so it resets each Sunday and
+// can never exceed the number of active goals.
+export interface GoalSummaryResponse {
+  homeGoals: GoalWithMilestones[];
+  openCheckInCount: number;
+  hasAnyGoals: boolean;
+}
