@@ -13,7 +13,7 @@ export interface EntryViewProps {
 
 export function EntryView({ entry }: EntryViewProps) {
   return (
-    <Card as="article" maxW="4xl" p="8">
+    <Card as="article" maxW="4xl" p={{ base: '5', md: '8' }}>
       <Text variant="eyebrow" color="muted">
         {entry.date}
       </Text>

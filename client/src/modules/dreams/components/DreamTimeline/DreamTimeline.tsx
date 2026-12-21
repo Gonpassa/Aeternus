@@ -26,8 +26,8 @@ export function DreamTimeline({ dreams }: DreamTimelineProps) {
               <Stack
                 asChild
                 key={dream.id}
-                gap="4"
-                px="5"
+                gap={{ base: '3', md: '4' }}
+                px={{ base: '4', md: '5' }}
                 py="4"
                 borderTopWidth="1px"
                 borderColor="line"
@@ -37,7 +37,7 @@ export function DreamTimeline({ dreams }: DreamTimelineProps) {
                 _focusVisible={{ bg: 'subtle', outlineOffset: '-2px' }}
               >
                 <Link to="/dreams/$dreamId" params={{ dreamId: String(dream.id) }}>
-                  <Stack direction="column" align="center" gap="0" minW="3rem">
+                  <Stack direction="column" align="center" gap="0" minW={{ base: '2.5rem', md: '3rem' }}>
                     <Text textStyle="label" color="muted" fontSize="1.5rem" lineHeight="1">
                       {dayLabel(dream.date)}
                     </Text>

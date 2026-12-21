@@ -29,8 +29,8 @@ export function EntryTimeline({ entries }: EntryTimelineProps) {
               <Stack
                 asChild
                 key={entry.id}
-                gap="4"
-                px="5"
+                gap={{ base: '3', md: '4' }}
+                px={{ base: '4', md: '5' }}
                 py="4"
                 borderTopWidth="1px"
                 borderColor="line"
@@ -40,7 +40,7 @@ export function EntryTimeline({ entries }: EntryTimelineProps) {
                 _focusVisible={{ bg: 'subtle', outlineOffset: '-2px' }}
               >
                 <Link to="/journal/$entryId" params={{ entryId: String(entry.id) }}>
-                  <Stack direction="column" align="center" gap="0" minW="3rem">
+                  <Stack direction="column" align="center" gap="0" minW={{ base: '2.5rem', md: '3rem' }}>
                     <Text textStyle="label" color="muted" fontSize="1.5rem" lineHeight="1">
                       {dayLabel(entry.date)}
                     </Text>
