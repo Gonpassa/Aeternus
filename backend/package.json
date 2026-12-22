@@ -15,7 +15,8 @@
     "seed:test-entries": "USE_TEST_DB=true ts-node src/scripts/seedTestEntries.ts",
     "migrate:mongo": "ts-node src/scripts/migrateMongoJournal.ts",
     "journal:pull": "ts-node src/scripts/journalChat/pull.ts",
-    "journal:chat": "ts-node src/scripts/journalChat/chat.ts"
+    "journal:chat": "ts-node src/scripts/journalChat/chat.ts",
+    "journal:extract": "ts-node src/scripts/journalChat/extract.ts"
   },
   "dependencies": {
     "@nee3/shared-types": "^1.0.0",

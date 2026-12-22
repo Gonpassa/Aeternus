@@ -47,6 +47,24 @@ Type `exit` or press Ctrl-D to leave.
 The dim lines in brackets show what the model looked up.
 The default model is `qwen3.6:27b`; set `JOURNAL_CHAT_MODEL` to use another local model that supports tools.
 
+## Check extraction quality
+
+`journal:extract` runs the local model over about 25 entries from the snapshot and asks you to mark what it extracted:
+
+```sh
+npm run journal:extract
+```
+
+For each entry it prints the text, then the model's mood, themes, people and events, and you press `y` (right), `n` (wrong) or `s` (skip) for each field.
+The model works on the next entry while you mark the current one.
+At the end it prints agreement per field and timing: mean seconds per entry, reading and writing speed, and the estimate for 10 entries.
+Ctrl-C stops early and still prints what you marked.
+
+Entries are spread evenly over the journal; set `JOURNAL_EXTRACT_COUNT` to change the 25.
+Mood is limited to the app's own mood list, so a specific emotion always sits under the right primary mood and the check is whether the mood itself is right.
+It uses the same local-only model address as chat, and `JOURNAL_CHAT_MODEL` picks another model.
+Dates and your marks, never entry text, are saved to `~/.aeternus/extraction-marks.json`.
+
 ## Limits
 
 Search matches literal words, so the model has to guess related words for a theme like loneliness.
