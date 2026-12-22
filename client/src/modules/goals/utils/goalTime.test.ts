@@ -3,7 +3,7 @@ import { goalTimeLabel } from './goalTime.ts';
 
 const base = { status: 'active' as const, year: 2027, targetDate: null, targetName: null };
 
-// The brief's answer to question 2: a countdown ("196 days to race day"), and nothing that
+// ADR 0019: a countdown ("196 days to race day"), and nothing that
 // reads as lateness once the date passes.
 describe('goalTimeLabel', () => {
   it('counts down to the target date in the date own name', () => {
@@ -19,6 +19,15 @@ describe('goalTimeLabel', () => {
         '2027-10-01',
       ),
     ).toBe('14 days to a week in Rome');
+  });
+
+  it('keeps an acronym as typed instead of lowering its first letter', () => {
+    expect(
+      goalTimeLabel(
+        { ...base, targetDate: '2027-11-07', targetName: 'NYC Marathon' },
+        '2027-10-01',
+      ),
+    ).toBe('37 days to NYC Marathon');
   });
 
   it('counts down without a name, and in the singular for one day', () => {

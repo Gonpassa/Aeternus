@@ -13,8 +13,8 @@ const milestone = (id: number, done: boolean): GoalMilestone => ({
   doneAt: done ? '2027-03-01T10:00:00.000Z' : null,
 });
 
-// Koo and Fishbach (2012), the plan's research basis: "16 of 42 km" before halfway and
-// "8 km to go" after it - the examples AETE-13 gave for the labels.
+// Koo and Fishbach (2012), the research basis of ADR 0019: "16 of 42 km" before halfway and
+// "8 km to go" after it - the label examples in CONTEXT.md.
 describe('measureProgress', () => {
   it('reads what is done before halfway', () => {
     expect(measureProgress(km, 16)).toEqual({ fraction: 16 / 42, label: '16 of 42 km' });

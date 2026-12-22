@@ -7,8 +7,8 @@ import {
 } from '@nee3/shared-types';
 import type { SelectOption } from '../../../../atoms/Select/Select.tsx';
 
-// The backend's modules/goals/validation.ts is the authority; these ceilings only answer an
-// over-long title as the field is left rather than after a round trip.
+// Client-side ceilings only: the backend sets no length limit, so these keep a goal's text to
+// a size the pages are drawn for.
 export const GOAL_TITLE_MAX = 140;
 export const GOAL_WHY_MAX = 1000;
 

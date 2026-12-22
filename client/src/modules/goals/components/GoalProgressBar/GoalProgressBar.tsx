@@ -2,7 +2,7 @@ import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import type { ProgressReading } from '../../utils/goalProgress.ts';
 
-// The progress mark the plan chose: a bar, with the label beside it. The label carries the
+// The progress mark ADR 0019 chose: a bar, with the label beside it. The label carries the
 // reading in words, so the bar is decoration for anyone who cannot see it, and the role is
 // there for the one who reads it aloud.
 export function GoalProgressBar({

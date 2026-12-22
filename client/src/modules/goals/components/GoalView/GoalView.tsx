@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AxiosError } from 'axios';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { CircleCheck, Pencil, Undo2 } from 'lucide-react';
 import type { CloseGoalRequest } from '@nee3/shared-types';
@@ -12,13 +13,14 @@ import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useCloseGoal, useCreateCheckIn, useGoal, useUpdateGoal } from '../../api/goalHooks.ts';
 import { measureProgress, milestoneProgress } from '../../utils/goalProgress.ts';
 import { goalTimeLabel } from '../../utils/goalTime.ts';
-import { formatDate, localDate } from '../../utils/localDate.ts';
+import { formatDate } from '../../utils/goalDates.ts';
 import { CheckInForm } from '../CheckInForm/CheckInForm.tsx';
 import { CheckInHistory } from '../CheckInHistory/CheckInHistory.tsx';
 import { CloseGoalForm } from '../CloseGoalForm/CloseGoalForm.tsx';
 import { GoalForm } from '../GoalForm/GoalForm.tsx';
 import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
 import { MilestoneList } from '../MilestoneList/MilestoneList.tsx';
+import { toIsoDate } from '../../../../utils/dateUtils.ts';
 
 type Panel = 'edit' | 'check-in' | CloseGoalRequest['status'] | null;
 
@@ -37,7 +39,11 @@ export function GoalView({ goalId }: { goalId: number }) {
   if (goal.isError || !goal.data) {
     return (
       <Stack direction="column" gap="3" align="flex-start">
-        <Text variant="muted">That goal is not here.</Text>
+        <Text variant="muted">
+          {goal.error instanceof AxiosError && goal.error.response?.status === 404
+            ? 'That goal is not here.'
+            : 'That goal could not be loaded.'}
+        </Text>
         <Button asChild variant="outline">
           <Link to="/goals">Back to Goals</Link>
         </Button>
@@ -46,7 +52,7 @@ export function GoalView({ goalId }: { goalId: number }) {
   }
 
   const g = goal.data;
-  const today = localDate();
+  const today = toIsoDate(new Date());
   const time = goalTimeLabel(g, today);
   const measureReading =
     g.measure && g.currentValue !== null ? measureProgress(g.measure, g.currentValue) : null;
@@ -98,7 +104,7 @@ export function GoalView({ goalId }: { goalId: number }) {
           <Stack direction="column" gap="1">
             <Heading as="h2" variant="card">
               {g.status === 'achieved' ? 'Achieved' : 'Let go'}
-              {g.statusAt ? ` on ${formatDate(g.statusAt.slice(0, 10))}` : ''}
+              {g.statusAt ? ` on ${formatDate(toIsoDate(new Date(g.statusAt)))}` : ''}
             </Heading>
             <Text whiteSpace="pre-wrap">{g.statusNote}</Text>
           </Stack>

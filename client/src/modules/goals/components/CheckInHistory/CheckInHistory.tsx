@@ -1,8 +1,9 @@
 import type { GoalCheckIn, GoalDirection, GoalMeasure } from '@nee3/shared-types';
+import { Dot } from '../../../../atoms/Dot/Dot.tsx';
 import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
-import { formatDate } from '../../utils/localDate.ts';
+import { formatDate } from '../../utils/goalDates.ts';
 import { DIRECTION_LABELS } from '../CheckInForm/CheckInForm.utils.ts';
 
 const STRIP_LENGTH = 8;
@@ -15,8 +16,8 @@ const DIRECTION_COLOR: Record<GoalDirection, string> = {
   drifted: 'muted',
 };
 
-// The history, newest first, as saved. The direction strip is the direction mark the plan
-// turned on: the last few marks in the order they happened, oldest first so it reads like a
+// The history, newest first, as saved. The direction strip is the direction mark
+// (CONTEXT.md, Goals): the last few marks in the order they happened, oldest first so it reads like a
 // timeline. It counts nothing and ties nothing together - no run, no streak (ADR 0019).
 export function CheckInHistory({
   checkIns,
@@ -36,21 +37,19 @@ export function CheckInHistory({
       {marked.length > 0 && (
         <Stack align="center" gap="2" wrap="wrap" aria-label="Recent directions">
           <Text textStyle="label" color="muted">
-            Last {marked.length}
+            Recent
           </Text>
           {[...marked].reverse().map((checkIn) => {
             const direction = checkIn.direction as GoalDirection;
             return (
-              <Stack
-                as="span"
+              <Dot
                 key={checkIn.id}
+                size="2.5"
+                color={DIRECTION_COLOR[direction]}
                 title={DIRECTION_LABELS[direction]}
+                aria-hidden={false}
                 aria-label={DIRECTION_LABELS[direction]}
                 role="img"
-                w="2.5"
-                h="2.5"
-                borderRadius="pills"
-                bg={DIRECTION_COLOR[direction]}
               />
             );
           })}

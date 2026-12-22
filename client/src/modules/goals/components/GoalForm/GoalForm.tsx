@@ -30,7 +30,7 @@ export interface GoalFormProps {
   submitLabel?: string;
 }
 
-// What a goal is made of, in the order the plan wants it thought about: what it is, why it
+// What a goal is made of, in the order it is best thought about: what it is, why it
 // matters, when, how progress shows, and what to do when it gets hard. Only the title is
 // required - a goal with just a title is a complete goal.
 export function GoalForm({

@@ -10,7 +10,7 @@ import { headlineProgress, nextMilestone } from '../../utils/goalProgress.ts';
 import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
 
 // One goal as the Goals page lists it: the title, its year and countdown, why it matters, and
-// the one progress reading the plan picked. Nothing here is a status of the user's effort -
+// the one progress reading CONTEXT.md names. Nothing here is a status of the user's effort -
 // an ended goal shows how it ended and the note it ended with, and an active one shows time
 // only as a countdown (ADR 0019).
 export function GoalCard({ goal, today }: { goal: GoalWithMilestones; today: string }) {

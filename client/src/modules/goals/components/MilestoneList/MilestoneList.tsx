@@ -8,12 +8,13 @@ import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useCreateMilestone, useDeleteMilestone, useUpdateMilestone } from '../../api/goalHooks.ts';
-import { formatDate } from '../../utils/localDate.ts';
+import { formatDate } from '../../utils/goalDates.ts';
 
 // Ticking a milestone writes at once, with no save step: it is a fact the moment it is true.
 // An ended goal keeps its milestones as they were left, so it offers no way to change them.
 export function MilestoneList({ goal }: { goal: GoalWithMilestones }) {
   const [title, setTitle] = useState('');
+  const [targetDate, setTargetDate] = useState('');
   const create = useCreateMilestone(goal.id);
   const update = useUpdateMilestone(goal.id);
   const remove = useDeleteMilestone(goal.id);
@@ -24,8 +25,9 @@ export function MilestoneList({ goal }: { goal: GoalWithMilestones }) {
     const trimmed = title.trim();
     if (!trimmed) return;
     try {
-      await create.mutateAsync({ title: trimmed });
+      await create.mutateAsync({ title: trimmed, targetDate: targetDate || null });
       setTitle('');
+      setTargetDate('');
     } catch {
       // The global toast interceptor has already surfaced it; the typed title stays.
     }
@@ -76,6 +78,12 @@ export function MilestoneList({ goal }: { goal: GoalWithMilestones }) {
             placeholder="Add a milestone"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
+          />
+          <Input
+            type="date"
+            aria-label="Milestone date (optional)"
+            value={targetDate}
+            onChange={(event) => setTargetDate(event.target.value)}
           />
           <Button type="submit" variant="outline" loading={create.isPending}>
             Add

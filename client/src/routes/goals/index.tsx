@@ -3,7 +3,8 @@ import { Plus } from 'lucide-react';
 import { requireAuth } from '../../auth/requireAuth.ts';
 import { useGoals } from '../../modules/goals/api/goalHooks.ts';
 import { GoalList } from '../../modules/goals/components/GoalList/GoalList.tsx';
-import { localDate } from '../../modules/goals/utils/localDate.ts';
+import { toIsoDate } from '../../utils/dateUtils.ts';
+
 import { Button } from '../../atoms/Button/Button.tsx';
 import { Heading } from '../../atoms/Heading/Heading.tsx';
 import { LoadingGate } from '../../atoms/LoadingGate/LoadingGate.tsx';
@@ -28,13 +29,14 @@ function GoalsIndexPage() {
       </Stack>
 
       {goals.isPending && <LoadingGate minH="30vh" />}
-      {!goals.isPending && (goals.data?.length ?? 0) === 0 && (
+      {goals.isError && <Text variant="muted">Your goals could not be loaded.</Text>}
+      {!goals.isPending && !goals.isError && (goals.data?.length ?? 0) === 0 && (
         <Text variant="muted">
           No goals yet. Set one to keep the direction you are heading in in front of you.
         </Text>
       )}
-      {!goals.isPending && (goals.data?.length ?? 0) > 0 && (
-        <GoalList goals={goals.data ?? []} today={localDate()} />
+      {!goals.isPending && !goals.isError && (goals.data?.length ?? 0) > 0 && (
+        <GoalList goals={goals.data ?? []} today={toIsoDate(new Date())} />
       )}
     </PageContainer>
   );
