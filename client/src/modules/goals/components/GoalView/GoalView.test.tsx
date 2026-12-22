@@ -11,6 +11,9 @@ vi.mock('../../api/goalHooks.ts', () => ({
   useUpdateGoal: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useCloseGoal: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useCreateCheckIn: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCreateMilestone: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateMilestone: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteMilestone: () => ({ mutate: vi.fn() }),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/goals">{children}</a>,
@@ -25,8 +28,7 @@ const ended = (statusAt: string): GoalDetail =>
     year: 2027,
     targetDate: null,
     targetName: null,
-    planIf: null,
-    planThen: null,
+    quote: null,
     status: 'achieved',
     statusNote: 'Crossed the bay alone',
     statusAt,
@@ -55,6 +57,18 @@ describe('GoalView', () => {
     render(<GoalView goalId={1} />);
 
     expect(screen.getByText('Achieved on Mar 14, 2027')).toBeInTheDocument();
+  });
+
+  it('shows the motivation quote when there is one, and no plan section', () => {
+    state.goal = {
+      isPending: false,
+      isError: false,
+      data: { ...ended('2027-03-14T12:00:00.000Z'), status: 'active', quote: 'Keep showing up.' },
+    };
+    render(<GoalView goalId={1} />);
+
+    expect(screen.getByText('Keep showing up.')).toBeInTheDocument();
+    expect(screen.queryByText('When it gets hard')).not.toBeInTheDocument();
   });
 
   it('says a goal could not be loaded when the request failed, not that it is gone', () => {

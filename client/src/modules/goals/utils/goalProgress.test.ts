@@ -17,11 +17,11 @@ const milestone = (id: number, done: boolean): GoalMilestone => ({
 // "8 km to go" after it.
 describe('measureProgress', () => {
   it('reads what is done before halfway', () => {
-    expect(measureProgress(km, 16)).toEqual({ fraction: 16 / 42, label: '16 of 42 km' });
+    expect(measureProgress(km, 16)).toMatchObject({ fraction: 16 / 42, label: '16 of 42 km' });
   });
 
   it('reads what is left past halfway', () => {
-    expect(measureProgress(km, 34)).toEqual({ fraction: 34 / 42, label: '8 km to go' });
+    expect(measureProgress(km, 34)).toMatchObject({ fraction: 34 / 42, label: '8 km to go' });
   });
 
   it('still reads done at exactly halfway', () => {
@@ -30,7 +30,7 @@ describe('measureProgress', () => {
 
   it('says reached, never "0 to go", once the target is met or passed', () => {
     expect(measureProgress(km, 42).label).toBe('Reached 42 km');
-    expect(measureProgress(km, 50)).toEqual({ fraction: 1, label: 'Reached 42 km' });
+    expect(measureProgress(km, 50)).toMatchObject({ fraction: 1, label: 'Reached 42 km' });
   });
 
   it('measures a falling number from its start toward its target', () => {
@@ -46,7 +46,7 @@ describe('measureProgress', () => {
   });
 
   it('does not run backwards when the reading moves away from the target', () => {
-    expect(measureProgress(km, -3)).toEqual({ fraction: 0, label: '0 of 42 km' });
+    expect(measureProgress(km, -3)).toMatchObject({ fraction: 0, label: '0 of 42 km' });
   });
 });
 
@@ -65,10 +65,32 @@ describe('milestoneProgress', () => {
   });
 
   it('says all reached when every one is ticked', () => {
-    expect(milestoneProgress([milestone(1, true)])).toEqual({
+    expect(milestoneProgress([milestone(1, true)])).toMatchObject({
       fraction: 1,
       label: 'All milestones reached',
     });
+  });
+});
+
+// The pills mark: three books are three pills, and a 42 km goal does not draw 42 slivers.
+describe('pills', () => {
+  const books: GoalMeasure = { name: 'Books', unit: 'books', kind: 'total', start: 0, target: 3 };
+
+  it('draws one pill per whole unit of a small whole-number measure', () => {
+    expect(measureProgress(books, 2).pills).toEqual({ total: 3, filled: 2 });
+    expect(measureProgress(books, 3).pills).toEqual({ total: 3, filled: 3 });
+  });
+
+  it('draws ten equal parts when the span is large or not whole', () => {
+    expect(measureProgress(km, 16).pills).toEqual({ total: 10, filled: 3 });
+    const half: GoalMeasure = { ...books, target: 2.5 };
+    expect(measureProgress(half, 1.25).pills).toEqual({ total: 10, filled: 5 });
+  });
+
+  it('draws one pill per milestone, filled as they are ticked', () => {
+    expect(
+      milestoneProgress([milestone(1, true), milestone(2, false), milestone(3, false)])?.pills,
+    ).toEqual({ total: 3, filled: 1 });
   });
 });
 

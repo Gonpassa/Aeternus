@@ -19,10 +19,11 @@ describe('goalSchema', () => {
     expect(parse({ title: '  ' }).success).toBe(false);
   });
 
-  it('refuses half a plan, naming the half that is missing', () => {
-    const result = parse({ planIf: 'it rains' });
+  it('accepts a quote and refuses one past its ceiling', () => {
+    expect(parse({ quote: 'Keep showing up.' }).success).toBe(true);
+    const result = parse({ quote: 'x'.repeat(501) });
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.path).toEqual(['planThen']);
+    expect(result.error?.issues[0]?.path).toEqual(['quote']);
   });
 
   it('asks for the rest of a number once any part of it is given', () => {
@@ -58,8 +59,7 @@ describe('toGoalRequest', () => {
       year: null,
       targetDate: null,
       targetName: null,
-      planIf: null,
-      planThen: null,
+      quote: null,
       measure: null,
     });
   });
@@ -71,8 +71,7 @@ describe('toGoalRequest', () => {
       why: 'To prove I can.',
       targetDate: '2027-09-26',
       targetName: 'Race day',
-      planIf: 'it rains',
-      planThen: 'use the treadmill',
+      quote: 'Keep showing up.',
       measureName: 'Longest run',
       measureUnit: 'km',
       measureKind: 'latest',
@@ -85,8 +84,7 @@ describe('toGoalRequest', () => {
       year: 2027,
       targetDate: '2027-09-26',
       targetName: 'Race day',
-      planIf: 'it rains',
-      planThen: 'use the treadmill',
+      quote: 'Keep showing up.',
       measure: { name: 'Longest run', unit: 'km', kind: 'latest', start: 0, target: 42 },
     });
   });

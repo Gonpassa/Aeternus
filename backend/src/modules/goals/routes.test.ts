@@ -35,8 +35,7 @@ describe('goals routes (integration)', () => {
     year: 2027,
     targetDate: '2027-09-26',
     targetName: 'Race day',
-    planIf: 'it rains on a long-run day',
-    planThen: 'run the treadmill instead',
+    quote: 'Keep showing up.',
     measure: { name: 'Longest run', unit: 'km', kind: 'latest', start: 0, target: 42 },
     milestones: [
       { title: 'Run a 10k' },
@@ -68,7 +67,7 @@ describe('goals routes (integration)', () => {
           year: 2027,
           targetDate: '2027-09-26',
           targetName: 'Race day',
-          planIf: 'it rains on a long-run day',
+          quote: 'Keep showing up.',
           status: 'active',
           homePosition: null,
           measure: { name: 'Longest run', unit: 'km', kind: 'latest', start: 0, target: 42 },
@@ -94,7 +93,7 @@ describe('goals routes (integration)', () => {
       ['a blank title', { title: '  ' }],
       ['a year that is not a whole year', { title: 'x', year: 20.5 }],
       ['an impossible target date', { title: 'x', targetDate: '2027-02-31' }],
-      ['half a plan', { title: 'x', planIf: 'it rains' }],
+      ['a quote that is not text', { title: 'x', quote: 7 }],
       [
         'a measure with equal start and target',
         { title: 'x', measure: { name: 'n', unit: 'u', kind: 'total', start: 5, target: 5 } },

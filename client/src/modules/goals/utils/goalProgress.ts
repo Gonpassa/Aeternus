@@ -1,10 +1,23 @@
 import type { GoalMeasure, GoalMilestone, GoalWithMilestones } from '@nee3/shared-types';
 
 export interface ProgressReading {
-  // 0 to 1, for the bar.
+  // 0 to 1.
   fraction: number;
   label: string;
+  // The pills the mark draws: one per step, so three books are three pills.
+  pills: { total: number; filled: number };
 }
+
+const MAX_PILLS = 20;
+const FALLBACK_PILLS = 10;
+
+// One pill per whole unit while the span is a small whole number; otherwise ten equal parts, so
+// a 42 km goal does not draw 42 slivers.
+const measurePills = (span: number, fraction: number): ProgressReading['pills'] => {
+  const whole = Number.isInteger(span) && span <= MAX_PILLS;
+  const total = whole ? span : FALLBACK_PILLS;
+  return { total, filled: Math.min(total, Math.floor(fraction * total + 1e-9)) };
+};
 
 const clamp = (value: number): number => Math.min(1, Math.max(0, value));
 
@@ -22,11 +35,16 @@ export const measureProgress = (measure: GoalMeasure, current: number): Progress
   const rawDone = (current - measure.start) / (measure.target - measure.start);
   const fraction = clamp(rawDone);
   if (fraction >= 1) {
-    return { fraction, label: `Reached ${formatNumber(measure.target)} ${measure.unit}` };
+    return {
+      fraction,
+      label: `Reached ${formatNumber(measure.target)} ${measure.unit}`,
+      pills: measurePills(total, 1),
+    };
   }
   const done = fraction * total;
   return {
     fraction,
+    pills: measurePills(total, fraction),
     label: wording(
       fraction,
       `${formatNumber(done)} of ${formatNumber(total)} ${measure.unit}`,
@@ -40,11 +58,13 @@ export const milestoneProgress = (milestones: GoalMilestone[]): ProgressReading 
   const done = milestones.filter((milestone) => milestone.doneAt !== null).length;
   const total = milestones.length;
   const fraction = done / total;
-  if (done === total) return { fraction, label: 'All milestones reached' };
+  const pills = { total, filled: done };
+  if (done === total) return { fraction, label: 'All milestones reached', pills };
   const noun = total === 1 ? 'milestone' : 'milestones';
   const left = total - done;
   return {
     fraction,
+    pills,
     label: wording(
       fraction,
       `${done} of ${total} ${noun}`,

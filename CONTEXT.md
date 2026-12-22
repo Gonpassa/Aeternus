@@ -141,7 +141,7 @@ The **Topic view** - the page a Topic tag leads to - collects the Permanent note
 General personal goals - "run a marathon next year" - kept so the user stays conscious of the direction they are heading, which means being brought back to them, tracking progress and, with luck, being motivated by it. Goals is its own module and reads no other module's data. It is the one module that shows numbers on a widget and a countdown, and nothing in it shows lateness or a streak. The decisions behind that live in ADR 0019, which records the exception to ADR 0010 and what it keeps from ADR 0016; **Check-ins** are append-only history as Review **Answers** are (ADR 0011).
 
 **Goal**:
-An outcome the user wants to reach, titled as what they will reach ("Run a marathon"), not as the work of getting there. Carries a **Why**, a **Year** or Someday, an optional **Target date**, **Milestones**, one optional **Measure**, an optional **Plan**, and its **Check-ins**. Active until it ends as **Achieved** or **Let go**.
+An outcome the user wants to reach, titled as what they will reach ("Run a marathon"), not as the work of getting there. Carries a **Why**, a **Year** or Someday, an optional **Target date**, **Milestones**, one optional **Measure**, an optional **Quote**, and its **Check-ins**. Active until it ends as **Achieved** or **Let go**.
 _Avoid_: Task, todo, habit (a Goal is an outcome, not something repeated)
 
 **Why**:
@@ -164,11 +164,11 @@ The one optional number a Goal carries: a start, a target, a name and a unit, an
 _Avoid_: Metric, KPI, score
 
 **Progress label**:
-How a Goal's progress is worded, and it follows the smaller part: before halfway it reads what is done ("16 of 42 km", "1 of 3 milestones"), and past halfway it reads what is left ("8 km to go", "1 milestone to go"). It never states a pace.
+How a Goal's progress is worded, and it follows the smaller part: before halfway it reads what is done ("16 of 42 km", "1 of 3 milestones"), and past halfway it reads what is left ("8 km to go", "1 milestone to go"). It never states a pace. Beside the label, progress is drawn as a row of pills: one per milestone, one per whole unit of a small whole-number measure (three books are three pills), and ten equal parts otherwise.
 _Avoid_: On track, behind, ahead
 
-**Plan**:
-An optional if-then line for the Goal: the obstacle first, then what the user will do about it ("If it rains on a long-run day, I will run the treadmill"). Both halves or neither.
+**Quote**:
+An optional line of words the user keeps on the Goal to remind themselves why it matters, for the days they need it ("You do not have to be fast. You have to keep showing up.").
 
 **Check-in**:
 One saved look at a Goal: a line of the user's own words, the Measure's number if the Goal has one, and optionally a **Direction**, on a day the user names. Append-only - a later Check-in never corrects an earlier one, because the earlier one was not wrong - so a Goal carries a history, not a current state. A Check-in needs at least one of the three. A Goal that has ended takes no more.

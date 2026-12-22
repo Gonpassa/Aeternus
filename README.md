@@ -31,7 +31,7 @@ A Zettelkasten, as layered by Sönke Ahrens: read a little, write a **Literature
 
 ### Goals
 
-General personal goals - "run a marathon next year" - kept so you stay conscious of the direction you are heading. A goal holds why it matters, a year (or Someday), an optional target date, milestones, one optional number (a latest reading or a running total), an optional if-then plan, and append-only check-ins; it ends as achieved or let go, with a note. Up to three goals can be pinned to home. Progress and a countdown show; lateness and streaks never do. See `CONTEXT.md` for the glossary and ADR 0019 for the decision.
+General personal goals - "run a marathon next year" - kept so you stay conscious of the direction you are heading. A goal holds why it matters, a year (or Someday), an optional target date, milestones, one optional number (a latest reading or a running total), an optional motivation quote, and append-only check-ins; it ends as achieved or let go, with a note. Up to three goals can be pinned to home. Progress and a countdown show; lateness and streaks never do. See `CONTEXT.md` for the glossary and ADR 0019 for the decision.
 
 ### Structured Writing
 
@@ -144,7 +144,7 @@ Out of scope here: AI-assisted quizzing over the corpus (Phase 10), and whether 
 
 ### Goals (built beside Notes)
 
-Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, a measure and an if-then plan, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in with its count on the Goals link, and the year-start window are a later piece, built after the dashboard restyle.
+Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, a measure and a motivation quote, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in with its count on the Goals link, and the year-start window are a later piece, built after the dashboard restyle.
 
 ### Phase 8 - Structured writing module
 

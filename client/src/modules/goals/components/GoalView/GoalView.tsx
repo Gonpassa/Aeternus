@@ -171,13 +171,17 @@ export function GoalView({ goalId }: { goalId: number }) {
         </Stack>
       )}
 
-      {g.planIf && g.planThen && (
-        <Stack as="section" direction="column" gap="2" aria-label="Plan">
-          <Heading as="h2" variant="section">
-            When it gets hard
-          </Heading>
-          <Text>
-            If {g.planIf}, I will {g.planThen}.
+      {g.quote && (
+        <Stack as="section" direction="column" gap="2" aria-label="Quote">
+          <Text
+            as="blockquote"
+            fontStyle="italic"
+            whiteSpace="pre-wrap"
+            borderLeftWidth="2px"
+            borderColor="line"
+            pl="4"
+          >
+            {g.quote}
           </Text>
         </Stack>
       )}

@@ -33,8 +33,7 @@ export interface SanitizedGoalFields {
   year: number | null;
   targetDate: string | null;
   targetName: string | null;
-  planIf: string | null;
-  planThen: string | null;
+  quote: string | null;
   measure: GoalMeasure | null;
 }
 
@@ -44,8 +43,7 @@ export const sanitizeGoalInput = (input: CreateGoalRequest): SanitizedGoalFields
   year: input.year ?? null,
   targetDate: input.targetDate ?? null,
   targetName: oneLine(input.targetName),
-  planIf: oneLine(input.planIf),
-  planThen: oneLine(input.planThen),
+  quote: multiline(input.quote),
   measure: input.measure ? sanitizeMeasure(input.measure) : null,
 });
 
@@ -57,8 +55,7 @@ export const sanitizeGoalUpdate = (input: UpdateGoalRequest): Partial<SanitizedG
   if (input.year !== undefined) out.year = input.year;
   if (input.targetDate !== undefined) out.targetDate = input.targetDate;
   if (input.targetName !== undefined) out.targetName = oneLine(input.targetName);
-  if (input.planIf !== undefined) out.planIf = oneLine(input.planIf);
-  if (input.planThen !== undefined) out.planThen = oneLine(input.planThen);
+  if (input.quote !== undefined) out.quote = multiline(input.quote);
   if (input.measure !== undefined) {
     out.measure = input.measure ? sanitizeMeasure(input.measure) : null;
   }

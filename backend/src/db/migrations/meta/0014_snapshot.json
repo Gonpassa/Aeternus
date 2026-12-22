@@ -656,18 +656,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "plan_if": {
-          "name": "plan_if",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "plan_then": {
-          "name": "plan_then",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "home_position": {
           "name": "home_position",
           "type": "integer",
@@ -738,6 +726,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "quote": {
+          "name": "quote",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {

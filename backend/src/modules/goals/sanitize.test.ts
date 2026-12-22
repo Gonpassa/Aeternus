@@ -6,16 +6,14 @@ describe('sanitizeGoalInput', () => {
       title: '  Run   a\nmarathon ',
       why: '  Line one\nLine two  ',
       targetName: '   ',
-      planIf: ' it  rains ',
-      planThen: ' use the treadmill ',
+      quote: '  Keep showing up.\n  Every day.  ',
     });
     expect(result).toEqual(
       expect.objectContaining({
         title: 'Run a marathon',
         why: 'Line one\nLine two',
         targetName: null,
-        planIf: 'it rains',
-        planThen: 'use the treadmill',
+        quote: 'Keep showing up.\n  Every day.',
         year: null,
         measure: null,
       }),

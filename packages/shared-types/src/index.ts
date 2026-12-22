@@ -672,8 +672,7 @@ export interface Goal {
   year: number | null;
   targetDate: string | null;
   targetName: string | null;
-  planIf: string | null;
-  planThen: string | null;
+  quote: string | null;
   // 1 to GOAL_HOME_LIMIT while On home, else null.
   homePosition: number | null;
   status: GoalStatus;
@@ -707,8 +706,7 @@ export interface CreateGoalRequest {
   year?: number | null;
   targetDate?: string | null;
   targetName?: string | null;
-  planIf?: string | null;
-  planThen?: string | null;
+  quote?: string | null;
   measure?: GoalMeasure | null;
   milestones?: GoalMilestoneInput[];
 }

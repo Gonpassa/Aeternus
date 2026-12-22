@@ -11,6 +11,7 @@ import type { SelectOption } from '../../../../atoms/Select/Select.tsx';
 // a size the pages are drawn for.
 export const GOAL_TITLE_MAX = 140;
 export const GOAL_WHY_MAX = 1000;
+export const GOAL_QUOTE_MAX = 500;
 
 export const SOMEDAY = 'someday';
 
@@ -44,8 +45,10 @@ export const goalSchema = z
     year: z.string(),
     targetDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Pick a date.'),
     targetName: z.string().trim().max(60, 'A name is at most 60 characters.'),
-    planIf: z.string().trim(),
-    planThen: z.string().trim(),
+    quote: z
+      .string()
+      .trim()
+      .max(GOAL_QUOTE_MAX, `A quote is at most ${GOAL_QUOTE_MAX} characters.`),
     measureName: z.string().trim(),
     measureUnit: z.string().trim(),
     measureKind: z.string(),
@@ -53,13 +56,6 @@ export const goalSchema = z
     measureTarget: optionalNumber,
   })
   .superRefine((values, ctx) => {
-    if (Boolean(values.planIf) !== Boolean(values.planThen)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: [values.planIf ? 'planThen' : 'planIf'],
-        message: 'A plan needs both its if and its then.',
-      });
-    }
     const anyMeasure = [
       values.measureName,
       values.measureUnit,
@@ -96,8 +92,7 @@ export const blankGoalValues = (thisYear: number): GoalFormValues => ({
   year: String(thisYear),
   targetDate: '',
   targetName: '',
-  planIf: '',
-  planThen: '',
+  quote: '',
   measureName: '',
   measureUnit: '',
   measureKind: 'latest',
@@ -111,8 +106,7 @@ export const toGoalFormValues = (goal: Goal): GoalFormValues => ({
   year: goal.year === null ? SOMEDAY : String(goal.year),
   targetDate: goal.targetDate ?? '',
   targetName: goal.targetName ?? '',
-  planIf: goal.planIf ?? '',
-  planThen: goal.planThen ?? '',
+  quote: goal.quote ?? '',
   measureName: goal.measure?.name ?? '',
   measureUnit: goal.measure?.unit ?? '',
   measureKind: goal.measure?.kind ?? 'latest',
@@ -130,8 +124,7 @@ export const toGoalRequest = (values: GoalFormOutput): Omit<CreateGoalRequest, '
   year: values.year === SOMEDAY ? null : Number(values.year),
   targetDate: values.targetDate || null,
   targetName: values.targetDate && values.targetName ? values.targetName : null,
-  planIf: values.planIf || null,
-  planThen: values.planThen || null,
+  quote: values.quote || null,
   measure:
     values.measureName && isMeasureKind(values.measureKind)
       ? {

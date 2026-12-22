@@ -42,17 +42,6 @@ const validateMeasure = (measure: unknown): ValidationResult => {
   return ok;
 };
 
-// A plan is "if <obstacle>, I will <action>": half of one says nothing, so the two arrive together.
-const validatePlan = (input: { planIf?: unknown; planThen?: unknown }): ValidationResult => {
-  if (!isOptionalString(input.planIf) || !isOptionalString(input.planThen)) {
-    return fail('The plan must be text.');
-  }
-  const hasIf = isNonEmptyString(input.planIf);
-  const hasThen = isNonEmptyString(input.planThen);
-  if (hasIf !== hasThen) return fail('A plan needs both its if and its then.');
-  return ok;
-};
-
 // `partial` is the update shape: a missing title is fine there, a blank one is not.
 const validateGoalFields = (
   input: {
@@ -61,8 +50,7 @@ const validateGoalFields = (
     year?: unknown;
     targetDate?: unknown;
     targetName?: unknown;
-    planIf?: unknown;
-    planThen?: unknown;
+    quote?: unknown;
     measure?: unknown;
   },
   partial: boolean,
@@ -70,8 +58,12 @@ const validateGoalFields = (
   if (input.title !== undefined || !partial) {
     if (!isNonEmptyString(input.title)) return fail('A title is required.');
   }
-  if (!isOptionalString(input.why) || !isOptionalString(input.targetName)) {
-    return fail('why and targetName must be text.');
+  if (
+    !isOptionalString(input.why) ||
+    !isOptionalString(input.targetName) ||
+    !isOptionalString(input.quote)
+  ) {
+    return fail('why, targetName and quote must be text.');
   }
   if (input.year !== undefined && input.year !== null) {
     if (
@@ -83,8 +75,6 @@ const validateGoalFields = (
     }
   }
   if (!isOptionalDate(input.targetDate)) return fail('targetDate must be a valid date.');
-  const plan = validatePlan(input);
-  if (!plan.valid) return plan;
   return validateMeasure(input.measure);
 };
 
@@ -94,8 +84,7 @@ export const validateGoalInput = (input: {
   year?: unknown;
   targetDate?: unknown;
   targetName?: unknown;
-  planIf?: unknown;
-  planThen?: unknown;
+  quote?: unknown;
   measure?: unknown;
   milestones?: unknown;
 }): ValidationResult => {

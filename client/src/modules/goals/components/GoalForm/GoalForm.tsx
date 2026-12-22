@@ -141,23 +141,12 @@ export function GoalForm({
         </Stack>
 
         <Heading as="h2" variant="card">
-          When it gets hard
+          A quote to keep you going
         </Heading>
         <Text variant="muted">
-          Optional. Name the obstacle first, then what you will do about it.
+          Optional. Words that remind you why this goal matters, for the days you need them.
         </Text>
-        <FormField
-          control={control}
-          name="planIf"
-          label="If"
-          placeholder="it rains on a long-run day"
-        />
-        <FormField
-          control={control}
-          name="planThen"
-          label="Then I will"
-          placeholder="run the treadmill instead"
-        />
+        <GoalTextField control={control} name="quote" label="Quote" rows={2} />
 
         <Stack justify="flex-end" gap="3" mt="2">
           {onDiscard && (
