@@ -60,9 +60,9 @@ export function ConnectionRow({ connection, fromNoteId, nested = false }: Connec
       gap="1"
       // A row opened inside another row sits on white with a hairline: a second tint would
       // have no visible edge against its parent.
-      bg={nested ? 'surface' : undefined}
-      borderWidth={nested ? '1px' : undefined}
-      borderColor={nested ? 'line' : undefined}
+      bg={nested ? 'surface' : 'subtle'}
+      borderWidth={nested ? '1px' : '0'}
+      borderColor="line"
     >
       <Text variant="eyebrow" color="muted">
         {noteKindLabel(other)}
