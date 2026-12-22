@@ -24,6 +24,7 @@ export function GoalCard({ goal, today }: { goal: GoalWithMilestones; today: str
       <Card
         asChild
         display="block"
+        w="100%"
         color="inherit"
         textDecoration="none"
         _hover={{ borderColor: 'inkBlue' }}
