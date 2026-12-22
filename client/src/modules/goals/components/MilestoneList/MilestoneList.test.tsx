@@ -17,7 +17,7 @@ const goal = {
   milestones: [],
 } as unknown as GoalWithMilestones;
 
-// The approved data model gives a milestone an optional date; this row is the only way to set one.
+// CONTEXT.md: a milestone is optionally dated; this row is the only way to set the date.
 describe('MilestoneList add row', () => {
   it('sends the optional date with the new milestone, and null when it is left empty', async () => {
     const user = userEvent.setup();

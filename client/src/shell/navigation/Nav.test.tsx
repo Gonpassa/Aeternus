@@ -183,7 +183,6 @@ describe('Nav', () => {
       expect(screen.getByRole('link', { name: 'Topics' })).toHaveAttribute('href', '/notes/topics');
     });
 
-    // The Goals link sits first in the rail, above Journal.
     it('puts Goals above Journal at the top of the rail', () => {
       render(<Nav />);
 
