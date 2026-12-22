@@ -61,7 +61,7 @@ export function SelectionToolbarDemo() {
         <Text
           ref={passageRef}
           textStyle="body"
-          bg="paperCard"
+          bg="subtle"
           borderWidth="1px"
           borderColor="line"
           borderRadius="md"

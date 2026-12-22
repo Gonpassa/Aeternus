@@ -237,11 +237,6 @@ const config = defineConfig({
         line: { value: '{colors.sandLine}' },
         ink: { value: '{colors.charcoal}' },
         muted: { value: '{colors.inkMuted}' },
-        // Names the palette had before v2. Module code still reads them; the module passes
-        // move it to the names above and these aliases go when nothing reads them.
-        paper: { value: '{colors.warmWhite}' },
-        paperCard: { value: '{colors.sand}' },
-        inkSoft: { value: '{colors.inkMuted}' },
         primary: { value: '{colors.inkBlue}' },
         primaryForeground: { value: '{colors.white}' },
         secondary: { value: 'transparent' },
