@@ -36,7 +36,7 @@ export function TopicIndex({ topics }: TopicIndexProps) {
           _last={{ borderBottomWidth: 0 }}
         >
           {/* The whole row is the link: a Topic is a place, and a row in an index is one
-              target (#88). The carrier counts sit opposite the name rather than under it, so
+              target (#88). The carrier counts sit opposite the name where the row has room, so
               the column of numbers can be read down on its own. */}
           <Stack
             asChild
