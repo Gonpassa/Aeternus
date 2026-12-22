@@ -75,12 +75,12 @@ export function SourceForm({
   return (
     <Card
       as="form"
-      variant="railed"
       onSubmit={submit}
       display="flex"
       flexDirection="column"
       gap="4"
       maxW="2xl"
+      p="6"
     >
       <FormField control={control} name="title" label="Title" placeholder="What is it called?" />
       <FormSelectField

@@ -5,11 +5,9 @@
 import { forwardRef } from 'react';
 import { Box, type BoxProps } from '@chakra-ui/react';
 
-export type CardVariant = 'default' | 'railed';
 export type CardPadding = 'none' | 'sm' | 'md';
 
 export interface CardProps extends Omit<BoxProps, 'padding'> {
-  variant?: CardVariant;
   padding?: CardPadding;
 }
 
@@ -20,22 +18,9 @@ const paddingValue: Record<CardPadding, string> = {
 };
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
-  { variant = 'default', padding = 'md', ...props },
+  { padding = 'md', ...props },
   ref,
 ) {
-  if (variant === 'railed') {
-    return (
-      <Box
-        ref={ref}
-        borderLeftWidth="2px"
-        borderLeftStyle="dashed"
-        borderColor="line"
-        pl="10"
-        {...props}
-      />
-    );
-  }
-
   return (
     <Box
       ref={ref}

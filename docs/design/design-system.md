@@ -46,11 +46,6 @@ Contrast: `ink` on `canvas` is 16.3:1; `muted` is 6.0:1 on `canvas`, 6.4:1 on `s
 Unchanged from v1: happy moss, calm `#C9743A`, sad ink-blue, anxious `#5C4A72`, angry `#7A2E1E`, steady `#B8860B`.
 Mood marks carry a text label on hover and focus, so they never rely on color alone.
 
-### Names v1 had
-
-`paper`, `paperCard` and `inkSoft` still resolve, to `canvas`, `subtle` and `muted`, so module code that has not moved yet keeps rendering.
-They are deprecated and go when nothing reads them.
-
 ## Typography
 
 ### Font Family
