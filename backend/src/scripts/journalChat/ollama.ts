@@ -87,3 +87,49 @@ export const ollamaChat =
     if (toolCalls.length > 0) result.tool_calls = toolCalls;
     return result;
   };
+
+export interface JsonReply {
+  content: string;
+  // Ollama reports durations in nanoseconds.
+  loadMs: number;
+  promptMs: number;
+  promptTokens: number;
+  outputMs: number;
+  outputTokens: number;
+}
+
+interface GenerateResponse {
+  message: { content: string };
+  load_duration: number;
+  prompt_eval_duration: number;
+  prompt_eval_count: number;
+  eval_duration: number;
+  eval_count: number;
+}
+
+const nsToMs = (ns: number | undefined): number => Math.round((ns ?? 0) / 1e6);
+
+export const ollamaJson =
+  (model: string) =>
+  async (system: string, user: string, schema: object): Promise<JsonReply> => {
+    const response = await post('/api/chat', {
+      model,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
+      format: schema,
+      stream: false,
+      think: false,
+      options: { num_ctx: CONTEXT_TOKENS, temperature: 0 },
+    });
+    const body = (await response.json()) as GenerateResponse;
+    return {
+      content: body.message.content,
+      loadMs: nsToMs(body.load_duration),
+      promptMs: nsToMs(body.prompt_eval_duration),
+      promptTokens: body.prompt_eval_count ?? 0,
+      outputMs: nsToMs(body.eval_duration),
+      outputTokens: body.eval_count ?? 0,
+    };
+  };

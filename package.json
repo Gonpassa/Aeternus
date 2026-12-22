@@ -15,7 +15,8 @@
     "build": "npm run build --workspace=packages/shared-types && npm run build --workspace=client && npm run build --workspace=backend",
     "test": "npm run test --workspace=backend",
     "journal:pull": "npm run journal:pull --workspace=backend",
-    "journal:chat": "npm run journal:chat --workspace=backend"
+    "journal:chat": "npm run journal:chat --workspace=backend",
+    "journal:extract": "npm run journal:extract --workspace=backend"
   },
   "devDependencies": {
     "prettier": "^3.3.3",
