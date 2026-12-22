@@ -12,7 +12,7 @@ const oneLine = (value: unknown): string | null => {
   return normalized === '' ? null : normalized;
 };
 
-// The why, a check-in line and a closing note keep the line breaks the person typed.
+// The why, the quote, a check-in line and a closing note keep the line breaks the person typed.
 export const multiline = (value: unknown): string | null => {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();

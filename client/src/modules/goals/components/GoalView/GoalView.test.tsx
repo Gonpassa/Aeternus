@@ -59,7 +59,7 @@ describe('GoalView', () => {
     expect(screen.getByText('Achieved on Mar 14, 2027')).toBeInTheDocument();
   });
 
-  it('shows the motivation quote when there is one, and no plan section', () => {
+  it('shows the motivation quote when there is one', () => {
     state.goal = {
       isPending: false,
       isError: false,
@@ -68,7 +68,6 @@ describe('GoalView', () => {
     render(<GoalView goalId={1} />);
 
     expect(screen.getByText('Keep showing up.')).toBeInTheDocument();
-    expect(screen.queryByText('When it gets hard')).not.toBeInTheDocument();
   });
 
   it('says a goal could not be loaded when the request failed, not that it is gone', () => {

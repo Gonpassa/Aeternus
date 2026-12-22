@@ -6,8 +6,8 @@ import { FieldLabel } from '../../../../atoms/FieldLabel/FieldLabel.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { Textarea } from '../../../../atoms/Textarea/Textarea.tsx';
 
-// `FormField` binds an Input; goals have a few multi-line fields (why, a check-in line, a
-// closing note), so this is the Textarea sibling, kept in the module until a second module
+// `FormField` binds an Input; goals have a few multi-line fields (why, quote, a check-in
+// line, a closing note), so this is the Textarea sibling, kept in the module until a second module
 // needs one.
 export function GoalTextField<
   TFieldValues extends FieldValues,

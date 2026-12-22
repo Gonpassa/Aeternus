@@ -58,7 +58,7 @@ describe('goals routes (integration)', () => {
   });
 
   describe('POST /api/goals', () => {
-    it('creates a goal with its measure, plan and milestones in order', async () => {
+    it('creates a goal with its measure, quote and milestones in order', async () => {
       const res = await aliceAgent.post('/api/goals').send(marathon);
       expect(res.status).toBe(201);
       expect(res.body.goal).toEqual(

@@ -31,7 +31,7 @@ export interface GoalFormProps {
 }
 
 // What a goal is made of, in the order it is best thought about: what it is, why it
-// matters, when, how progress shows, and what to do when it gets hard. Only the title is
+// matters, when, how progress shows, and a quote to come back to. Only the title is
 // required - a goal with just a title is a complete goal.
 export function GoalForm({
   onSubmit,

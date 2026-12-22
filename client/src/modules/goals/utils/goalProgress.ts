@@ -8,7 +8,7 @@ export interface ProgressReading {
   pills: { total: number; filled: number };
 }
 
-const MAX_PILLS = 20;
+const MAX_PILLS = 30;
 const FALLBACK_PILLS = 10;
 
 // One pill per whole unit while the span is a small whole number; otherwise ten equal parts, so

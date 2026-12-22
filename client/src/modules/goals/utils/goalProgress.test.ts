@@ -81,8 +81,15 @@ describe('pills', () => {
     expect(measureProgress(books, 3).pills).toEqual({ total: 3, filled: 3 });
   });
 
+  it('draws one pill per book for a 24-book goal', () => {
+    const many: GoalMeasure = { ...books, target: 24 };
+    expect(measureProgress(many, 3).pills).toEqual({ total: 24, filled: 3 });
+  });
+
   it('draws ten equal parts when the span is large or not whole', () => {
     expect(measureProgress(km, 16).pills).toEqual({ total: 10, filled: 3 });
+    const past: GoalMeasure = { ...books, target: 31 };
+    expect(measureProgress(past, 16).pills).toEqual({ total: 10, filled: 5 });
     const half: GoalMeasure = { ...books, target: 2.5 };
     expect(measureProgress(half, 1.25).pills).toEqual({ total: 10, filled: 5 });
   });

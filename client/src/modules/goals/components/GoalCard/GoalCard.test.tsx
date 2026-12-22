@@ -24,7 +24,7 @@ const goal = {
   milestones: [],
 } as unknown as GoalWithMilestones;
 
-// The captain's feedback: the entire goal card is clickable, not just the title.
+// The whole card is one link, so any part of it opens the goal.
 describe('GoalCard', () => {
   it('puts the title, the why and the progress all inside one link to the goal', () => {
     render(<GoalCard goal={goal} today="2026-12-22" />);

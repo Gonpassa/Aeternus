@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { GoalProgressBar } from './GoalProgressBar.tsx';
 
-// The captain asked for pills instead of a bar: three books are three pills.
+// Progress is drawn as pills, one per step: three books are three pills.
 describe('GoalProgressBar', () => {
   it('draws one pill per step and fills as many as are done', () => {
     render(

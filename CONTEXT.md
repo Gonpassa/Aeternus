@@ -96,7 +96,7 @@ _Avoid_: Highlight (the source's words, not the user's), summary (a Literature n
 
 **Excerpt**:
 The author's exact words, optionally kept alongside a **Literature note** and sharing its **Locator**. Stored apart from the note's body so that the source's phrasing and the user's own are never merged: the body is the comprehension test, and the excerpt is there for the cases where the wording itself is the thing worth having. Never required, revealed on demand rather than shown as an empty field, and removed by emptying it.
-_Avoid_: Quote (ambiguous about who is being quoted), highlight, body
+_Avoid_: Quote (a **Goal**'s own **Quote** is a different thing; ambiguous about who is being quoted), highlight, body
 
 **Locator**:
 Where in a Source a Literature note comes from, in two free-text parts: a **section** (a chapter, a heading, a video segment) and a **position** (a page, a timestamp, a Kindle location, a paragraph). At least one of the two is required; either alone is a complete Locator. The same two parts serve every Source kind, so that changing a Source's kind strands nothing and "Kind changes no fields" holds. Rendered as one string wherever a note appears ("Ch. 3 · p. 42", "Intro · 12:30"), with a digits-only position shown as "p. N" and stored as typed.
@@ -169,6 +169,7 @@ _Avoid_: On track, behind, ahead
 
 **Quote**:
 An optional line of words the user keeps on the Goal to remind themselves why it matters, for the days they need it ("You do not have to be fast. You have to keep showing up.").
+_Avoid_: Excerpt (that is the author's words on a Literature note)
 
 **Check-in**:
 One saved look at a Goal: a line of the user's own words, the Measure's number if the Goal has one, and optionally a **Direction**, on a day the user names. Append-only - a later Check-in never corrects an earlier one, because the earlier one was not wrong - so a Goal carries a history, not a current state. A Check-in needs at least one of the three. A Goal that has ended takes no more.
