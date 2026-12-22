@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { CreateLiteratureNoteRequest } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
-import { Input } from '../../../../atoms/Input/Input.tsx';
+import { ChipButton } from '../../../../atoms/ChipButton/ChipButton.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { Textarea } from '../../../../atoms/Textarea/Textarea.tsx';
@@ -16,7 +16,7 @@ import {
   type NoteCardOutput,
   type NoteCardValues,
 } from '../../utils/literatureNoteForm.ts';
-import { WRITTEN_ON_CARD } from '../../utils/cardInput.ts';
+import { LocatorFields } from '../LocatorFields/LocatorFields.tsx';
 
 export interface NoteCaptureProps {
   // The sections this Source's notes already use, most recently used first. They arrive in the
@@ -25,15 +25,12 @@ export interface NoteCaptureProps {
   onFile: (input: CreateLiteratureNoteRequest) => Promise<void>;
 }
 
-// The capture form is not a form - it is a blank note card, the object the note becomes
-// (#73, Variant B): the section as the chip in the header, the position beside it at the far
-// end, the body as the card face, and the author's exact words as a
-// slip tucked underneath, revealed on demand rather than shown as an empty field. Filing it
-// moves the card into the stack and hands back a blank with the section still set and the position
-// cleared and focused, so the next note costs nothing the user does not have to spend.
-// The card carries one error line rather than a message per field, so every field it can be
-// about points at it: without a visible label beside them, that line is the only thing naming
-// what a refused note needs.
+// The capture form is a blank note card, the object the note becomes (#73): labelled Section and
+// Page fields at the top with this Source's recent sections as chips under them (ADR 0018), the body as the card face, and the author's exact words as a slip tucked underneath,
+// revealed on demand rather than shown as an empty field. Filing it moves the card into the
+// stream and hands back a blank with the section still set and the page cleared and focused, so
+// the next note costs nothing the user does not have to spend. The card carries one error line
+// rather than a message per field, so every field it can be about points at it.
 const ERROR_ID = 'note-capture-error';
 
 export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
@@ -44,25 +41,24 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<NoteCardValues, unknown, NoteCardOutput>({
-    // The chip opens on the section the last note was filed under: a reader resuming a Source
-    // is almost always still in that chapter (#68), and the chips below change it in one tap.
+    // The field opens on the section the last note was filed under: a reader resuming a Source
+    // is almost always still in that chapter (#68), and the chips under it change it in one tap.
     defaultValues: { ...BLANK_CARD, section: sections[0] ?? '' },
     resolver: zodResolver(literatureNoteSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
   });
-  // The position is focused by hand rather than through RHF's `setFocus`, which needs a
-  // registered DOM ref; every field here binds through `Controller` instead, as ADR 0004's
-  // controlled-atom rule requires.
-  const positionRef = useRef<HTMLInputElement>(null);
+  // Focused by hand after filing: RHF's `setFocus` finds no ref once `reset` has re-registered
+  // the fields, so the page input's own ref is kept (ADR 0004).
+  const positionRef = useRef<HTMLInputElement | null>(null);
   const [excerptOpen, setExcerptOpen] = useState(false);
-  // The chip already shows the section it is set to, so offering it again as a chip is a
+  // The field already shows the section it is set to, so offering it again as a chip is a
   // suggestion to do what has been done.
   const currentSection = useWatch({ control, name: 'section' });
   const suggestions = sections.filter((section) => section !== currentSection.trim());
 
-  // One error line for the whole card rather than a message under each field: the card has no
-  // field labels to hang them from, and only one of these can be the reason a note was refused.
+  // One error line for the whole card rather than a message under each field: only one of these
+  // can be the reason a note was refused.
   const error =
     errors.body?.message ??
     errors.position?.message ??
@@ -72,7 +68,7 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
   const onValid = async (values: NoteCardOutput) => {
     try {
       await onFile(toNotePayload(values));
-      // The chip stays set and the position is cleared: the reader has moved on a page, not to
+      // The section stays set and the page is cleared: the reader has moved on a page, not to
       // another chapter. The excerpt slip is tucked away again with the card it belonged to.
       reset({ ...BLANK_CARD, section: values.section });
       setExcerptOpen(false);
@@ -92,86 +88,29 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
       // Ink-blue, not rust: on a filed card rust means a note left as an open question, and a
       // blank card is not a flagged one.
       accent="inkBlue"
-      label={
-        <Controller
-          control={control}
-          name="section"
-          render={({ field }) => (
-            <Input
-              ref={field.ref}
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              aria-label="Section"
-              aria-describedby={error ? ERROR_ID : undefined}
-              placeholder="Section"
-              // Through `css` rather than style props: Input applies its recipe through `css`,
-              // which outranks props, so the field would otherwise keep the recipe's box - and
-              // a boxed input inside a chip would break the chip's pill.
-              css={{
-                ...WRITTEN_ON_CARD,
-                width: '9rem',
-                color: 'inherit',
-                textStyle: 'label',
-                '&::placeholder': { color: 'inherit', opacity: 0.6 },
-                // The ring is replaced rather than merely hidden: a rule under the chip's own
-                // text says "you are typing here" without boxing the chip.
-                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 currentColor' },
-              }}
-            />
-          )}
-        />
-      }
-      catalogNumber={
-        <Controller
-          control={control}
-          name="position"
-          render={({ field }) => (
-            <Input
-              ref={positionRef}
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              aria-label="Position"
-              aria-describedby={error ? ERROR_ID : undefined}
-              placeholder="p."
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- the position is where writing
-              // a note starts, and the card exists on the page in order to be written on.
-              autoFocus
-              // As above: the position is written into the card's header, not into a
-              // box drawn over it, so the recipe's own border and background are replaced here.
-              css={{
-                ...WRITTEN_ON_CARD,
-                width: '6rem',
-                textAlign: 'right',
-                fontFamily: 'mono',
-                fontSize: '0.75rem',
-                color: 'inkSoft',
-                '&::placeholder': { color: 'inkSoft', opacity: 0.6 },
-                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 {colors.moss}' },
-              }}
-            />
-          )}
-        />
-      }
+      label="New note"
+      catalogNumber=""
     >
       <Stack direction="column" gap="3">
+        <LocatorFields
+          control={control}
+          errorId={error ? ERROR_ID : undefined}
+          onPageElement={(element) => {
+            positionRef.current = element;
+          }}
+          autoFocusPage
+        />
         {/* This Source's earlier sections, one tap away: a reader stays in a chapter for
             several notes, and typing it again each time is the friction #73 removed. */}
         {suggestions.length > 0 && (
-          <Stack gap="1" wrap="wrap">
+          <Stack gap="2" wrap="wrap" align="center" aria-label="Recent sections" role="group">
             {suggestions.map((section) => (
-              <Button
+              <ChipButton
                 key={section}
-                type="button"
-                size="xs"
-                variant="ghost"
                 onClick={() => setValue('section', section, { shouldValidate: true })}
               >
                 {section}
-              </Button>
+              </ChipButton>
             ))}
           </Stack>
         )}
@@ -192,9 +131,6 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
               // raise questions about - there is no rich-text editor here (ADR 0017).
               placeholder="A few sentences on one point, in your own words"
               rows={6}
-              bg="transparent"
-              borderWidth="0"
-              px="0"
               resize="vertical"
             />
           )}
@@ -217,11 +153,6 @@ export function NoteCapture({ sections, onFile }: NoteCaptureProps) {
                 aria-describedby={error ? ERROR_ID : undefined}
                 placeholder="Their words, exactly as written"
                 rows={3}
-                bg="paper"
-                borderWidth="0"
-                borderLeftWidth="3px"
-                borderLeftColor="rust"
-                borderRadius="0"
               />
             )}
           />

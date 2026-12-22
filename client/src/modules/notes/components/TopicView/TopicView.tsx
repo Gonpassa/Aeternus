@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { TopicDetailResponse, TopicListEntry } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
+import { Card } from '../../../../atoms/Card/Card.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
@@ -41,7 +42,7 @@ export function TopicView({ detail, vocabulary, onRename, onDelete }: TopicViewP
           <Heading as="h1" variant="page">
             {topic.name}
           </Heading>
-          <Text textStyle="label" color="inkSoft">
+          <Text textStyle="label" color="muted">
             {topicCarrierLabel(topic)}
           </Text>
         </Stack>
@@ -92,17 +93,17 @@ export function TopicView({ detail, vocabulary, onRename, onDelete }: TopicViewP
           <Heading as="h2" variant="section">
             Sources
           </Heading>
-          <Stack
+          <Card
             as="ul"
-            direction="column"
-            gap="0"
+            padding="none"
+            overflow="hidden"
             listStyleType="none"
             aria-label="Sources carrying this Topic"
           >
             {sources.map((source) => (
               <TopicSourceRow key={source.id} source={source} />
             ))}
-          </Stack>
+          </Card>
         </Stack>
       )}
 

@@ -163,6 +163,16 @@ The unit for a note, replacing v1's index card.
 
 A tinted pill in `{typography.label}`: rust, moss or ink-blue at a 10% tint with the accent as text, no border. Topics are rust chips; a note's section is a rust chip (moss or ink-blue as a second category). A neutral chip (`{colors.subtle}` fill, muted text) is the quiet variant for a label that is not a category.
 
+A **ChipButton** is the pressable variant: a suggestion taken up in one tap, such as a section already used on a Source.
+
+### Menu and SubCard
+
+A **Menu** holds the actions a card offers rarely (Edit and Delete behind an ellipsis icon button): a floating panel with `shadows.floating`, `{rounded.cards}` corners, and a rust label on the destructive item. A **SubCard** is a card inside a card: `{colors.subtle}` fill, `{rounded.controls}` corners, no shadow. It holds what belongs to its parent, such as a Link built from a note or the author's words.
+
+### Filed note actions
+
+A filed note's actions are a row of ghost icon buttons at the foot of the card (the author's words, link to another note, write a Permanent note) with a menu at the far end. Each icon button keeps its full accessible name and a tooltip. An open question is a rust chip with an icon and the words, never colour alone.
+
 ### Tabs
 
 A segmented control: a `{colors.subtle}` pill track, the active tab a white pill with `shadows.card`. Same roving-tabindex keyboard behavior as before.

@@ -3,12 +3,12 @@
    component for DevTools. */
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { IconButton } from '../../../../atoms/IconButton/IconButton.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { VocabularyInput } from '../../../../atoms/VocabularyInput/VocabularyInput.tsx';
-import { TOPIC_CHIP } from '../../utils/topicChip.ts';
 
 export interface TopicTaggerProps {
   // The names this carrier should end up with, in the order they were put on it. Names rather
@@ -64,15 +64,13 @@ export const TopicTagger = forwardRef<TopicTaggerHandle, TopicTaggerProps>(funct
 
   return (
     <Stack direction="column" gap="2" align="flex-start">
-      <Text as="span" textStyle="label" color="inkSoft">
+      <Text as="span" textStyle="label" color="muted">
         Topics
       </Text>
       {names.length > 0 && (
         <Stack as="ul" direction="row" gap="2" wrap="wrap" listStyleType="none" aria-label="Topics">
           {names.map((name) => (
-            /* eslint-disable-next-line react/jsx-props-no-spreading -- TOPIC_CHIP is a shared set
-               of Chakra style props, not forwarded component props. */
-            <Stack as="li" key={name} direction="row" align="center" gap="1" {...TOPIC_CHIP}>
+            <Chip as="li" key={name} tone="rust" whiteSpace="nowrap">
               {name}
               <IconButton
                 type="button"
@@ -83,7 +81,7 @@ export const TopicTagger = forwardRef<TopicTaggerHandle, TopicTaggerProps>(funct
                 aria-label={`Remove the Topic ${name}`}
                 onClick={() => onChange(names.filter((kept) => kept !== name))}
               />
-            </Stack>
+            </Chip>
           ))}
         </Stack>
       )}
@@ -106,7 +104,7 @@ export const TopicTagger = forwardRef<TopicTaggerHandle, TopicTaggerProps>(funct
       )}
       {/* The discipline is said here rather than enforced: tag a thing only when it is about
           that thing, and leave it untagged when no word is true of it. */}
-      <Text textStyle="body" fontSize="sm" color="inkSoft">
+      <Text textStyle="body" fontSize="sm" color="muted">
         Optional. A Topic is what this is <em>about</em> - leave it off rather than reach for a
         vague one.
       </Text>

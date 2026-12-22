@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { LiteratureNote, UpdateLiteratureNoteRequest } from '@nee3/shared-types';
 import { Button } from '../../../../../../atoms/Button/Button.tsx';
 import { NoteCard } from '../../../../../../atoms/NoteCard/NoteCard.tsx';
-import { Input } from '../../../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../../atoms/Text/Text.tsx';
 import { Textarea } from '../../../../../../atoms/Textarea/Textarea.tsx';
@@ -16,7 +15,7 @@ import {
   type NoteCardOutput,
   type NoteCardValues,
 } from '../../../../utils/literatureNoteForm.ts';
-import { WRITTEN_ON_CARD } from '../../../../utils/cardInput.ts';
+import { LocatorFields } from '../../../LocatorFields/LocatorFields.tsx';
 
 export interface NoteEditProps {
   note: LiteratureNote;
@@ -47,8 +46,7 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
   // written stays a slip to add on demand, as it is on a blank card.
   const [excerptOpen, setExcerptOpen] = useState(note.excerpt !== null);
 
-  // One error line for the whole card rather than a message under each field, as on capture:
-  // the card has no field labels to hang them from.
+  // One error line for the whole card rather than a message under each field, as on capture.
   const error =
     errors.body?.message ??
     errors.position?.message ??
@@ -74,65 +72,11 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
       // Ink-blue while it is being written on, as the blank card is: rust on a filed card means
       // an open question, and a card under correction is not making that claim yet.
       accent="inkBlue"
-      label={
-        <Controller
-          control={control}
-          name="section"
-          render={({ field }) => (
-            <Input
-              ref={field.ref}
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              aria-label="Section"
-              aria-describedby={error ? ERROR_ID : undefined}
-              placeholder="Section"
-              // Through `css` rather than style props: Input applies its recipe through `css`,
-              // which outranks props, so the field would otherwise keep the recipe's box - and
-              // a boxed input inside a chip would break the chip's pill.
-              css={{
-                ...WRITTEN_ON_CARD,
-                width: '9rem',
-                color: 'inherit',
-                textStyle: 'label',
-                '&::placeholder': { color: 'inherit', opacity: 0.6 },
-                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 currentColor' },
-              }}
-            />
-          )}
-        />
-      }
-      catalogNumber={
-        <Controller
-          control={control}
-          name="position"
-          render={({ field }) => (
-            <Input
-              ref={field.ref}
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              aria-label="Position"
-              aria-describedby={error ? ERROR_ID : undefined}
-              placeholder="p."
-              css={{
-                ...WRITTEN_ON_CARD,
-                width: '6rem',
-                textAlign: 'right',
-                fontFamily: 'mono',
-                fontSize: '0.75rem',
-                color: 'inkSoft',
-                '&::placeholder': { color: 'inkSoft', opacity: 0.6 },
-                '&:focus-visible': { outline: 'none', boxShadow: 'inset 0 -1px 0 {colors.moss}' },
-              }}
-            />
-          )}
-        />
-      }
+      label="Editing"
+      catalogNumber=""
     >
       <Stack direction="column" gap="3">
+        <LocatorFields control={control} errorId={error ? ERROR_ID : undefined} />
         <Controller
           control={control}
           name="body"
@@ -146,9 +90,6 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
               aria-label="Note"
               aria-describedby={error ? ERROR_ID : undefined}
               rows={6}
-              bg="transparent"
-              borderWidth="0"
-              px="0"
               resize="vertical"
             />
           )}
@@ -169,11 +110,6 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
                 aria-describedby={error ? ERROR_ID : undefined}
                 placeholder="Their words, exactly as written"
                 rows={3}
-                bg="paper"
-                borderWidth="0"
-                borderLeftWidth="3px"
-                borderLeftColor="rust"
-                borderRadius="0"
               />
             )}
           />
@@ -205,7 +141,7 @@ export function NoteEdit({ note, onSave, onCancel, onDelete }: NoteEditProps) {
               </ToggleButton>
             )}
           />
-          <Stack align="center" gap="2">
+          <Stack align="center" gap="2" wrap="wrap">
             {/* Throwing the card away sits with correcting it, since noticing a note is wrong
                 is the same moment as deciding it is not worth keeping. */}
             <Button type="button" size="xs" variant="ghost" onClick={onDelete}>

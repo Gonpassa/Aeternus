@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { SourceWithTopics, UpdateSourceRequest } from '@nee3/shared-types';
-import { Button } from '../../../../../atoms/Button/Button.tsx';
+import { PencilIcon, Trash2Icon } from 'lucide-react';
 import { Heading } from '../../../../../atoms/Heading/Heading.tsx';
+import { IconButton } from '../../../../../atoms/IconButton/IconButton.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
+import { Tooltip } from '../../../../../atoms/Tooltip/Tooltip.tsx';
 import { countLabel } from '../../../../../utils/countLabel.ts';
 import { SOURCE_KIND_LABEL } from '../../../sourceKinds.ts';
 import { SourceForm } from '../../SourceForm/SourceForm.tsx';
@@ -51,24 +53,29 @@ export function SourceHeader({ source, noteCount, onCorrect, onDelete }: SourceH
             {source.title}
           </Heading>
         </Stack>
-        <Stack gap="2" flexShrink="0">
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            // Named in full for a screen reader: the page below has an "Edit" on every note.
-            aria-label="Edit this Source"
-            onClick={() => setCorrecting(true)}
-          >
-            Edit
-          </Button>
-          <Button type="button" size="xs" variant="ghost" onClick={() => setConfirmingDelete(true)}>
-            Delete this Source
-          </Button>
+        <Stack gap="1" flexShrink="0">
+          <Tooltip content="Edit this Source">
+            <IconButton
+              icon={PencilIcon}
+              size="sm"
+              variant="ghost"
+              aria-label="Edit this Source"
+              onClick={() => setCorrecting(true)}
+            />
+          </Tooltip>
+          <Tooltip content="Delete this Source">
+            <IconButton
+              icon={Trash2Icon}
+              size="sm"
+              variant="ghost"
+              aria-label="Delete this Source"
+              onClick={() => setConfirmingDelete(true)}
+            />
+          </Tooltip>
         </Stack>
       </Stack>
       {source.author && (
-        <Text textStyle="body" color="inkSoft">
+        <Text textStyle="body" color="muted">
           {source.author}
         </Text>
       )}
@@ -92,7 +99,7 @@ export function SourceHeader({ source, noteCount, onCorrect, onDelete }: SourceH
       {/* The count is only worth saying once there is something to count: the empty stream
           below already says that nothing has been written from this Source yet. */}
       {noteCount > 0 && (
-        <Text textStyle="label" color="inkSoft" mt="2">
+        <Text textStyle="label" color="muted" mt="2">
           {countLabel(noteCount, 'note', 'notes')}
         </Text>
       )}

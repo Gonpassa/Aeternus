@@ -10,9 +10,6 @@ import { Text } from '../Text/Text.tsx';
 export type NoteCardAccent = Exclude<ChipTone, 'neutral'>;
 
 export interface NoteCardProps extends BoxProps {
-  // Both take a node rather than a string so the card can be written on as well as read: the
-  // Notes capture card puts an input in the chip and another beside it, which is the whole
-  // point of writing a note on the object it becomes.
   label: ReactNode;
   catalogNumber: ReactNode;
   accent?: NoteCardAccent;
@@ -35,7 +32,14 @@ export const NoteCard = forwardRef<HTMLDivElement, NoteCardProps>(function NoteC
       p="5"
       {...props}
     >
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap="3" mb="3">
+      <Box
+        display="flex"
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
+        gap="2"
+        mb="3"
+      >
         <Chip tone={accent}>{label}</Chip>
         <Text
           // A rendered catalog number is decoration - it repeats what the card already says in
@@ -43,6 +47,8 @@ export const NoteCard = forwardRef<HTMLDivElement, NoteCardProps>(function NoteC
           // would put a focusable input behind aria-hidden.
           aria-hidden={typeof catalogNumber === 'string' ? 'true' : undefined}
           textStyle="label"
+          whiteSpace="nowrap"
+          flexShrink={0}
           fontWeight="400"
           color="muted"
         >

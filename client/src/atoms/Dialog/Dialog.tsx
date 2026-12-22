@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode, type Ref } from 'react';
 import { Box, Dialog as ChakraDialog, Portal } from '@chakra-ui/react';
 import { Button, type ButtonVariant } from '../Button/Button.tsx';
 
@@ -35,9 +35,16 @@ export interface DialogProps {
   children: ReactNode;
 }
 
-function DialogFooterButton({ config }: { config: DialogFooterButtonConfig }) {
+function DialogFooterButton({
+  config,
+  buttonRef,
+}: {
+  config: DialogFooterButtonConfig;
+  buttonRef?: Ref<HTMLButtonElement>;
+}) {
   return (
     <Button
+      ref={buttonRef}
       type="button"
       variant={config.variant}
       loading={config.loading}
@@ -59,9 +66,14 @@ export function Dialog({
   footer,
   children,
 }: DialogProps) {
+  // An interruptive confirmation opens on its safe choice, so a keyboard reader lands inside it
+  // and a stray Enter cancels rather than confirms.
+  const safeChoiceRef = useRef<HTMLButtonElement>(null);
+
   return (
     <ChakraDialog.Root
       role={role}
+      initialFocusEl={role === 'alertdialog' ? () => safeChoiceRef.current : undefined}
       open={open}
       placement="center"
       onOpenChange={(details) => !details.open && onClose()}
@@ -84,7 +96,9 @@ export function Dialog({
             <Box mt="2">{children}</Box>
             {footer && (
               <ChakraDialog.Footer mt="6" display="flex" justifyContent="flex-end" gap="3">
-                {footer.secondary && <DialogFooterButton config={footer.secondary} />}
+                {footer.secondary && (
+                  <DialogFooterButton config={footer.secondary} buttonRef={safeChoiceRef} />
+                )}
                 <DialogFooterButton config={footer.primary} />
               </ChakraDialog.Footer>
             )}

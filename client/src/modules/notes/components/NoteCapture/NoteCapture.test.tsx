@@ -34,6 +34,16 @@ describe('NoteCapture', () => {
     expect(screen.getByLabelText('Position')).toHaveFocus();
   });
 
+  // ADR 0018: the section and the page are labelled fields the reader can see, with the
+  // stored column's name kept as the page field's accessible name.
+  it('shows Section and Page as visible labels over their fields', () => {
+    renderCard();
+
+    expect(screen.getByText('Section')).toBeVisible();
+    expect(screen.getByText('Page')).toBeVisible();
+    expect(screen.getByLabelText('Position').closest('label')).toHaveTextContent('Page');
+  });
+
   it('files a note with the Locator and the body as typed', async () => {
     const user = userEvent.setup();
     const { onFile } = renderCard();

@@ -4,6 +4,7 @@ import type { CreatePermanentNoteRequest } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { NoteCard } from '../../../../atoms/NoteCard/NoteCard.tsx';
 import { Input } from '../../../../atoms/Input/Input.tsx';
+import { SubCard } from '../../../../atoms/SubCard/SubCard.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { Textarea } from '../../../../atoms/Textarea/Textarea.tsx';
@@ -14,7 +15,6 @@ import {
   type PermanentNoteOutput,
   type PermanentNoteValues,
 } from './PermanentNoteComposer.utils.ts';
-import { WRITTEN_ON_CARD_RULED } from '../../utils/cardInput.ts';
 import { useTopics } from '../../api/topicHooks.ts';
 import { TopicTagger } from '../TopicTagger/TopicTagger.tsx';
 import { useSubmitWithPendingTopic } from '../TopicTagger/useSubmitWithPendingTopic.ts';
@@ -111,9 +111,6 @@ export function PermanentNoteComposer({
               // needs an "and" is two notes (ADR 0017).
               placeholder="The idea as a full sentence - a claim, not a topic"
               rows={2}
-              bg="transparent"
-              borderWidth="0"
-              px="0"
               textStyle="bodyStrong"
               resize="vertical"
               // eslint-disable-next-line jsx-a11y/no-autofocus -- the composer is opened by an
@@ -137,9 +134,6 @@ export function PermanentNoteComposer({
               aria-describedby={error ? ERROR_ID : undefined}
               placeholder="The idea in your own words, in full"
               rows={6}
-              bg="transparent"
-              borderWidth="0"
-              px="0"
               resize="vertical"
             />
           )}
@@ -148,15 +142,7 @@ export function PermanentNoteComposer({
         {/* The connection is shown as made and the reason asked for beside it, because the
             reason is a report of the thought that produced the Link rather than a
             justification reconstructed afterwards (ADR 0015). */}
-        <Stack
-          direction="column"
-          gap="1"
-          bg="paper"
-          borderLeftWidth="3px"
-          borderLeftColor="moss"
-          pl="3"
-          py="2"
-        >
+        <SubCard display="flex" flexDirection="column" gap="1">
           <Text variant="eyebrow" color="moss">
             Links to
           </Text>
@@ -176,11 +162,10 @@ export function PermanentNoteComposer({
                 aria-label="Why these belong together"
                 aria-describedby={error ? ERROR_ID : undefined}
                 placeholder="Why these belong together, in one line"
-                css={WRITTEN_ON_CARD_RULED}
               />
             )}
           />
-        </Stack>
+        </SubCard>
 
         <Controller
           control={control}
