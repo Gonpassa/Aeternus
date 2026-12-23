@@ -52,6 +52,10 @@ export const fieldProgress = (field: GoalProgressField): ProgressReading => {
   };
 };
 
+// A pair drives progress by its lower side, so its row says so.
+export const progressName = (field: GoalProgressField): string =>
+  field.fieldKind === 'pair' ? `${field.name}, lower side` : field.name;
+
 export const milestoneProgress = (milestones: GoalMilestone[]): ProgressReading | null => {
   if (milestones.length === 0) return null;
   const done = milestones.filter((milestone) => milestone.doneAt !== null).length;

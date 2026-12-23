@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GoalMilestone, GoalProgressField } from '@nee3/shared-types';
-import { fieldProgress, milestoneProgress, nextMilestone } from './goalProgress.ts';
+import { fieldProgress, milestoneProgress, nextMilestone, progressName } from './goalProgress.ts';
 
 const field = (overrides: Partial<GoalProgressField>): GoalProgressField => ({
   trackerId: 1,
@@ -83,6 +83,14 @@ describe('fieldProgress by field kind', () => {
       current: 24,
     });
     expect(fieldProgress(hip).label).toBe('9 of 25°');
+  });
+
+  // Review of the trackers change: the approved plan drew the row as "Internal rotation, lower side".
+  it('names a pair by the side that counts and every other kind by its field', () => {
+    expect(progressName(field({ name: 'Internal rotation', fieldKind: 'pair' }))).toBe(
+      'Internal rotation, lower side',
+    );
+    expect(progressName(field({ name: 'Longest run' }))).toBe('Longest run');
   });
 });
 

@@ -616,8 +616,8 @@ export interface ReviewAnswerResponse {
 }
 
 // Goals (CONTEXT.md, Goals; ADR 0019). Nothing here is lateness, pace or a streak: time is a
-// countdown the client computes from `targetDate`, and progress is milestones plus one
-// the Tracker field that drives it.
+// countdown the client computes from `targetDate`, and progress is the milestones plus the one
+// Tracker field that drives it.
 export const GOAL_STATUSES = ['active', 'achieved', 'let_go'] as const;
 
 export type GoalStatus = (typeof GOAL_STATUSES)[number];

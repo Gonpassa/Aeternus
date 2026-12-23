@@ -173,26 +173,34 @@ const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
     },
     trackers: [
       {
-        name: 'Internal rotation',
+        name: 'Hip rotation',
         fields: [
           {
-            name: 'IR',
+            name: 'Internal rotation',
             kind: 'pair',
             unit: '°',
             progress: { kind: 'latest', start: 15, target: 40 },
           },
+          { name: 'External rotation', kind: 'pair', unit: '°' },
         ],
-      },
-      {
-        name: 'External rotation',
-        fields: [{ name: 'ER', kind: 'pair', unit: '°' }],
       },
     ],
     // One row per tracker field in order; a pair is [left, right].
     readings: [
-      { tracker: 0, localDate: '2026-11-15', values: [[15, 22]] },
-      { tracker: 0, localDate: '2026-12-13', values: [[24, 30]] },
-      { tracker: 1, localDate: '2026-12-13', values: [[32, 38]] },
+      {
+        localDate: '2026-11-15',
+        values: [
+          [15, 22],
+          [30, 36],
+        ],
+      },
+      {
+        localDate: '2026-12-13',
+        values: [
+          [24, 30],
+          [32, 38],
+        ],
+      },
     ],
     milestones: [{ title: 'Both hips at 30° of internal rotation', targetDate: null }],
   },

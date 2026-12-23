@@ -6,7 +6,7 @@ import { TrackerValue } from '../../atoms/TrackerValue/TrackerValue.tsx';
 import { Section } from './Section.tsx';
 
 export function TrackerCountInputDemo() {
-  const [value, setValue] = useState(8);
+  const [value, setValue] = useState<number | null>(8);
   return (
     <Section
       title="TrackerCountInput"
@@ -14,10 +14,10 @@ export function TrackerCountInputDemo() {
     >
       <Stack align="center" gap="4" wrap="wrap">
         <TrackerCountInput aria-label="Pull-ups" value={value} onChange={setValue} />
-        <Button variant="outline" onClick={() => setValue((count) => count + 1)}>
+        <Button variant="outline" onClick={() => setValue((count) => (count ?? 0) + 1)}>
           Tap
         </Button>
-        <TrackerValue kind="count" value={value} />
+        <TrackerValue kind="count" value={value ?? 0} />
       </Stack>
     </Section>
   );

@@ -59,6 +59,16 @@ SELECT "id", "measure_name", 0, "created_at" FROM "goals" WHERE "measure_name" I
 INSERT INTO "goal_tracker_fields" ("tracker_id", "goal_id", "name", "kind", "unit", "position", "drives_progress", "progress_kind", "progress_start", "progress_target")
 SELECT t."id", g."id", g."measure_name", 'number', g."measure_unit", 0, true, g."measure_kind", g."measure_start", g."measure_target"
 FROM "goals" g JOIN "goal_trackers" t ON t."goal_id" = g."id" WHERE g."measure_name" IS NOT NULL;--> statement-breakpoint
+-- A goal whose Measure was cleared can still hold check-in numbers; they keep a home in a
+-- tracker that does not drive progress.
+INSERT INTO "goal_trackers" ("goal_id", "name", "position", "created_at")
+SELECT g."id", 'Check-in numbers', 0, g."created_at" FROM "goals" g
+WHERE g."measure_name" IS NULL
+  AND EXISTS (SELECT 1 FROM "goal_check_ins" c WHERE c."goal_id" = g."id" AND c."value" IS NOT NULL);--> statement-breakpoint
+INSERT INTO "goal_tracker_fields" ("tracker_id", "goal_id", "name", "kind", "position", "drives_progress")
+SELECT t."id", t."goal_id", 'Number', 'number', 0, false
+FROM "goal_trackers" t JOIN "goals" g ON g."id" = t."goal_id"
+WHERE g."measure_name" IS NULL;--> statement-breakpoint
 ALTER TABLE "goal_readings" ADD COLUMN "migrated_check_in_id" integer;--> statement-breakpoint
 INSERT INTO "goal_readings" ("tracker_id", "local_date", "created_at", "migrated_check_in_id")
 SELECT t."id", c."local_date", c."created_at", c."id"

@@ -11,7 +11,7 @@ import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useCloseGoal, useCreateCheckIn, useGoal, useUpdateGoal } from '../../api/goalHooks.ts';
-import { fieldProgress, milestoneProgress } from '../../utils/goalProgress.ts';
+import { fieldProgress, milestoneProgress, progressName } from '../../utils/goalProgress.ts';
 import { goalTimeLabel } from '../../utils/goalTime.ts';
 import { formatDate } from '../../utils/goalDates.ts';
 import { CheckInForm } from '../CheckInForm/CheckInForm.tsx';
@@ -159,7 +159,7 @@ export function GoalView({ goalId }: { goalId: number }) {
             Progress
           </Heading>
           {fieldReading && g.progress && (
-            <GoalProgressBar reading={fieldReading} name={g.progress.name} />
+            <GoalProgressBar reading={fieldReading} name={progressName(g.progress)} />
           )}
           {milestoneReading && <GoalProgressBar reading={milestoneReading} name="Milestones" />}
         </Stack>

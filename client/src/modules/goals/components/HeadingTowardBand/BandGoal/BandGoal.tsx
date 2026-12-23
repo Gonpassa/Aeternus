@@ -5,7 +5,7 @@ import { Chip } from '../../../../../atoms/Chip/Chip.tsx';
 import { Heading } from '../../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
-import { headlineProgress, nextMilestone } from '../../../utils/goalProgress.ts';
+import { headlineProgress, nextMilestone, progressName } from '../../../utils/goalProgress.ts';
 import { goalTimeLabel } from '../../../utils/goalTime.ts';
 import { GoalProgressBar } from '../../GoalProgressBar/GoalProgressBar.tsx';
 
@@ -45,7 +45,10 @@ export function BandGoal({ goal, today }: { goal: GoalWithMilestones; today: str
               </Text>
             )}
             {progress && (
-              <GoalProgressBar reading={progress} name={goal.progress?.name ?? 'Milestones'} />
+              <GoalProgressBar
+                reading={progress}
+                name={goal.progress ? progressName(goal.progress) : 'Milestones'}
+              />
             )}
             {next && (
               <Text textStyle="label" color="muted">

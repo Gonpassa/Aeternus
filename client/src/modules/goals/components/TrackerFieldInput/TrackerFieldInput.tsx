@@ -17,8 +17,7 @@ export interface TrackerFieldInputProps {
   invalid?: boolean;
 }
 
-// The input for a field's kind, named by a visible label. A count that has not been touched
-// shows zero but holds no value, so a reading can leave a count out.
+// The input for a field's kind, named by a visible label.
 export function TrackerFieldInput({
   kind,
   unit,
@@ -53,7 +52,8 @@ export function TrackerFieldInput({
       {kind === 'count' && (
         <TrackerCountInput
           aria-label={label}
-          value={value.value ?? 0}
+          value={value.value}
+          invalid={invalid}
           onChange={(next) => onChange({ value: next, right: null })}
         />
       )}

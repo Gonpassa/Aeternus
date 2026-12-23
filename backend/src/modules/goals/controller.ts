@@ -218,6 +218,9 @@ export const updateGoal = async (
     const addsProgressField = (body.trackers ?? []).some((tracker) =>
       tracker.fields.some((field) => field.progress),
     );
+    if (addsProgressField && !(await findGoalById({ id: goalId, userId }))) {
+      return notFound(res, 'Goal');
+    }
     if (addsProgressField && (await findProgressFieldByGoal({ goalId }))) {
       badRequest(res, 'This goal already has a field driving its progress.');
       return;

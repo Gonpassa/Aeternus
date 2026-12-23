@@ -55,7 +55,7 @@ describe('goals routes (integration)', () => {
     ],
   };
 
-  // The hip assessment from the captain's own example: internal and external rotation, each a
+  // A hip assessment: internal and external rotation, each a
   // left and right pair, with the internal one driving progress.
   const numberField = ({
     name = 'n',
@@ -221,6 +221,15 @@ describe('goals routes (integration)', () => {
         .send({ trackers: [{ name: 'More', fields: [numberField({})] }] });
       expect(res.status).toBe(400);
       expect((await aliceAgent.get(`/api/goals/${id}`)).body.goal.trackers).toHaveLength(1);
+    });
+
+    // Review of the trackers change: the 400 told another user that this goal has a progress field.
+    it('answers 404, not 400, to another user adding a progress field to a goal', async () => {
+      const id = await createGoal(aliceAgent);
+      const res = await bobAgent
+        .patch(`/api/goals/${id}`)
+        .send({ trackers: [{ name: 'More', fields: [numberField({})] }] });
+      expect(res.status).toBe(404);
     });
 
     it('deletes a goal with its milestones and check-ins', async () => {

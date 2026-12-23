@@ -408,7 +408,7 @@ export const listTrackersByGoal = async ({ goalId }: { goalId: number }): Promis
 
 export interface ProgressRow {
   field: GoalTrackerField;
-  // The field's latest reading, which is the field's start while it has none.
+  // The field's latest reading; null while it has none, when the serializer supplies the start.
   latest: { value: string; rightValue: string | null } | null;
 }
 
