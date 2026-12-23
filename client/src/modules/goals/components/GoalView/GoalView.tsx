@@ -159,9 +159,11 @@ export function GoalView({ goalId }: { goalId: number }) {
             Progress
           </Heading>
           {fieldReading && g.progress && (
-            <GoalProgressBar reading={fieldReading} name={progressName(g.progress)} />
+            <GoalProgressBar reading={fieldReading} name={progressName(g.progress)} showName />
           )}
-          {milestoneReading && <GoalProgressBar reading={milestoneReading} name="Milestones" />}
+          {milestoneReading && (
+            <GoalProgressBar reading={milestoneReading} name="Milestones" showName />
+          )}
         </Stack>
       )}
 

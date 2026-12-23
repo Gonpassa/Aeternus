@@ -15,6 +15,7 @@ import {
   useUpdateTracker,
 } from '../../api/goalHooks.ts';
 import { formatDate } from '../../utils/goalDates.ts';
+import { describeField } from './TrackerSection.utils.ts';
 import { ReadingForm } from '../ReadingForm/ReadingForm.tsx';
 import { TrackerEditForm } from '../TrackerEditForm/TrackerEditForm.tsx';
 
@@ -67,6 +68,13 @@ export function TrackerSection({ goal, tracker, localDate }: TrackerSectionProps
             )}
           </Stack>
         )}
+      </Stack>
+      <Stack direction="column" gap="0.5" as="ul" listStyleType="none" m="0" p="0">
+        {tracker.fields.map((field) => (
+          <Text as="li" key={field.id} textStyle="label" color="muted">
+            {describeField(field)}
+          </Text>
+        ))}
       </Stack>
       {editing && (
         <TrackerEditForm

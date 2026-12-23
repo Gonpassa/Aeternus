@@ -66,6 +66,13 @@ const hips: Tracker = {
 const goal = (status: GoalDetail['status']) => ({ id: 1, status, trackers: [hips] }) as GoalDetail;
 
 describe('TrackerSection', () => {
+  it('lists each field under the tracker name with its kind and unit', () => {
+    render(<TrackerSection goal={goal('active')} tracker={hips} localDate="2027-03-21" />);
+
+    expect(screen.getByText('Internal rotation · left and right pair, °')).toBeInTheDocument();
+    expect(screen.getByText('External rotation · left and right pair, °')).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     mockDeleteReading.mockReset();
     mockCreateReading.mockReset();

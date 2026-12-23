@@ -8,10 +8,13 @@ import type { ProgressReading } from '../../utils/goalProgress.ts';
 export function GoalProgressBar({
   reading,
   name,
+  showName = false,
 }: {
   reading: ProgressReading;
   // What the pills measure, for the accessible name: "Longest run", "Milestones".
   name: string;
+  // Print the name before the reading, for the goal page where more than one bar can stand.
+  showName?: boolean;
 }) {
   const percent = Math.round(reading.fraction * 100);
   return (
@@ -42,7 +45,7 @@ export function GoalProgressBar({
         })}
       </Stack>
       <Text textStyle="label" color="muted">
-        {reading.label}
+        {showName ? `${name} · ${reading.label}` : reading.label}
       </Text>
     </Stack>
   );

@@ -21,4 +21,16 @@ describe('GoalProgressBar', () => {
     ]);
     expect(screen.getByText('1 book to go')).toBeInTheDocument();
   });
+
+  it('prints what the bar measures before its reading when asked to', () => {
+    render(
+      <GoalProgressBar
+        name="Internal rotation, lower side"
+        showName
+        reading={{ fraction: 0.36, label: '9 of 25°', pills: { total: 25, filled: 9 } }}
+      />,
+    );
+
+    expect(screen.getByText('Internal rotation, lower side · 9 of 25°')).toBeInTheDocument();
+  });
 });
