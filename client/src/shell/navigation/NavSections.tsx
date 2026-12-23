@@ -1,8 +1,9 @@
-import { BookMarked, BookOpen, Component, Moon, Tags, Target } from 'lucide-react';
+import { BookMarked, BookOpen, Component, Moon, Tags } from 'lucide-react';
 import { useAuth } from '../AuthProvider.tsx';
 import { Stack } from '../../atoms/Stack/Stack.tsx';
 import { Text } from '../../atoms/Text/Text.tsx';
 import { RailLink } from './RailLink.tsx';
+import { GoalsRailLink } from '../../modules/goals/components/GoalsRailLink/GoalsRailLink.tsx';
 import { ReviewRailLink } from '../../modules/notes/components/ReviewRailLink/ReviewRailLink.tsx';
 
 export function NavSections({ onLinkClick }: { onLinkClick?: () => void }) {
@@ -12,9 +13,8 @@ export function NavSections({ onLinkClick }: { onLinkClick?: () => void }) {
     <>
       {user && (
         <Stack direction="column" gap="1">
-          <RailLink to="/goals" icon={Target} onClick={onLinkClick}>
-            Goals
-          </RailLink>
+          {/* Goals carries the Sunday check-in count, so it asks the module for the link. */}
+          <GoalsRailLink onClick={onLinkClick} />
           <RailLink to="/journal" icon={BookOpen} onClick={onLinkClick}>
             Journal
           </RailLink>

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { requireAuth } from '../../auth/requireAuth.ts';
 import { useGoals } from '../../modules/goals/api/goalHooks.ts';
+import { HomeOrder } from '../../modules/goals/components/HomeControl/HomeOrder.tsx';
 import { GoalList } from '../../modules/goals/components/GoalList/GoalList.tsx';
 import { toIsoDate } from '../../utils/dateUtils.ts';
 
@@ -28,6 +29,7 @@ function GoalsIndexPage() {
         </Button>
       </Stack>
 
+      {goals.data && <HomeOrder goals={goals.data} />}
       {goals.isPending && <LoadingGate minH="30vh" />}
       {goals.isError && <Text variant="muted">Your goals could not be loaded.</Text>}
       {!goals.isPending && !goals.isError && (goals.data?.length ?? 0) === 0 && (

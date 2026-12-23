@@ -15,7 +15,6 @@ import type {
 } from '@nee3/shared-types';
 import {
   closeGoal as closeGoalRecord,
-  countGoalsOpenForCheckIn,
   createCheckIn,
   createGoal as createGoalRecord,
   createMilestone,
@@ -25,6 +24,7 @@ import {
   findGoalById,
   findMilestoneOwnedByUser,
   listCheckInsByGoal,
+  listGoalIdsOpenForCheckIn,
   listGoalsByUser,
   listHomeGoals,
   listMilestonesByGoals,
@@ -106,15 +106,16 @@ export const getGoalSummary = async (
   }
   try {
     const userId = getUserId(req);
-    const [homeRows, openCheckInCount, hasAnyGoals] = await Promise.all([
+    const [homeRows, openCheckInGoalIds, hasAnyGoals] = await Promise.all([
       listHomeGoals({ userId }),
-      countGoalsOpenForCheckIn({ userId, since: mostRecentSunday(asOfResult.asOf) }),
+      listGoalIdsOpenForCheckIn({ userId, since: mostRecentSunday(asOfResult.asOf) }),
       userHasAnyGoals({ userId }),
     ]);
     const milestones = await listMilestonesByGoals({ goalIds: homeRows.map((row) => row.goal.id) });
     const response: GoalSummaryResponse = {
       homeGoals: withMilestones(homeRows, milestones),
-      openCheckInCount,
+      openCheckInCount: openCheckInGoalIds.length,
+      openCheckInGoalIds,
       hasAnyGoals,
     };
     res.status(200).json(response);

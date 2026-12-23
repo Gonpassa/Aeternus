@@ -7,6 +7,7 @@ const mockUseAuth = vi.fn();
 const mockNavigate = vi.fn();
 const mockLogout = vi.fn();
 const mockUseReviewDueCount = vi.fn();
+const mockUseGoalSummary = vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -42,6 +43,10 @@ vi.mock('../../modules/notes/api/reviewHooks.ts', () => ({
   useReviewDueCount: () => mockUseReviewDueCount(),
 }));
 
+vi.mock('../../modules/goals/api/goalHooks.ts', () => ({
+  useGoalSummary: () => mockUseGoalSummary(),
+}));
+
 const { Nav } = await import('./Nav.tsx');
 
 const loggedInUser = {
@@ -59,6 +64,8 @@ describe('Nav', () => {
     mockNavigate.mockReset();
     mockLogout.mockReset();
     mockUseReviewDueCount.mockReset();
+    mockUseGoalSummary.mockReset();
+    mockUseGoalSummary.mockReturnValue({ data: { openCheckInCount: 0 } });
     mockUseReviewDueCount.mockReturnValue({ data: { dueCount: 3 } });
     mockUseAuth.mockReturnValue({ user: loggedInUser, logout: mockLogout });
   });
@@ -190,6 +197,23 @@ describe('Nav', () => {
 
       expect(screen.getByRole('link', { name: 'Goals' })).toHaveAttribute('href', '/goals');
       expect(hrefs.indexOf('/goals')).toBeLessThan(hrefs.indexOf('/journal'));
+    });
+
+    // The captain's plan: a "N to check in" pill on the Goals link that never shows a zero.
+    it('badges Goals with the goals open for check-in this week', () => {
+      mockUseGoalSummary.mockReturnValue({ data: { openCheckInCount: 2 } });
+      render(<Nav />);
+
+      expect(screen.getByRole('link', { name: 'Goals · 2 to check in' })).toHaveAttribute(
+        'href',
+        '/goals',
+      );
+    });
+
+    it('shows no pill on Goals when nothing is open for check-in', () => {
+      render(<Nav />);
+
+      expect(screen.getByRole('link', { name: 'Goals' })).toHaveAttribute('href', '/goals');
     });
 
     it('badges Review with the notes that have never been answered', () => {

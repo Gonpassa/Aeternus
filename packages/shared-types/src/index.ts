@@ -761,5 +761,7 @@ export interface GoalCheckInResponse {
 export interface GoalSummaryResponse {
   homeGoals: GoalWithMilestones[];
   openCheckInCount: number;
+  // The same goals, by id, for the Sunday check-in to walk one at a time.
+  openCheckInGoalIds: number[];
   hasAnyGoals: boolean;
 }

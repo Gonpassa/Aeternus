@@ -186,6 +186,10 @@ _Avoid_: Overdue, missed, due (Due is the Notes module's)
 **On home**:
 Pinned to the home page, up to three active Goals, in an order the user sets. Ending a Goal takes it off home.
 
+**Year start**:
+The window from Dec 26 to Jan 10 in which home offers to set the year's Goals, for the year being started. It is an offer, never a deadline: nothing records whether it was taken.
+_Avoid_: Resolution, deadline
+
 **Achieved**:
 A Goal that ended because the user reached it, closed with a note in their words.
 

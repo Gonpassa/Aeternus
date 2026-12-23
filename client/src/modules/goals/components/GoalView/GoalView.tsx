@@ -18,6 +18,7 @@ import { CheckInForm } from '../CheckInForm/CheckInForm.tsx';
 import { CheckInHistory } from '../CheckInHistory/CheckInHistory.tsx';
 import { CloseGoalForm } from '../CloseGoalForm/CloseGoalForm.tsx';
 import { GoalForm } from '../GoalForm/GoalForm.tsx';
+import { HomeControl } from '../HomeControl/HomeControl.tsx';
 import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
 import { MilestoneList } from '../MilestoneList/MilestoneList.tsx';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
@@ -127,6 +128,8 @@ export function GoalView({ goalId }: { goalId: number }) {
           </Button>
         </Stack>
       )}
+
+      {active && panel === null && <HomeControl goalId={goalId} />}
 
       {panel === 'check-in' && (
         <CheckInForm

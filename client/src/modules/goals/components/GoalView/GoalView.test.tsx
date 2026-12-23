@@ -8,6 +8,8 @@ import { GoalView } from './GoalView.tsx';
 const state = vi.hoisted(() => ({ goal: {} as Record<string, unknown> }));
 vi.mock('../../api/goalHooks.ts', () => ({
   useGoal: () => state.goal,
+  useGoals: () => ({ data: [] }),
+  useSetGoalHome: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdateGoal: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useCloseGoal: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useCreateCheckIn: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -68,6 +70,21 @@ describe('GoalView', () => {
     render(<GoalView goalId={1} />);
 
     expect(screen.getByText('Keep showing up.')).toBeInTheDocument();
+  });
+
+  it('offers Show on home on an active goal and not on an ended one', () => {
+    state.goal = {
+      isPending: false,
+      isError: false,
+      data: { ...ended('2027-03-14T12:00:00.000Z'), status: 'active' },
+    };
+    const active = render(<GoalView goalId={1} />);
+    expect(screen.getByRole('button', { name: 'Show on home' })).toBeInTheDocument();
+    active.unmount();
+
+    state.goal = { isPending: false, isError: false, data: ended('2027-03-14T12:00:00.000Z') };
+    render(<GoalView goalId={1} />);
+    expect(screen.queryByRole('button', { name: 'Show on home' })).not.toBeInTheDocument();
   });
 
   it('says a goal could not be loaded when the request failed, not that it is gone', () => {

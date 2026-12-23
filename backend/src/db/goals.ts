@@ -210,16 +210,17 @@ export const userHasAnyGoals = async ({ userId }: { userId: number }): Promise<b
 };
 
 // Active goals with no check-in on or after `since`: the Sunday rule. A goal checked in this
-// week drops out and the count returns on the next Sunday, so nothing piles up.
-export const countGoalsOpenForCheckIn = async ({
+// week drops out and returns on the next Sunday, so nothing piles up. Oldest first, so the
+// Sunday check-in walks them in the order they were set.
+export const listGoalIdsOpenForCheckIn = async ({
   userId,
   since,
 }: {
   userId: number;
   since: string;
-}): Promise<number> => {
-  const [row] = await db
-    .select({ count: sql<number>`count(*)::int` })
+}): Promise<number[]> => {
+  const rows = await db
+    .select({ id: goals.id })
     .from(goals)
     .where(
       and(
@@ -230,8 +231,9 @@ export const countGoalsOpenForCheckIn = async ({
           where c.goal_id = "goals"."id" and c.local_date >= ${since}
         )`,
       ),
-    );
-  return row?.count ?? 0;
+    )
+    .orderBy(goals.id);
+  return rows.map((row) => row.id);
 };
 
 export const createCheckIn = async (input: {

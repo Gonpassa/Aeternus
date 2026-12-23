@@ -12,6 +12,7 @@ import type {
   GoalsResponse,
   GoalSummaryResponse,
   GoalWithMilestones,
+  SetGoalHomeRequest,
   UpdateGoalMilestoneRequest,
   UpdateGoalRequest,
 } from '@nee3/shared-types';
@@ -141,6 +142,19 @@ export const useDeleteMilestone = (goalId: number) => {
   return useMutation<void, Error, number>({
     mutationFn: async (id) => {
       await apiClient.delete(endpoints.goalMilestone(goalId, id));
+    },
+    onSuccess: invalidate,
+  });
+};
+
+// Sends the whole home order at once: the server pins exactly these goals, in this order, and
+// takes every other goal off home.
+export const useSetGoalHome = () => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<GoalWithMilestones[], Error, SetGoalHomeRequest>({
+    mutationFn: async (input) => {
+      const { data } = await apiClient.put<GoalsResponse>(endpoints.goalsHome, input);
+      return data.goals;
     },
     onSuccess: invalidate,
   });
