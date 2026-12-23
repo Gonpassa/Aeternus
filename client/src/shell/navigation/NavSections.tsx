@@ -1,4 +1,4 @@
-import { BookMarked, BookOpen, Component, Moon, Tags } from 'lucide-react';
+import { BookMarked, BookOpen, Component, Moon, Tags, Target } from 'lucide-react';
 import { useAuth } from '../AuthProvider.tsx';
 import { Stack } from '../../atoms/Stack/Stack.tsx';
 import { Text } from '../../atoms/Text/Text.tsx';
@@ -12,6 +12,9 @@ export function NavSections({ onLinkClick }: { onLinkClick?: () => void }) {
     <>
       {user && (
         <Stack direction="column" gap="1">
+          <RailLink to="/goals" icon={Target} onClick={onLinkClick}>
+            Goals
+          </RailLink>
           <RailLink to="/journal" icon={BookOpen} onClick={onLinkClick}>
             Journal
           </RailLink>

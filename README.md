@@ -29,6 +29,10 @@ Recording and working through dreams using Jungian dream-analysis method - see `
 
 A Zettelkasten, as layered by Sönke Ahrens: read a little, write a **Literature note** in your own words bound to a **Source** and a place within it, then later re-read those notes and write **Permanent notes** - your own ideas, each one claim, each required to connect to something already in the box. The goal is a habit of deep learning and a web of ideas to explore, not a pile of highlights. Two pages: **Read**, a catalog of Sources where capture happens with a Source open, and **Review**, a one-note-at-a-time pass that asks what of your own is in a note you wrote earlier. See `CONTEXT.md` for the full glossary and `docs/adr/` (0011-0017) for the decisions behind it.
 
+### Goals
+
+General personal goals - "run a marathon next year" - kept so you stay conscious of the direction you are heading. A goal holds why it matters, a year (or Someday), an optional target date, milestones, one optional number (a latest reading or a running total), an optional motivation quote, and append-only check-ins; it ends as achieved or let go, with a note. Up to three goals can be pinned to home. Progress and a countdown show; lateness and streaks never do. See `CONTEXT.md` for the glossary and ADR 0019 for the decision.
+
 ### Structured Writing
 
 A space for writing meant to be read, not just logged: essays, blog posts, longer-form reflection.
@@ -137,6 +141,10 @@ Two pages. **Read** is a Topic-filterable catalog of Source cards; opening a Sou
 Data model: one `notes` table with a `kind` discriminator and per-kind CHECK constraints, a `links` table holding one directed row per unordered pair with a reason from each end, `topics` on the Symbol pattern with two join tables, and an append-only `review_answers` table. ADRs 0011-0017 cover the decisions that are hard to reverse; the module otherwise follows the dream module's module/router/validation conventions on both sides.
 
 Out of scope here: AI-assisted quizzing over the corpus (Phase 10), and whether answered notes should return on a schedule, which is deliberately held until the module has a real corpus to judge against. Review is harvest, not retention (ADR 0016), and this phase is manual only.
+
+### Goals (built beside Notes)
+
+Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, a measure and a motivation quote, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in with its count on the Goals link, and the year-start window are a later piece, built after the dashboard restyle.
 
 ### Phase 8 - Structured writing module
 

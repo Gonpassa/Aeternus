@@ -13,6 +13,7 @@ import {
   uniqueIndex,
   index,
   foreignKey,
+  numeric,
 } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
@@ -523,3 +524,111 @@ export const reviewAnswers = pgTable(
 
 export type ReviewAnswer = typeof reviewAnswers.$inferSelect;
 export type NewReviewAnswer = typeof reviewAnswers.$inferInsert;
+
+export const goalStatusEnum = pgEnum('goal_status', ['active', 'achieved', 'let_go']);
+export const goalMeasureKindEnum = pgEnum('goal_measure_kind', ['latest', 'total']);
+export const goalDirectionEnum = pgEnum('goal_direction', ['closer', 'held', 'drifted']);
+
+// `year` null means Someday. The five measure columns are one optional number (a latest
+// reading or a running total) and are all set or all null, so a half-described number cannot
+// exist. A goal off the active status carries the note it was closed with (ADR 0019), and only
+// an active goal may be pinned to home.
+export const goals = pgTable(
+  'goals',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    why: text('why'),
+    year: integer('year'),
+    targetDate: date('target_date'),
+    targetName: text('target_name'),
+    quote: text('quote'),
+    homePosition: integer('home_position'),
+    status: goalStatusEnum('status').notNull().default('active'),
+    statusNote: text('status_note'),
+    statusAt: timestamp('status_at'),
+    measureName: text('measure_name'),
+    measureUnit: text('measure_unit'),
+    measureKind: goalMeasureKindEnum('measure_kind'),
+    measureStart: numeric('measure_start'),
+    measureTarget: numeric('measure_target'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    userHomePositionUnique: uniqueIndex('goals_user_id_home_position_idx')
+      .on(table.userId, table.homePosition)
+      .where(sql`${table.homePosition} is not null`),
+    userYearIdx: index('goals_user_id_year_idx').on(table.userId, table.year),
+    homePositionRange: check(
+      'goals_home_position_range',
+      sql`${table.homePosition} is null or (${table.homePosition} between 1 and 3 and ${table.status} = 'active')`,
+    ),
+    measureAllOrNone: check(
+      'goals_measure_all_or_none',
+      sql`(${table.measureName} is null and ${table.measureUnit} is null and ${table.measureKind} is null
+        and ${table.measureStart} is null and ${table.measureTarget} is null)
+        or (${table.measureName} is not null and ${table.measureUnit} is not null and ${table.measureKind} is not null
+        and ${table.measureStart} is not null and ${table.measureTarget} is not null)`,
+    ),
+    closedHasNote: check(
+      'goals_closed_has_note',
+      sql`(${table.status} = 'active' and ${table.statusNote} is null and ${table.statusAt} is null)
+        or (${table.status} <> 'active' and ${table.statusNote} is not null and ${table.statusAt} is not null)`,
+    ),
+  }),
+);
+
+export type Goal = typeof goals.$inferSelect;
+export type NewGoal = typeof goals.$inferInsert;
+
+export const goalMilestones = pgTable(
+  'goal_milestones',
+  {
+    id: serial('id').primaryKey(),
+    goalId: integer('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    position: integer('position').notNull(),
+    targetDate: date('target_date'),
+    doneAt: timestamp('done_at'),
+  },
+  (table) => ({
+    goalPositionIdx: index('goal_milestones_goal_id_position_idx').on(table.goalId, table.position),
+  }),
+);
+
+export type GoalMilestone = typeof goalMilestones.$inferSelect;
+export type NewGoalMilestone = typeof goalMilestones.$inferInsert;
+
+// Append-only, as review_answers are (ADR 0011): a check-in is a fact about a week, and a later
+// one does not correct it. No updatedAt, and no route above this table rewrites or removes a
+// row. `localDate` is the user's own day, sent by the client, so the Sunday rule reads the
+// day the person lived rather than the server's UTC day.
+export const goalCheckIns = pgTable(
+  'goal_check_ins',
+  {
+    id: serial('id').primaryKey(),
+    goalId: integer('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    localDate: date('local_date').notNull(),
+    note: text('note'),
+    value: numeric('value'),
+    direction: goalDirectionEnum('direction'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    goalCreatedAtIdx: index('goal_check_ins_goal_id_created_at_idx').on(
+      table.goalId,
+      table.createdAt,
+    ),
+  }),
+);
+
+export type GoalCheckIn = typeof goalCheckIns.$inferSelect;
+export type NewGoalCheckIn = typeof goalCheckIns.$inferInsert;
