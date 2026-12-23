@@ -10,7 +10,8 @@ describe('GoalForm year', () => {
     render(<GoalForm thisYear={2026} defaultYear={2027} onSubmit={vi.fn()} />);
 
     const year = screen.getByRole('combobox', { name: /year/i });
-    expect(year).toHaveTextContent('2027');
+    // The trigger also holds a hidden span per option for sizing, so read the shown value.
+    expect(year.querySelector('[data-part="value-text"]')).toHaveTextContent(/^2027$/);
     await userEvent.click(year);
     expect(await screen.findByRole('option', { name: '2026' })).toBeInTheDocument();
   });
