@@ -17,8 +17,17 @@ const marathon: Goal = {
   status: 'active',
   statusNote: null,
   statusAt: null,
-  measure: { name: 'Longest run', unit: 'km', kind: 'latest', start: 0, target: 42 },
-  currentValue: 16,
+  progress: {
+    trackerId: 1,
+    fieldId: 1,
+    name: 'Longest run',
+    fieldKind: 'number',
+    unit: 'km',
+    kind: 'latest',
+    start: 0,
+    target: 42,
+    current: 16,
+  },
   createdAt: '2026-12-01T00:00:00.000Z',
   updatedAt: '2026-12-01T00:00:00.000Z',
 };
@@ -37,7 +46,7 @@ describe('CheckInForm', () => {
     );
 
     await user.type(screen.getByLabelText('What happened'), '18 km along the river');
-    await user.type(screen.getByLabelText(/Longest run, now \(km\)/), '18');
+    await user.type(screen.getByLabelText('Longest run, now'), '18');
     await user.click(screen.getByRole('radio', { name: 'Closer' }));
     await user.click(screen.getByRole('button', { name: 'Save check-in' }));
 
@@ -45,7 +54,7 @@ describe('CheckInForm', () => {
       expect(onSubmit).toHaveBeenCalledWith({
         localDate: '2027-03-14',
         note: '18 km along the river',
-        value: 18,
+        reading: { value: 18, right: null },
         direction: 'closer',
       }),
     );
@@ -93,15 +102,53 @@ describe('CheckInForm', () => {
     );
   });
 
+  it('asks a pair progress field for both sides and saves them as one reading', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const hips: Goal = {
+      ...marathon,
+      progress: {
+        trackerId: 2,
+        fieldId: 2,
+        name: 'Internal rotation',
+        fieldKind: 'pair',
+        unit: '°',
+        kind: 'latest',
+        start: 15,
+        target: 40,
+        current: 15,
+      },
+    };
+    render(
+      <CheckInForm goal={hips} localDate="2027-03-14" onSubmit={onSubmit} onCancel={() => {}} />,
+    );
+
+    await user.type(screen.getByLabelText('Internal rotation, now, left'), '24');
+    await user.click(screen.getByRole('button', { name: 'Save check-in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Give both sides, or neither.');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText('Internal rotation, now, right'), '30');
+    await user.click(screen.getByRole('button', { name: 'Save check-in' }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        localDate: '2027-03-14',
+        note: null,
+        reading: { value: 24, right: 30 },
+        direction: null,
+      }),
+    );
+  });
+
   it('asks for no number on a goal that has none', () => {
     render(
       <CheckInForm
-        goal={{ ...marathon, measure: null, currentValue: null }}
+        goal={{ ...marathon, progress: null }}
         localDate="2027-03-14"
         onSubmit={vi.fn()}
         onCancel={() => {}}
       />,
     );
-    expect(screen.queryByLabelText(/now \(km\)/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Longest run, now')).not.toBeInTheDocument();
   });
 });

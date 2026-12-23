@@ -5,8 +5,11 @@ import {
   createGoal,
   createGoalCheckIn,
   createGoalMilestone,
+  createGoalReading,
   deleteGoal,
   deleteGoalMilestone,
+  deleteGoalReading,
+  deleteGoalTracker,
   getGoal,
   getGoalSummary,
   listGoals,
@@ -34,5 +37,10 @@ router.delete('/:goalId/milestones/:milestoneId', deleteGoalMilestone);
 // Appending, and deliberately the only write on check-ins: there is no PATCH and no DELETE on
 // them, because the history is append-only (ADR 0011).
 router.post('/:goalId/check-ins', createGoalCheckIn);
+
+router.delete('/:goalId/trackers/:trackerId', deleteGoalTracker);
+router.post('/:goalId/trackers/:trackerId/readings', createGoalReading);
+// A mistaken reading is deleted; there is no PATCH, because a reading is never edited (ADR 0020).
+router.delete('/:goalId/trackers/:trackerId/readings/:readingId', deleteGoalReading);
 
 export default router;

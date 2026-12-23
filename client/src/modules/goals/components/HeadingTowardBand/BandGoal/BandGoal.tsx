@@ -45,7 +45,7 @@ export function BandGoal({ goal, today }: { goal: GoalWithMilestones; today: str
               </Text>
             )}
             {progress && (
-              <GoalProgressBar reading={progress} name={goal.measure?.name ?? 'Milestones'} />
+              <GoalProgressBar reading={progress} name={goal.progress?.name ?? 'Milestones'} />
             )}
             {next && (
               <Text textStyle="label" color="muted">

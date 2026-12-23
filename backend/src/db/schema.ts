@@ -14,6 +14,7 @@ import {
   index,
   foreignKey,
   numeric,
+  primaryKey,
 } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
@@ -527,12 +528,17 @@ export type NewReviewAnswer = typeof reviewAnswers.$inferInsert;
 
 export const goalStatusEnum = pgEnum('goal_status', ['active', 'achieved', 'let_go']);
 export const goalMeasureKindEnum = pgEnum('goal_measure_kind', ['latest', 'total']);
+export const trackerFieldKindEnum = pgEnum('tracker_field_kind', [
+  'number',
+  'pair',
+  'count',
+  'duration',
+]);
 export const goalDirectionEnum = pgEnum('goal_direction', ['closer', 'held', 'drifted']);
 
-// `year` null means Someday. The five measure columns are one optional number (a latest
-// reading or a running total) and are all set or all null, so a half-described number cannot
-// exist. A goal off the active status carries the note it was closed with (ADR 0019), and only
-// an active goal may be pinned to home.
+// `year` null means Someday. A goal off the active status carries the note it was closed with
+// (ADR 0019), and only an active goal may be pinned to home. What a goal measures lives in its
+// trackers (ADR 0020).
 export const goals = pgTable(
   'goals',
   {
@@ -550,11 +556,6 @@ export const goals = pgTable(
     status: goalStatusEnum('status').notNull().default('active'),
     statusNote: text('status_note'),
     statusAt: timestamp('status_at'),
-    measureName: text('measure_name'),
-    measureUnit: text('measure_unit'),
-    measureKind: goalMeasureKindEnum('measure_kind'),
-    measureStart: numeric('measure_start'),
-    measureTarget: numeric('measure_target'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
@@ -566,13 +567,6 @@ export const goals = pgTable(
     homePositionRange: check(
       'goals_home_position_range',
       sql`${table.homePosition} is null or (${table.homePosition} between 1 and 3 and ${table.status} = 'active')`,
-    ),
-    measureAllOrNone: check(
-      'goals_measure_all_or_none',
-      sql`(${table.measureName} is null and ${table.measureUnit} is null and ${table.measureKind} is null
-        and ${table.measureStart} is null and ${table.measureTarget} is null)
-        or (${table.measureName} is not null and ${table.measureUnit} is not null and ${table.measureKind} is not null
-        and ${table.measureStart} is not null and ${table.measureTarget} is not null)`,
     ),
     closedHasNote: check(
       'goals_closed_has_note',
@@ -618,7 +612,6 @@ export const goalCheckIns = pgTable(
       .references(() => goals.id, { onDelete: 'cascade' }),
     localDate: date('local_date').notNull(),
     note: text('note'),
-    value: numeric('value'),
     direction: goalDirectionEnum('direction'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
@@ -632,3 +625,107 @@ export const goalCheckIns = pgTable(
 
 export type GoalCheckIn = typeof goalCheckIns.$inferSelect;
 export type NewGoalCheckIn = typeof goalCheckIns.$inferInsert;
+
+// A Tracker belongs to one goal and ends with it (ADR 0020).
+export const goalTrackers = pgTable(
+  'goal_trackers',
+  {
+    id: serial('id').primaryKey(),
+    goalId: integer('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    position: integer('position').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    goalPositionIdx: index('goal_trackers_goal_id_position_idx').on(table.goalId, table.position),
+  }),
+);
+
+export type GoalTracker = typeof goalTrackers.$inferSelect;
+
+// `goalId` repeats the tracker's goal so a partial unique index can allow one progress field per
+// goal. The progress columns are all set on that field and all null elsewhere. A pair's start and
+// target are single numbers, read against whichever side is farther from the target.
+export const goalTrackerFields = pgTable(
+  'goal_tracker_fields',
+  {
+    id: serial('id').primaryKey(),
+    trackerId: integer('tracker_id')
+      .notNull()
+      .references(() => goalTrackers.id, { onDelete: 'cascade' }),
+    goalId: integer('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    kind: trackerFieldKindEnum('kind').notNull(),
+    unit: text('unit'),
+    position: integer('position').notNull(),
+    drivesProgress: boolean('drives_progress').notNull().default(false),
+    progressKind: goalMeasureKindEnum('progress_kind'),
+    progressStart: numeric('progress_start'),
+    progressTarget: numeric('progress_target'),
+  },
+  (table) => ({
+    trackerPositionIdx: index('goal_tracker_fields_tracker_id_position_idx').on(
+      table.trackerId,
+      table.position,
+    ),
+    oneProgressFieldPerGoal: uniqueIndex('goal_tracker_fields_goal_id_progress_idx')
+      .on(table.goalId)
+      .where(sql`${table.drivesProgress}`),
+    progressAllOrNone: check(
+      'goal_tracker_fields_progress_all_or_none',
+      sql`(${table.drivesProgress} and ${table.progressKind} is not null
+        and ${table.progressStart} is not null and ${table.progressTarget} is not null)
+        or (not ${table.drivesProgress} and ${table.progressKind} is null
+        and ${table.progressStart} is null and ${table.progressTarget} is null)`,
+    ),
+  }),
+);
+
+export type GoalTrackerField = typeof goalTrackerFields.$inferSelect;
+
+// Like a check-in, a reading is a fact about a day and is never edited (ADR 0020); a mistaken
+// one is deleted. `localDate` is the user's own day, sent by the client.
+export const goalReadings = pgTable(
+  'goal_readings',
+  {
+    id: serial('id').primaryKey(),
+    trackerId: integer('tracker_id')
+      .notNull()
+      .references(() => goalTrackers.id, { onDelete: 'cascade' }),
+    localDate: date('local_date').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    trackerDateIdx: index('goal_readings_tracker_id_local_date_idx').on(
+      table.trackerId,
+      table.localDate,
+    ),
+  }),
+);
+
+export type GoalReading = typeof goalReadings.$inferSelect;
+
+// One row per field a reading has a value for. `rightValue` is the right side of a pair.
+export const goalReadingValues = pgTable(
+  'goal_reading_values',
+  {
+    readingId: integer('reading_id')
+      .notNull()
+      .references(() => goalReadings.id, { onDelete: 'cascade' }),
+    fieldId: integer('field_id')
+      .notNull()
+      .references(() => goalTrackerFields.id, { onDelete: 'cascade' }),
+    value: numeric('value').notNull(),
+    rightValue: numeric('right_value'),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.readingId, table.fieldId] }),
+    fieldIdx: index('goal_reading_values_field_id_idx').on(table.fieldId),
+  }),
+);
+
+export type GoalReadingValue = typeof goalReadingValues.$inferSelect;

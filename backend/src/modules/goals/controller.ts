@@ -4,11 +4,14 @@ import type {
   CloseGoalRequest,
   CreateGoalCheckInRequest,
   CreateGoalRequest,
+  CreateReadingRequest,
   GoalCheckInResponse,
   GoalMilestoneResponse,
   GoalResponse,
   GoalsResponse,
+  ReadingResponse,
   GoalSummaryResponse,
+  GoalWithMilestones,
   SetGoalHomeRequest,
   UpdateGoalMilestoneRequest,
   UpdateGoalRequest,
@@ -18,6 +21,15 @@ import {
   createCheckIn,
   createGoal as createGoalRecord,
   createMilestone,
+  createReading as createReadingRecord,
+  deleteReading as deleteReadingRecord,
+  deleteTracker as deleteTrackerRecord,
+  findProgressFieldByGoal,
+  findReadingInTracker,
+  findTrackerOwnedByUser,
+  listFieldsByTracker,
+  listProgressByGoals,
+  listTrackersByGoal,
   deleteGoal as deleteGoalRecord,
   deleteMilestone as deleteMilestoneRecord,
   findActiveGoalIds,
@@ -33,6 +45,7 @@ import {
   updateMilestone as updateMilestoneRecord,
   userHasAnyGoals,
 } from '../../db/goals';
+import type { Goal } from '../../db/schema';
 import { getUserId } from '../../types/request';
 import {
   mostRecentSunday,
@@ -44,14 +57,21 @@ import {
   validateHomeInput,
   validateMilestoneInput,
   validateMilestoneUpdate,
+  validateReadingInput,
 } from './validation';
 import {
   multiline,
   sanitizeGoalInput,
   sanitizeGoalUpdate,
   sanitizeMilestoneTitle,
+  sanitizeTrackers,
 } from './sanitize';
-import { serializeCheckIn, serializeMilestone, toGoalColumns, withMilestones } from './serialize';
+import {
+  serializeCheckIn,
+  serializeMilestone,
+  serializeTrackers,
+  withMilestones,
+} from './serialize';
 
 const notFound = (res: Response, what: string): void => {
   res.status(404).json({ error: `${what} not found` } satisfies ApiErrorResponse);
@@ -70,23 +90,40 @@ const parseId = (raw: string | undefined): number | null => {
 
 const parseGoalId = (req: Request): number | null => parseId(req.params.goalId);
 
+// Goals with their milestones and progress field, which is all a list card or the home band draws.
+const withDetail = async (rows: Goal[]): Promise<GoalWithMilestones[]> => {
+  const goalIds = rows.map((row) => row.id);
+  const [milestones, progress] = await Promise.all([
+    listMilestonesByGoals({ goalIds }),
+    listProgressByGoals({ goalIds }),
+  ]);
+  return withMilestones(rows, milestones, progress);
+};
+
 const loadGoalDetail = async (id: number, userId: number): Promise<GoalResponse | null> => {
   const row = await findGoalById({ id, userId });
   if (!row) return null;
-  const [milestones, checkIns] = await Promise.all([
+  const [milestones, checkIns, trackerRows, progress] = await Promise.all([
     listMilestonesByGoals({ goalIds: [id] }),
     listCheckInsByGoal({ goalId: id }),
+    listTrackersByGoal({ goalId: id }),
+    listProgressByGoals({ goalIds: [id] }),
   ]);
-  const [goal] = withMilestones([row], milestones);
+  const [goal] = withMilestones([row], milestones, progress);
   if (!goal) return null;
-  return { goal: { ...goal, checkIns: checkIns.map(serializeCheckIn) } };
+  return {
+    goal: {
+      ...goal,
+      trackers: serializeTrackers(trackerRows),
+      checkIns: checkIns.map(serializeCheckIn),
+    },
+  };
 };
 
 export const listGoals = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const rows = await listGoalsByUser({ userId: getUserId(req) });
-    const milestones = await listMilestonesByGoals({ goalIds: rows.map((row) => row.goal.id) });
-    res.status(200).json({ goals: withMilestones(rows, milestones) } satisfies GoalsResponse);
+    res.status(200).json({ goals: await withDetail(rows) } satisfies GoalsResponse);
   } catch (err) {
     next(err);
   }
@@ -111,9 +148,8 @@ export const getGoalSummary = async (
       listGoalIdsOpenForCheckIn({ userId, since: mostRecentSunday(asOfResult.asOf) }),
       userHasAnyGoals({ userId }),
     ]);
-    const milestones = await listMilestonesByGoals({ goalIds: homeRows.map((row) => row.goal.id) });
     const response: GoalSummaryResponse = {
-      homeGoals: withMilestones(homeRows, milestones),
+      homeGoals: await withDetail(homeRows),
       openCheckInCount: openCheckInGoalIds.length,
       openCheckInGoalIds,
       hasAnyGoals,
@@ -138,13 +174,12 @@ export const createGoal = async (
   try {
     const userId = getUserId(req);
     const id = await createGoalRecord(
-      { userId, ...toGoalColumns(sanitizeGoalInput(body)) } as Parameters<
-        typeof createGoalRecord
-      >[0],
+      { userId, ...sanitizeGoalInput(body) },
       (body.milestones ?? []).map((milestone) => ({
         title: sanitizeMilestoneTitle(milestone.title),
         targetDate: milestone.targetDate ?? null,
       })),
+      sanitizeTrackers(body.trackers),
     );
     const created = await loadGoalDetail(id, userId);
     res.status(201).json(created);
@@ -179,10 +214,19 @@ export const updateGoal = async (
   }
   try {
     const userId = getUserId(req);
+    const body = req.body as UpdateGoalRequest;
+    const addsProgressField = (body.trackers ?? []).some((tracker) =>
+      tracker.fields.some((field) => field.progress),
+    );
+    if (addsProgressField && (await findProgressFieldByGoal({ goalId }))) {
+      badRequest(res, 'This goal already has a field driving its progress.');
+      return;
+    }
     const updated = await updateGoalRecord({
       id: goalId,
       userId,
-      values: toGoalColumns(sanitizeGoalUpdate(req.body as UpdateGoalRequest)),
+      values: sanitizeGoalUpdate(body),
+      trackers: sanitizeTrackers(body.trackers),
     });
     if (!updated) return notFound(res, 'Goal');
     res.status(200).json(await loadGoalDetail(goalId, userId));
@@ -254,8 +298,7 @@ export const setHome = async (req: Request, res: Response, next: NextFunction): 
     }
     await setHomeGoals({ userId, goalIds });
     const rows = await listHomeGoals({ userId });
-    const milestones = await listMilestonesByGoals({ goalIds: rows.map((row) => row.goal.id) });
-    res.status(200).json({ goals: withMilestones(rows, milestones) } satisfies GoalsResponse);
+    res.status(200).json({ goals: await withDetail(rows) } satisfies GoalsResponse);
   } catch (err) {
     next(err);
   }
@@ -271,14 +314,15 @@ export const createGoalCheckIn = async (
   try {
     const row = await findGoalById({ id: goalId, userId: getUserId(req) });
     if (!row) return notFound(res, 'Goal');
+    const progressField = await findProgressFieldByGoal({ goalId });
     const validation = validateCheckInInput(req.body, {
-      hasMeasure: row.goal.measureName !== null,
+      progressKind: progressField?.kind ?? null,
     });
     if (!validation.valid) {
       badRequest(res, validation.error);
       return;
     }
-    if (row.goal.status !== 'active') {
+    if (row.status !== 'active') {
       res.status(409).json({ error: 'This goal has already ended.' } satisfies ApiErrorResponse);
       return;
     }
@@ -287,10 +331,98 @@ export const createGoalCheckIn = async (
       goalId,
       localDate: body.localDate,
       note: multiline(body.note),
-      value: body.value === undefined || body.value === null ? null : String(body.value),
       direction: body.direction ?? null,
+      reading:
+        body.reading && progressField
+          ? {
+              trackerId: progressField.trackerId,
+              fieldId: progressField.id,
+              value: body.reading.value,
+              right: body.reading.right ?? null,
+            }
+          : null,
     });
     res.status(201).json({ checkIn: serializeCheckIn(checkIn) } satisfies GoalCheckInResponse);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// A reading is added to one tracker and deleted, never edited (ADR 0020). It need not hold a
+// value for every field, since a check-in saves the progress field alone.
+export const createGoalReading = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  const trackerId = parseId(req.params.trackerId);
+  if (goalId === null || trackerId === null) return notFound(res, 'Tracker');
+  try {
+    const tracker = await findTrackerOwnedByUser({ goalId, trackerId, userId: getUserId(req) });
+    if (!tracker) return notFound(res, 'Tracker');
+    const fields = await listFieldsByTracker({ trackerId });
+    const validation = validateReadingInput(req.body, fields);
+    if (!validation.valid) {
+      badRequest(res, validation.error);
+      return;
+    }
+    const body = req.body as CreateReadingRequest;
+    const readingId = await createReadingRecord({
+      trackerId,
+      localDate: body.localDate,
+      values: body.values.map((entry) => ({
+        fieldId: entry.fieldId,
+        value: entry.value,
+        right: entry.right ?? null,
+      })),
+    });
+    const rows = await listTrackersByGoal({ goalId });
+    const reading = serializeTrackers(rows)
+      .flatMap((candidate) => candidate.readings)
+      .find((candidate) => candidate.id === readingId);
+    res.status(201).json({ reading } satisfies Partial<ReadingResponse>);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteGoalReading = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  const trackerId = parseId(req.params.trackerId);
+  const readingId = parseId(req.params.readingId);
+  if (goalId === null || trackerId === null || readingId === null) {
+    return notFound(res, 'Reading');
+  }
+  try {
+    const tracker = await findTrackerOwnedByUser({ goalId, trackerId, userId: getUserId(req) });
+    if (!tracker) return notFound(res, 'Reading');
+    const reading = await findReadingInTracker({ trackerId, readingId });
+    if (!reading) return notFound(res, 'Reading');
+    await deleteReadingRecord({ id: readingId });
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteGoalTracker = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  const trackerId = parseId(req.params.trackerId);
+  if (goalId === null || trackerId === null) return notFound(res, 'Tracker');
+  try {
+    const tracker = await findTrackerOwnedByUser({ goalId, trackerId, userId: getUserId(req) });
+    if (!tracker) return notFound(res, 'Tracker');
+    await deleteTrackerRecord({ id: trackerId });
+    res.status(204).send();
   } catch (err) {
     next(err);
   }

@@ -138,10 +138,10 @@ The **Topic view** - the page a Topic tag leads to - collects the Permanent note
 
 ## Goals
 
-General personal goals - "run a marathon next year" - kept so the user stays conscious of the direction they are heading, which means being brought back to them, tracking progress and, with luck, being motivated by it. Goals is its own module and reads no other module's data. It is the one module that shows numbers on a widget and a countdown, and nothing in it shows lateness or a streak. The decisions behind that live in ADR 0019, which records the exception to ADR 0010 and what it keeps from ADR 0016; **Check-ins** are append-only history as Review **Answers** are (ADR 0011).
+General personal goals - "run a marathon next year" - kept so the user stays conscious of the direction they are heading, which means being brought back to them, tracking progress and, with luck, being motivated by it. Goals is its own module and reads no other module's data. It is the one module that shows numbers on a widget and a countdown, and nothing in it shows lateness or a streak. The decisions behind that live in ADR 0019, which records the exception to ADR 0010 and what it keeps from ADR 0016, and ADR 0020, which replaces the Measure with **Trackers**; **Check-ins** are append-only history as Review **Answers** are (ADR 0011).
 
 **Goal**:
-An outcome the user wants to reach, titled as what they will reach ("Run a marathon"), not as the work of getting there. Carries a **Why**, a **Year** or Someday, an optional **Target date**, **Milestones**, one optional **Measure**, an optional **Quote**, and its **Check-ins**. Active until it ends as **Achieved** or **Let go**.
+An outcome the user wants to reach, titled as what they will reach ("Run a marathon"), not as the work of getting there. Carries a **Why**, a **Year** or Someday, an optional **Target date**, **Milestones**, any number of **Trackers**, an optional **Quote**, and its **Check-ins**. Active until it ends as **Achieved** or **Let go**.
 _Avoid_: Task, todo, habit (a Goal is an outcome, not something repeated)
 
 **Why**:
@@ -159,12 +159,19 @@ _Avoid_: Due date, deadline, overdue
 A step on the way to a Goal, titled by the user, optionally dated, ticked off when reached. Ticking records when; unticking clears it. Milestones are ordered as the user added them.
 _Avoid_: Subtask, checklist item
 
-**Measure**:
-The one optional number a Goal carries: a start, a target, a name and a unit, and a kind - a **latest** reading ("longest run, 16 of 42 km") or a running **total** ("books read, 3 of 24"). Its current value is whatever the latest Check-in that carried a number said, or the start before any did. Never required: a Goal made only of Milestones is complete as it stands.
+**Tracker**:
+A card of **Fields** attached to one Goal, on which the user takes **Readings** ("Hip rotation": internal rotation and external rotation, each a left and right pair). A Tracker belongs to one Goal and ends with it; a Goal may have several, shown in a Trackers section after Progress. A Tracker's Fields come in four kinds, shared with the workout module: a **number** with a unit, a left and right **pair** (one value per side, one unit), a **count**, and a **duration**.
+_Avoid_: Measure (the single number this replaced), metric, widget
+
+**Field**:
+One thing a Tracker takes a value of, with a name and a kind. At most one Field per Goal **drives progress**, with a start, a target and a kind - a **latest** reading ("longest run, 16 of 42 km") or a running **total** ("books read, 3 of 24"). A pair that drives progress is read against the side farther from the target, so both sides must arrive. Never required: a Goal made only of Milestones is complete as it stands.
+
+**Reading**:
+A date and a value for some of a Tracker's Fields, added on the Goal's page or saved by a Check-in, and listed newest first. Never edited: a mistaken one is deleted (ADR 0020). The Goal's current number is the progress Field's latest Reading, or its start before any exists. A workout's sets, sessions and routines are never Readings.
 _Avoid_: Metric, KPI, score
 
 **Progress label**:
-How a Goal's progress is worded, and it follows the smaller part: before halfway it reads what is done ("16 of 42 km", "1 of 3 milestones"), and past halfway it reads what is left ("8 km to go", "1 milestone to go"). It never states a pace. Beside the label, progress is drawn as a row of pills: one per milestone, one per whole unit of a small whole-number measure (three books are three pills), and ten equal parts otherwise.
+How a Goal's progress is worded, and it follows the smaller part: before halfway it reads what is done ("16 of 42 km", "1 of 3 milestones"), and past halfway it reads what is left ("8 km to go", "1 milestone to go"). It never states a pace. Beside the label, progress is drawn as a row of pills: one per milestone, one per whole unit of a small whole-number progress Field (three books are three pills), and ten equal parts otherwise.
 _Avoid_: On track, behind, ahead
 
 **Quote**:
@@ -172,7 +179,7 @@ An optional line of words the user keeps on the Goal to remind themselves why it
 _Avoid_: Excerpt (that is the author's words on a Literature note)
 
 **Check-in**:
-One saved look at a Goal: a line of the user's own words, the Measure's number if the Goal has one, and optionally a **Direction**, on a day the user names. Append-only - a later Check-in never corrects an earlier one, because the earlier one was not wrong - so a Goal carries a history, not a current state. A Check-in needs at least one of the three. A Goal that has ended takes no more.
+One saved look at a Goal: a line of the user's own words, the progress Field's value if the Goal has one (saved as a **Reading** on that day), and optionally a **Direction**, on a day the user names. Append-only - a later Check-in never corrects an earlier one, because the earlier one was not wrong - so a Goal carries a history, not a current state. A Check-in needs at least one of the three; it keeps its words and its Direction and no number of its own. A Goal that has ended takes no more.
 _Avoid_: Update, log entry, review (Review is the Notes module's)
 
 **Direction**:

@@ -1,4 +1,9 @@
-import type { GoalMeasure, GoalMilestone, GoalWithMilestones } from '@nee3/shared-types';
+import type { GoalMilestone, GoalProgressField, GoalWithMilestones } from '@nee3/shared-types';
+import {
+  formatDuration,
+  formatNumber,
+  formatTrackerValue,
+} from '../../../atoms/TrackerValue/TrackerValue.utils.ts';
 
 export interface ProgressReading {
   // 0 to 1.
@@ -21,35 +26,29 @@ const measurePills = (span: number, fraction: number): ProgressReading['pills'] 
 
 const clamp = (value: number): number => Math.min(1, Math.max(0, value));
 
-// Up to two decimals and no trailing zeros: a reading of 72.5 stays 72.5 and 16 stays 16.
-const formatNumber = (value: number): string => String(Math.round(value * 100) / 100);
-
 // The label follows the smaller part (Koo and Fishbach, 2012): what is done while that is the
 // smaller share, what is left once it is the larger. Exactly halfway still reads as done.
 const wording = (fraction: number, done: string, left: string): string =>
   fraction <= 0.5 ? done : left;
 
-// Direction-agnostic, so a measure that falls (80 kg to 70 kg) reads the same as one that rises.
-export const measureProgress = (measure: GoalMeasure, current: number): ProgressReading => {
-  const total = Math.abs(measure.target - measure.start);
-  const rawDone = (current - measure.start) / (measure.target - measure.start);
-  const fraction = clamp(rawDone);
+// Direction-agnostic, so a field that falls (80 kg to 70 kg) reads the same as one that rises.
+// A pair has been reduced to one number by the server, so it reads as a plain number here.
+export const fieldProgress = (field: GoalProgressField): ProgressReading => {
+  const { start, target, current } = field;
+  const kind = field.fieldKind === 'pair' ? 'number' : field.fieldKind;
+  const amount = (value: number): string => formatTrackerValue(kind, field.unit, value);
+  const bare = (value: number): string =>
+    kind === 'duration' ? formatDuration(value) : formatNumber(value);
+  const total = Math.abs(target - start);
+  const fraction = clamp((current - start) / (target - start));
   if (fraction >= 1) {
-    return {
-      fraction,
-      label: `Reached ${formatNumber(measure.target)} ${measure.unit}`,
-      pills: measurePills(total, 1),
-    };
+    return { fraction, label: `Reached ${amount(target)}`, pills: measurePills(total, 1) };
   }
   const done = fraction * total;
   return {
     fraction,
     pills: measurePills(total, fraction),
-    label: wording(
-      fraction,
-      `${formatNumber(done)} of ${formatNumber(total)} ${measure.unit}`,
-      `${formatNumber(total - done)} ${measure.unit} to go`,
-    ),
+    label: wording(fraction, `${bare(done)} of ${amount(total)}`, `${amount(total - done)} to go`),
   };
 };
 
@@ -73,12 +72,10 @@ export const milestoneProgress = (milestones: GoalMilestone[]): ProgressReading 
   };
 };
 
-// The one reading a list card or the home band draws: the number when the goal has one, since
-// it moves between milestones, and the milestones otherwise.
+// The one reading a list card or the home band draws: the progress field when the goal has one,
+// since it moves between milestones, and the milestones otherwise.
 export const headlineProgress = (goal: GoalWithMilestones): ProgressReading | null => {
-  if (goal.measure && goal.currentValue !== null) {
-    return measureProgress(goal.measure, goal.currentValue);
-  }
+  if (goal.progress) return fieldProgress(goal.progress);
   return milestoneProgress(goal.milestones);
 };
 

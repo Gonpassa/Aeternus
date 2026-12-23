@@ -46,7 +46,7 @@ export function CheckInStep({
         )}
         {goal.why && <Text whiteSpace="pre-wrap">{goal.why}</Text>}
         {progress && (
-          <GoalProgressBar reading={progress} name={goal.measure?.name ?? 'Milestones'} />
+          <GoalProgressBar reading={progress} name={goal.progress?.name ?? 'Milestones'} />
         )}
         {next && (
           <Text textStyle="label" color="muted">

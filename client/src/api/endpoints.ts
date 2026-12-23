@@ -67,6 +67,11 @@ export const endpoints = {
   goalMilestone: (goalId: number, milestoneId: number) =>
     `/goals/${goalId}/milestones/${milestoneId}`,
   goalCheckIns: (id: number) => `/goals/${id}/check-ins`,
+  goalTracker: (goalId: number, trackerId: number) => `/goals/${goalId}/trackers/${trackerId}`,
+  goalReadings: (goalId: number, trackerId: number) =>
+    `/goals/${goalId}/trackers/${trackerId}/readings`,
+  goalReading: (goalId: number, trackerId: number, readingId: number) =>
+    `/goals/${goalId}/trackers/${trackerId}/readings/${readingId}`,
   links: '/links',
   link: (id: number) => `/links/${id}`,
 } as const;

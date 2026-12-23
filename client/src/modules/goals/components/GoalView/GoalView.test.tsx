@@ -34,8 +34,8 @@ const ended = (statusAt: string): GoalDetail =>
     status: 'achieved',
     statusNote: 'Crossed the bay alone',
     statusAt,
-    measure: null,
-    currentValue: null,
+    progress: null,
+    trackers: [],
     milestones: [],
     checkIns: [],
   }) as unknown as GoalDetail;

@@ -1,4 +1,4 @@
-import type { CreateGoalRequest, GoalMeasure, UpdateGoalRequest } from '@nee3/shared-types';
+import type { CreateGoalRequest, TrackerInput, UpdateGoalRequest } from '@nee3/shared-types';
 
 // Goals are plain text, as Notes are (ADR 0017): angle brackets a user types are their text,
 // so there is no HTML allow-list here, only trimming.
@@ -19,13 +19,17 @@ export const multiline = (value: unknown): string | null => {
   return trimmed === '' ? null : trimmed;
 };
 
-export const sanitizeMeasure = (measure: GoalMeasure): GoalMeasure => ({
-  name: collapse(measure.name),
-  unit: collapse(measure.unit),
-  kind: measure.kind,
-  start: measure.start,
-  target: measure.target,
-});
+// A unit belongs to number and pair fields only; a count and a duration carry none.
+export const sanitizeTrackers = (trackers: TrackerInput[] | undefined): TrackerInput[] =>
+  (trackers ?? []).map((tracker) => ({
+    name: collapse(tracker.name),
+    fields: tracker.fields.map((field) => ({
+      name: collapse(field.name),
+      kind: field.kind,
+      unit: field.kind === 'number' || field.kind === 'pair' ? collapse(field.unit ?? '') : null,
+      progress: field.progress ?? null,
+    })),
+  }));
 
 export interface SanitizedGoalFields {
   title: string;
@@ -34,7 +38,6 @@ export interface SanitizedGoalFields {
   targetDate: string | null;
   targetName: string | null;
   quote: string | null;
-  measure: GoalMeasure | null;
 }
 
 export const sanitizeGoalInput = (input: CreateGoalRequest): SanitizedGoalFields => ({
@@ -44,7 +47,6 @@ export const sanitizeGoalInput = (input: CreateGoalRequest): SanitizedGoalFields
   targetDate: input.targetDate ?? null,
   targetName: oneLine(input.targetName),
   quote: multiline(input.quote),
-  measure: input.measure ? sanitizeMeasure(input.measure) : null,
 });
 
 // A field the request left out stays out, so the controller leaves its column alone.
@@ -56,9 +58,6 @@ export const sanitizeGoalUpdate = (input: UpdateGoalRequest): Partial<SanitizedG
   if (input.targetDate !== undefined) out.targetDate = input.targetDate;
   if (input.targetName !== undefined) out.targetName = oneLine(input.targetName);
   if (input.quote !== undefined) out.quote = multiline(input.quote);
-  if (input.measure !== undefined) {
-    out.measure = input.measure ? sanitizeMeasure(input.measure) : null;
-  }
   return out;
 };
 

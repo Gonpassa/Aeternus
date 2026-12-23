@@ -1,33 +1,23 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import type { TrackerInput } from '@nee3/shared-types';
 import { db } from './index';
 import {
   goalCheckIns,
   goalMilestones,
+  goalReadings,
+  goalReadingValues,
+  goalTrackerFields,
+  goalTrackers,
   goals,
   Goal,
   GoalCheckIn,
   GoalMilestone,
+  GoalReading,
+  GoalReadingValue,
+  GoalTracker,
+  GoalTrackerField,
   NewGoal,
 } from './schema';
-
-// `goals.id` is written out because drizzle renders a bare column in a single-table query, and
-// inside these subqueries a bare `id` would resolve to the check-in's own.
-// The value of the latest check-in that carried one. Not stored on the goal: the check-ins are
-// the record, and a stored copy would be a second answer to the same question (ADR 0011).
-const latestValue = sql<string | null>`(
-  select c.value
-  from ${goalCheckIns} c
-  where c.goal_id = "goals"."id" and c.value is not null
-  order by c.created_at desc, c.id desc
-  limit 1
-)`;
-
-export interface GoalRow {
-  goal: Goal;
-  latestValue: string | null;
-}
-
-const goalColumns = { goal: goals, latestValue };
 
 export type NewGoalInput = Omit<
   NewGoal,
@@ -39,15 +29,52 @@ export interface NewMilestoneInput {
   targetDate: string | null;
 }
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+// Fields are inserted in order so their positions match the form, and a field that drives
+// progress carries its start, target and kind in the same row.
+const insertTrackers = async (
+  tx: Tx,
+  goalId: number,
+  trackers: TrackerInput[],
+  firstPosition: number,
+): Promise<void> => {
+  for (const [index, tracker] of trackers.entries()) {
+    const [created] = await tx
+      .insert(goalTrackers)
+      .values({ goalId, name: tracker.name, position: firstPosition + index })
+      .returning({ id: goalTrackers.id });
+    if (!created) {
+      throw new Error('Insert did not return a row');
+    }
+    await tx.insert(goalTrackerFields).values(
+      tracker.fields.map((field, position) => ({
+        trackerId: created.id,
+        goalId,
+        name: field.name,
+        kind: field.kind,
+        unit: field.unit ?? null,
+        position,
+        drivesProgress: field.progress != null,
+        progressKind: field.progress?.kind ?? null,
+        progressStart: field.progress ? String(field.progress.start) : null,
+        progressTarget: field.progress ? String(field.progress.target) : null,
+      })),
+    );
+  }
+};
+
 export const createGoal = async (
   input: NewGoalInput,
   milestones: NewMilestoneInput[],
+  trackers: TrackerInput[],
 ): Promise<number> =>
   db.transaction(async (tx) => {
     const [created] = await tx.insert(goals).values(input).returning({ id: goals.id });
     if (!created) {
       throw new Error('Insert did not return a row');
     }
+    await insertTrackers(tx, created.id, trackers, 0);
     if (milestones.length > 0) {
       await tx
         .insert(goalMilestones)
@@ -58,9 +85,9 @@ export const createGoal = async (
     return created.id;
   });
 
-export const listGoalsByUser = async ({ userId }: { userId: number }): Promise<GoalRow[]> =>
+export const listGoalsByUser = async ({ userId }: { userId: number }): Promise<Goal[]> =>
   db
-    .select(goalColumns)
+    .select()
     .from(goals)
     .where(eq(goals.userId, userId))
     .orderBy(asc(goals.year), asc(goals.createdAt), asc(goals.id));
@@ -71,9 +98,9 @@ export const findGoalById = async ({
 }: {
   id: number;
   userId: number;
-}): Promise<GoalRow | undefined> => {
+}): Promise<Goal | undefined> => {
   const [row] = await db
-    .select(goalColumns)
+    .select()
     .from(goals)
     .where(and(eq(goals.id, id), eq(goals.userId, userId)));
   return row;
@@ -104,18 +131,31 @@ export const updateGoal = async ({
   id,
   userId,
   values,
+  trackers,
 }: {
   id: number;
   userId: number;
   values: Partial<NewGoalInput>;
-}): Promise<boolean> => {
-  const updated = await db
-    .update(goals)
-    .set({ ...values, updatedAt: new Date() })
-    .where(and(eq(goals.id, id), eq(goals.userId, userId)))
-    .returning({ id: goals.id });
-  return updated.length > 0;
-};
+  trackers: TrackerInput[];
+}): Promise<boolean> =>
+  db.transaction(async (tx) => {
+    const updated = await tx
+      .update(goals)
+      .set({ ...values, updatedAt: new Date() })
+      .where(and(eq(goals.id, id), eq(goals.userId, userId)))
+      .returning({ id: goals.id });
+    if (updated.length === 0) return false;
+    if (trackers.length > 0) {
+      const [last] = await tx
+        .select({ position: goalTrackers.position })
+        .from(goalTrackers)
+        .where(eq(goalTrackers.goalId, id))
+        .orderBy(desc(goalTrackers.position))
+        .limit(1);
+      await insertTrackers(tx, id, trackers, last ? last.position + 1 : 0);
+    }
+    return true;
+  });
 
 export const deleteGoal = async ({
   id,
@@ -193,9 +233,9 @@ export const findActiveGoalIds = async ({
   return rows.map((row) => row.id);
 };
 
-export const listHomeGoals = async ({ userId }: { userId: number }): Promise<GoalRow[]> =>
+export const listHomeGoals = async ({ userId }: { userId: number }): Promise<Goal[]> =>
   db
-    .select(goalColumns)
+    .select()
     .from(goals)
     .where(and(eq(goals.userId, userId), isNotNull(goals.homePosition)))
     .orderBy(asc(goals.homePosition));
@@ -236,19 +276,27 @@ export const listGoalIdsOpenForCheckIn = async ({
   return rows.map((row) => row.id);
 };
 
+// A check-in's number is a reading, so both rows are written together or not at all.
 export const createCheckIn = async (input: {
   goalId: number;
   localDate: string;
   note: string | null;
-  value: string | null;
   direction: GoalCheckIn['direction'];
-}): Promise<GoalCheckIn> => {
-  const [created] = await db.insert(goalCheckIns).values(input).returning();
-  if (!created) {
-    throw new Error('Insert did not return a row');
-  }
-  return created;
-};
+  reading: { trackerId: number; fieldId: number; value: number; right: number | null } | null;
+}): Promise<GoalCheckIn> =>
+  db.transaction(async (tx) => {
+    const { reading, ...checkIn } = input;
+    const [created] = await tx.insert(goalCheckIns).values(checkIn).returning();
+    if (!created) {
+      throw new Error('Insert did not return a row');
+    }
+    if (reading) {
+      await insertReading(tx, reading.trackerId, input.localDate, [
+        { fieldId: reading.fieldId, value: reading.value, right: reading.right },
+      ]);
+    }
+    return created;
+  });
 
 // Milestones carry no user id, so ownership is read through the goal.
 export const findMilestoneOwnedByUser = async ({
@@ -312,4 +360,192 @@ export const updateMilestone = async ({
 
 export const deleteMilestone = async ({ id }: { id: number }): Promise<void> => {
   await db.delete(goalMilestones).where(eq(goalMilestones.id, id));
+};
+
+export interface TrackerRows {
+  trackers: GoalTracker[];
+  fields: GoalTrackerField[];
+  readings: GoalReading[];
+  values: GoalReadingValue[];
+}
+
+// A goal's trackers with everything they hold. Readings come newest first by their own day,
+// with id as the tie-break for two saved on the same day.
+export const listTrackersByGoal = async ({ goalId }: { goalId: number }): Promise<TrackerRows> => {
+  const trackers = await db
+    .select()
+    .from(goalTrackers)
+    .where(eq(goalTrackers.goalId, goalId))
+    .orderBy(asc(goalTrackers.position), asc(goalTrackers.id));
+  const trackerIds = trackers.map((tracker) => tracker.id);
+  if (trackerIds.length === 0) return { trackers, fields: [], readings: [], values: [] };
+  const [fields, readings] = await Promise.all([
+    db
+      .select()
+      .from(goalTrackerFields)
+      .where(inArray(goalTrackerFields.trackerId, trackerIds))
+      .orderBy(asc(goalTrackerFields.position), asc(goalTrackerFields.id)),
+    db
+      .select()
+      .from(goalReadings)
+      .where(inArray(goalReadings.trackerId, trackerIds))
+      .orderBy(desc(goalReadings.localDate), desc(goalReadings.id)),
+  ]);
+  const values =
+    readings.length === 0
+      ? []
+      : await db
+          .select()
+          .from(goalReadingValues)
+          .where(
+            inArray(
+              goalReadingValues.readingId,
+              readings.map((reading) => reading.id),
+            ),
+          );
+  return { trackers, fields, readings, values };
+};
+
+export interface ProgressRow {
+  field: GoalTrackerField;
+  // The field's latest reading, which is the field's start while it has none.
+  latest: { value: string; rightValue: string | null } | null;
+}
+
+// The progress field of each goal among `goalIds` with its latest reading. The latest is by
+// the reading's own day, then id, and only counts a reading that carries this field.
+export const listProgressByGoals = async ({
+  goalIds,
+}: {
+  goalIds: number[];
+}): Promise<Map<number, ProgressRow>> => {
+  const out = new Map<number, ProgressRow>();
+  if (goalIds.length === 0) return out;
+  const fields = await db
+    .select()
+    .from(goalTrackerFields)
+    .where(
+      and(inArray(goalTrackerFields.goalId, goalIds), eq(goalTrackerFields.drivesProgress, true)),
+    );
+  if (fields.length === 0) return out;
+  const latest = await db
+    .selectDistinctOn([goalReadingValues.fieldId], {
+      fieldId: goalReadingValues.fieldId,
+      value: goalReadingValues.value,
+      rightValue: goalReadingValues.rightValue,
+    })
+    .from(goalReadingValues)
+    .innerJoin(goalReadings, eq(goalReadings.id, goalReadingValues.readingId))
+    .where(
+      inArray(
+        goalReadingValues.fieldId,
+        fields.map((field) => field.id),
+      ),
+    )
+    .orderBy(goalReadingValues.fieldId, desc(goalReadings.localDate), desc(goalReadings.id));
+  const byField = new Map(latest.map((row) => [row.fieldId, row]));
+  for (const field of fields) {
+    const row = byField.get(field.id);
+    out.set(field.goalId, {
+      field,
+      latest: row ? { value: row.value, rightValue: row.rightValue } : null,
+    });
+  }
+  return out;
+};
+
+export const findTrackerOwnedByUser = async ({
+  goalId,
+  trackerId,
+  userId,
+}: {
+  goalId: number;
+  trackerId: number;
+  userId: number;
+}): Promise<GoalTracker | undefined> => {
+  const [row] = await db
+    .select({ tracker: goalTrackers })
+    .from(goalTrackers)
+    .innerJoin(goals, eq(goals.id, goalTrackers.goalId))
+    .where(
+      and(
+        eq(goalTrackers.id, trackerId),
+        eq(goalTrackers.goalId, goalId),
+        eq(goals.userId, userId),
+      ),
+    );
+  return row?.tracker;
+};
+
+export const listFieldsByTracker = async ({
+  trackerId,
+}: {
+  trackerId: number;
+}): Promise<GoalTrackerField[]> =>
+  db.select().from(goalTrackerFields).where(eq(goalTrackerFields.trackerId, trackerId));
+
+export const deleteTracker = async ({ id }: { id: number }): Promise<void> => {
+  await db.delete(goalTrackers).where(eq(goalTrackers.id, id));
+};
+
+const insertReading = async (
+  tx: Tx,
+  trackerId: number,
+  localDate: string,
+  values: { fieldId: number; value: number; right: number | null }[],
+): Promise<number> => {
+  const [reading] = await tx
+    .insert(goalReadings)
+    .values({ trackerId, localDate })
+    .returning({ id: goalReadings.id });
+  if (!reading) {
+    throw new Error('Insert did not return a row');
+  }
+  await tx.insert(goalReadingValues).values(
+    values.map((entry) => ({
+      readingId: reading.id,
+      fieldId: entry.fieldId,
+      value: String(entry.value),
+      rightValue: entry.right === null ? null : String(entry.right),
+    })),
+  );
+  return reading.id;
+};
+
+export const createReading = async (input: {
+  trackerId: number;
+  localDate: string;
+  values: { fieldId: number; value: number; right: number | null }[];
+}): Promise<number> =>
+  db.transaction((tx) => insertReading(tx, input.trackerId, input.localDate, input.values));
+
+export const findReadingInTracker = async ({
+  trackerId,
+  readingId,
+}: {
+  trackerId: number;
+  readingId: number;
+}): Promise<GoalReading | undefined> => {
+  const [row] = await db
+    .select()
+    .from(goalReadings)
+    .where(and(eq(goalReadings.id, readingId), eq(goalReadings.trackerId, trackerId)));
+  return row;
+};
+
+export const deleteReading = async ({ id }: { id: number }): Promise<void> => {
+  await db.delete(goalReadings).where(eq(goalReadings.id, id));
+};
+
+// The goal's progress field, which a check-in's number is saved against.
+export const findProgressFieldByGoal = async ({
+  goalId,
+}: {
+  goalId: number;
+}): Promise<GoalTrackerField | undefined> => {
+  const [field] = await db
+    .select()
+    .from(goalTrackerFields)
+    .where(and(eq(goalTrackerFields.goalId, goalId), eq(goalTrackerFields.drivesProgress, true)));
+  return field;
 };

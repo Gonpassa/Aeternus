@@ -29,6 +29,11 @@ import { DialogDemo } from './DialogDemo.tsx';
 import { VisuallyHiddenDemo } from './VisuallyHiddenDemo.tsx';
 import { SpinnerDemo } from './SpinnerDemo.tsx';
 import { LoadingGateDemo } from './LoadingGateDemo.tsx';
+import { TrackerNumberInputDemo } from './TrackerNumberInputDemo.tsx';
+import { TrackerPairInputDemo } from './TrackerPairInputDemo.tsx';
+import { TrackerCountInputDemo } from './TrackerCountInputDemo.tsx';
+import { TrackerDurationInputDemo } from './TrackerDurationInputDemo.tsx';
+import { TrackerValueDemo } from './TrackerValueDemo.tsx';
 
 export function ComponentsShowcase() {
   return (
@@ -69,6 +74,11 @@ export function ComponentsShowcase() {
       <VisuallyHiddenDemo />
       <SpinnerDemo />
       <LoadingGateDemo />
+      <TrackerNumberInputDemo />
+      <TrackerPairInputDemo />
+      <TrackerCountInputDemo />
+      <TrackerDurationInputDemo />
+      <TrackerValueDemo />
     </Stack>
   );
 }

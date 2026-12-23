@@ -1,4 +1,4 @@
-import type { GoalCheckIn, GoalDirection, GoalMeasure } from '@nee3/shared-types';
+import type { GoalCheckIn, GoalDirection } from '@nee3/shared-types';
 import { Dot } from '../../../../atoms/Dot/Dot.tsx';
 import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
@@ -19,13 +19,7 @@ const DIRECTION_COLOR: Record<GoalDirection, string> = {
 // The history, newest first, as saved. The direction strip is the direction mark
 // (CONTEXT.md, Goals): the last few marks in the order they happened, oldest first so it reads like a
 // timeline. It counts nothing and ties nothing together - no run, no streak (ADR 0019).
-export function CheckInHistory({
-  checkIns,
-  measure,
-}: {
-  checkIns: GoalCheckIn[];
-  measure: GoalMeasure | null;
-}) {
+export function CheckInHistory({ checkIns }: { checkIns: GoalCheckIn[] }) {
   if (checkIns.length === 0) {
     return <Text variant="muted">No check-ins yet.</Text>;
   }
@@ -62,11 +56,6 @@ export function CheckInHistory({
               <Text textStyle="label" color="muted">
                 {formatDate(checkIn.localDate)}
               </Text>
-              {measure && checkIn.value !== null && (
-                <Chip tone="inkBlue">
-                  {checkIn.value} {measure.unit}
-                </Chip>
-              )}
               {checkIn.direction && <Chip>{DIRECTION_LABELS[checkIn.direction]}</Chip>}
             </Stack>
             {checkIn.note && <Text whiteSpace="pre-wrap">{checkIn.note}</Text>}

@@ -617,14 +617,23 @@ export interface ReviewAnswerResponse {
 
 // Goals (CONTEXT.md, Goals; ADR 0019). Nothing here is lateness, pace or a streak: time is a
 // countdown the client computes from `targetDate`, and progress is milestones plus one
-// optional measure.
+// the Tracker field that drives it.
 export const GOAL_STATUSES = ['active', 'achieved', 'let_go'] as const;
 
 export type GoalStatus = (typeof GOAL_STATUSES)[number];
 
+// How a Tracker field drives progress: its latest reading ("longest run, km") or a running
+// total ("books read").
 export const GOAL_MEASURE_KINDS = ['latest', 'total'] as const;
 
 export type GoalMeasureKind = (typeof GOAL_MEASURE_KINDS)[number];
+
+// What a Tracker field holds (ADR 0020). `pair` is one value per side (left and right) with a
+// single unit; `duration` is stored in seconds. The workout module reuses these kinds for its
+// own inputs, but its sets, sessions and routines are never Readings.
+export const TRACKER_FIELD_KINDS = ['number', 'pair', 'count', 'duration'] as const;
+
+export type TrackerFieldKind = (typeof TRACKER_FIELD_KINDS)[number];
 
 export const GOAL_DIRECTIONS = ['closer', 'held', 'drifted'] as const;
 
@@ -633,14 +642,65 @@ export type GoalDirection = (typeof GOAL_DIRECTIONS)[number];
 // How many Goals may sit On home at once.
 export const GOAL_HOME_LIMIT = 3;
 
-// The one optional number a Goal can carry: a latest reading ("longest run, km") or a running
-// total ("books read").
-export interface GoalMeasure {
-  name: string;
-  unit: string;
+// How one Tracker field drives a Goal's progress (CONTEXT.md, Goals). `start` and `target` are in
+// the field's own unit: seconds for a duration, one side's value for a pair.
+export interface TrackerFieldProgress {
   kind: GoalMeasureKind;
   start: number;
   target: number;
+}
+
+export interface TrackerField {
+  id: number;
+  trackerId: number;
+  name: string;
+  kind: TrackerFieldKind;
+  // Number and pair fields carry one; a count and a duration do not.
+  unit: string | null;
+  position: number;
+  // Set on at most one field per Goal.
+  progress: TrackerFieldProgress | null;
+}
+
+// One value of a Reading. `right` is the second side of a pair and null for every other kind.
+export interface ReadingValue {
+  fieldId: number;
+  value: number;
+  right: number | null;
+}
+
+// Never edited: a mistaken Reading is deleted (ADR 0020). It holds a value for some of its
+// tracker's fields, since a check-in saves the progress field alone.
+export interface TrackerReading {
+  id: number;
+  trackerId: number;
+  localDate: string;
+  createdAt: string;
+  values: ReadingValue[];
+}
+
+export interface Tracker {
+  id: number;
+  goalId: number;
+  name: string;
+  position: number;
+  fields: TrackerField[];
+  // Newest first.
+  readings: TrackerReading[];
+}
+
+// The Tracker field that drives a Goal's progress, with where it stands. For a pair, `current`
+// is the side farther from the target, so both sides must arrive.
+export interface GoalProgressField {
+  trackerId: number;
+  fieldId: number;
+  name: string;
+  fieldKind: TrackerFieldKind;
+  unit: string | null;
+  kind: GoalMeasureKind;
+  start: number;
+  target: number;
+  current: number;
 }
 
 export interface GoalMilestone {
@@ -658,7 +718,6 @@ export interface GoalCheckIn {
   goalId: number;
   localDate: string;
   note: string | null;
-  value: number | null;
   direction: GoalDirection | null;
   createdAt: string;
 }
@@ -678,9 +737,8 @@ export interface Goal {
   status: GoalStatus;
   statusNote: string | null;
   statusAt: string | null;
-  measure: GoalMeasure | null;
-  // The value of the latest check-in that carried one, else the measure's start. Null with no measure.
-  currentValue: number | null;
+  // Null when no Tracker field drives progress.
+  progress: GoalProgressField | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -691,6 +749,7 @@ export interface GoalWithMilestones extends Goal {
 }
 
 export interface GoalDetail extends GoalWithMilestones {
+  trackers: Tracker[];
   // Newest first.
   checkIns: GoalCheckIn[];
 }
@@ -700,6 +759,18 @@ export interface GoalMilestoneInput {
   targetDate?: string | null;
 }
 
+export interface TrackerFieldInput {
+  name: string;
+  kind: TrackerFieldKind;
+  unit?: string | null;
+  progress?: TrackerFieldProgress | null;
+}
+
+export interface TrackerInput {
+  name: string;
+  fields: TrackerFieldInput[];
+}
+
 export interface CreateGoalRequest {
   title: string;
   why?: string | null;
@@ -707,13 +778,24 @@ export interface CreateGoalRequest {
   targetDate?: string | null;
   targetName?: string | null;
   quote?: string | null;
-  measure?: GoalMeasure | null;
   milestones?: GoalMilestoneInput[];
+  trackers?: TrackerInput[];
 }
 
-// Every field is optional, and a field left out keeps its stored value. Milestones, check-ins,
-// status and home position have their own endpoints.
+// Every field is optional, and a field left out keeps its stored value. `trackers` adds new
+// ones; removing one and adding Readings have their own endpoints, as do milestones, check-ins,
+// status and home position.
 export type UpdateGoalRequest = Partial<Omit<CreateGoalRequest, 'milestones'>>;
+
+export interface CreateReadingRequest {
+  // The user's own day.
+  localDate: string;
+  values: { fieldId: number; value: number; right?: number | null }[];
+}
+
+export interface ReadingResponse {
+  reading: TrackerReading;
+}
 
 export interface UpdateGoalMilestoneRequest {
   title?: string;
@@ -725,7 +807,8 @@ export interface CreateGoalCheckInRequest {
   // The user's own day, so the Sunday rule reads the day they lived rather than the server's.
   localDate: string;
   note?: string | null;
-  value?: number | null;
+  // The progress field's value, saved as a Reading on `localDate`.
+  reading?: { value: number; right?: number | null } | null;
   direction?: GoalDirection | null;
 }
 

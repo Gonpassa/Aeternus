@@ -19,8 +19,17 @@ const goal = {
   targetName: null,
   status: 'active',
   statusNote: null,
-  measure: { name: 'Books', unit: 'books', kind: 'total', start: 0, target: 24 },
-  currentValue: 3,
+  progress: {
+    trackerId: 1,
+    fieldId: 1,
+    name: 'Books read',
+    fieldKind: 'count',
+    unit: null,
+    kind: 'total',
+    start: 0,
+    target: 24,
+    current: 3,
+  },
   milestones: [],
 } as unknown as GoalWithMilestones;
 
@@ -33,6 +42,6 @@ describe('GoalCard', () => {
     expect(link).toHaveAttribute('href', '/goals/4');
     expect(link).toHaveTextContent('Read 24 books');
     expect(link).toHaveTextContent('Reading is where my best ideas start.');
-    expect(link).toHaveTextContent('3 of 24 books');
+    expect(link).toHaveTextContent('3 of 24');
   });
 });

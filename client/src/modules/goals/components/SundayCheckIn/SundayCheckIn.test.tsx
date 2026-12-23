@@ -33,8 +33,7 @@ const goal = (id: number, title: string) =>
     targetDate: null,
     targetName: null,
     status: 'active',
-    measure: null,
-    currentValue: null,
+    progress: null,
     milestones: [],
   }) as unknown as GoalWithMilestones;
 
@@ -85,6 +84,44 @@ describe('SundayCheckIn', () => {
       ),
     );
     expect(mockUseCreateCheckIn).toHaveBeenLastCalledWith(1);
+  });
+
+  // Done when: a Sunday check-in saves a reading. It asks for the progress field alone.
+  it('asks for the progress field only and sends it as the reading to save', async () => {
+    mockUseGoalSummary.mockReturnValue(withOpen([1]));
+    mockUseGoals.mockReturnValue({
+      data: [
+        {
+          ...goal(1, 'Restore my hip mobility'),
+          progress: {
+            trackerId: 7,
+            fieldId: 10,
+            name: 'Internal rotation',
+            fieldKind: 'pair',
+            unit: '°',
+            kind: 'latest',
+            start: 15,
+            target: 40,
+            current: 15,
+          },
+        },
+      ],
+      isPending: false,
+      isError: false,
+    });
+    mockMutateAsync.mockResolvedValue({});
+    render(<SundayCheckIn />);
+
+    expect(screen.queryByLabelText('External rotation, now')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Internal rotation, now, left'), '24');
+    await userEvent.type(screen.getByLabelText('Internal rotation, now, right'), '30');
+    await userEvent.click(screen.getByRole('button', { name: 'Save and next' }));
+
+    await waitFor(() =>
+      expect(mockMutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ reading: { value: 24, right: 30 } }),
+      ),
+    );
   });
 
   it('keeps the position and total steady when a goal is saved, as it leaves the open list', async () => {

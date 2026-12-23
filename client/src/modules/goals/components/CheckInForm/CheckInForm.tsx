@@ -3,18 +3,19 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { GOAL_DIRECTIONS, type CreateGoalCheckInRequest, type Goal } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { Card } from '../../../../atoms/Card/Card.tsx';
-import { FormField } from '../../../../atoms/FormField/FormField.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
+import { formatTrackerValue } from '../../../../atoms/TrackerValue/TrackerValue.utils.ts';
 import {
   ToggleButtonGroup,
   ToggleButtonGroupItem,
 } from '../../../../atoms/ToggleButtonGroup/ToggleButtonGroup.tsx';
 import { GoalTextField } from '../GoalTextField/GoalTextField.tsx';
+import { TrackerFieldInput } from '../TrackerFieldInput/TrackerFieldInput.tsx';
 import {
   DIRECTION_LABELS,
-  checkInSchema,
+  makeCheckInSchema,
   toCheckInRequest,
   type CheckInFormOutput,
   type CheckInFormValues,
@@ -30,7 +31,7 @@ export interface CheckInFormProps {
   cancelLabel?: string;
 }
 
-// One look at one goal: what happened in the user's own words, the number if the goal has one,
+// One look at one goal: what happened in the user's own words, the progress field if the goal has one,
 // and which way the stretch moved them. Everything is optional but not everything may be
 // empty. Saving appends; there is no way back to edit it afterwards, so the form says so
 // instead of leaving it to be discovered.
@@ -47,8 +48,8 @@ export function CheckInForm({
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<CheckInFormValues, unknown, CheckInFormOutput>({
-    defaultValues: { note: '', value: '', direction: '' },
-    resolver: zodResolver(checkInSchema),
+    defaultValues: { note: '', value: null, right: null, direction: '' },
+    resolver: zodResolver(makeCheckInSchema(goal.progress)),
     mode: 'onBlur',
     reValidateMode: 'onChange',
   });
@@ -61,7 +62,7 @@ export function CheckInForm({
     }
   };
 
-  const { measure } = goal;
+  const { progress } = goal;
 
   return (
     <Card as="form" onSubmit={handleSubmit(onValid)}>
@@ -75,17 +76,49 @@ export function CheckInForm({
           label="What happened"
           placeholder="A line in your own words"
         />
-        {measure && (
-          <FormField
+        {progress && (
+          <Controller
             control={control}
             name="value"
-            label={
-              measure.kind === 'total'
-                ? `${measure.name}, total so far (${measure.unit})`
-                : `${measure.name}, now (${measure.unit})`
-            }
-            placeholder={String(goal.currentValue ?? measure.start)}
-            inputMode="decimal"
+            render={({ field: valueField, fieldState }) => (
+              <Controller
+                control={control}
+                name="right"
+                render={({ field: rightField }) => (
+                  <Stack direction="column" gap="1">
+                    <TrackerFieldInput
+                      kind={progress.fieldKind}
+                      unit={progress.unit}
+                      label={
+                        progress.kind === 'total'
+                          ? `${progress.name}, total so far`
+                          : `${progress.name}, now`
+                      }
+                      value={{ value: valueField.value, right: rightField.value }}
+                      invalid={fieldState.invalid}
+                      onChange={(next) => {
+                        valueField.onChange(next.value);
+                        rightField.onChange(next.right);
+                      }}
+                    />
+                    <Text variant="muted">
+                      Saved as a reading for today. It is now{' '}
+                      {formatTrackerValue(
+                        progress.fieldKind === 'pair' ? 'number' : progress.fieldKind,
+                        progress.unit,
+                        progress.current,
+                      )}
+                      .
+                    </Text>
+                    {fieldState.error && (
+                      <Text variant="formError" role="alert">
+                        {fieldState.error.message}
+                      </Text>
+                    )}
+                  </Stack>
+                )}
+              />
+            )}
           />
         )}
         <Controller
