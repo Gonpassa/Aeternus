@@ -22,6 +22,10 @@ vi.mock('../modules/dreams/api/dreamHooks.ts', () => ({
   useDreamSummary: () => ({ data: { hasAnyDreams: false, reEncounter: null }, isPending: false }),
 }));
 
+vi.mock('../modules/goals/api/goalHooks.ts', () => ({
+  useGoalSummary: () => ({ data: undefined }),
+}));
+
 const { Dashboard } = await import('./Dashboard.tsx');
 
 const emptySummary = {

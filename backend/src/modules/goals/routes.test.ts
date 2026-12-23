@@ -401,6 +401,18 @@ describe('goals routes (integration)', () => {
     });
 
     // 2027-03-14 is a Sunday; the week a check-in counts for starts that day.
+    it('lists the goals open for check-in by id, oldest first', async () => {
+      const first = await createGoal(aliceAgent, { title: 'First' });
+      const checked = await createGoal(aliceAgent, { title: 'Checked' });
+      const third = await createGoal(aliceAgent, { title: 'Third' });
+      await aliceAgent
+        .post(`/api/goals/${checked}/check-ins`)
+        .send({ localDate: '2027-03-14', note: 'ok' });
+      const res = await aliceAgent.get('/api/goals/summary?asOf=2027-03-14');
+      expect(res.body.openCheckInGoalIds).toEqual([first, third]);
+      expect(res.body.openCheckInCount).toBe(2);
+    });
+
     it('counts active goals with no check-in since the most recent Sunday', async () => {
       const checked = await createGoal(aliceAgent, { title: 'Checked' });
       await createGoal(aliceAgent, { title: 'Open' });
@@ -426,7 +438,12 @@ describe('goals routes (integration)', () => {
     it('is empty for a new user and does not count another user goals', async () => {
       await createGoal(bobAgent);
       const res = await aliceAgent.get('/api/goals/summary?asOf=2027-03-14');
-      expect(res.body).toEqual({ homeGoals: [], openCheckInCount: 0, hasAnyGoals: false });
+      expect(res.body).toEqual({
+        homeGoals: [],
+        openCheckInCount: 0,
+        openCheckInGoalIds: [],
+        hasAnyGoals: false,
+      });
     });
 
     it('returns 400 for an invalid asOf', async () => {

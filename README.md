@@ -144,7 +144,7 @@ Out of scope here: AI-assisted quizzing over the corpus (Phase 10), and whether 
 
 ### Goals (built beside Notes)
 
-Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, a measure and a motivation quote, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in with its count on the Goals link, and the year-start window are a later piece, built after the dashboard restyle.
+Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, a measure and a motivation quote, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in (`/goals/check-in`) with its "N to check in" count on the Goals link, the year-start window (Dec 26 to Jan 10) and a Show on home control with an order for the goals on home (`PUT /goals/home`) are built on top of it. The journal link is not.
 
 ### Phase 8 - Structured writing module
 

@@ -1,6 +1,7 @@
 import { useAuth } from './AuthProvider.tsx';
 import { dashboardWidgets } from './dashboard/widgets.tsx';
 import { DashboardGrid } from './dashboard/DashboardGrid.tsx';
+import { HeadingTowardBand } from '../modules/goals/components/HeadingTowardBand/HeadingTowardBand.tsx';
 import { PageContainer } from '../atoms/PageContainer/PageContainer.tsx';
 import { Stack } from '../atoms/Stack/Stack.tsx';
 import { Heading } from '../atoms/Heading/Heading.tsx';
@@ -28,6 +29,7 @@ export function Dashboard() {
           {formatDateLine(new Date())}
         </Text>
       </Stack>
+      <HeadingTowardBand />
       <DashboardGrid widgets={dashboardWidgets} />
     </PageContainer>
   );
