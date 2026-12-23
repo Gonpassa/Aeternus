@@ -29,17 +29,28 @@ describe('mostRecentSunday', () => {
 });
 
 describe('validateCheckInInput', () => {
-  it('accepts a number alone when the goal has a measure', () => {
+  it('accepts a number alone when the goal has a progress field', () => {
     expect(
-      validateCheckInInput({ localDate: '2027-03-14', value: 0 }, { hasMeasure: true }),
-    ).toEqual({
-      valid: true,
-    });
+      validateCheckInInput(
+        { localDate: '2027-03-14', reading: { value: 0 } },
+        { progressKind: 'number' },
+      ),
+    ).toEqual({ valid: true });
+  });
+
+  it('asks a pair progress field for both sides', () => {
+    expect(
+      validateCheckInInput(
+        { localDate: '2027-03-14', reading: { value: 20 } },
+        { progressKind: 'pair' },
+      ).valid,
+    ).toBe(false);
   });
 
   it('rejects a whitespace-only line with nothing else', () => {
     expect(
-      validateCheckInInput({ localDate: '2027-03-14', note: '   ' }, { hasMeasure: true }).valid,
+      validateCheckInInput({ localDate: '2027-03-14', note: '   ' }, { progressKind: 'number' })
+        .valid,
     ).toBe(false);
   });
 });

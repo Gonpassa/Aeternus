@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import {
   GOAL_MEASURE_KINDS,
+  TRACKER_FIELD_KINDS,
   type CreateGoalRequest,
-  type GoalMeasureKind,
   type Goal,
+  type GoalMeasureKind,
+  type TrackerFieldKind,
 } from '@nee3/shared-types';
 import type { SelectOption } from '../../../../atoms/Select/Select.tsx';
 
@@ -15,9 +17,16 @@ export const GOAL_QUOTE_MAX = 500;
 
 export const SOMEDAY = 'someday';
 
-export const MEASURE_KIND_OPTIONS: SelectOption[] = [
+export const PROGRESS_KIND_OPTIONS: SelectOption[] = [
   { value: 'latest', label: 'A latest reading, like longest run' },
   { value: 'total', label: 'A running total, like books read' },
+];
+
+export const FIELD_KIND_OPTIONS: SelectOption[] = [
+  { value: 'number', label: 'Number with a unit' },
+  { value: 'pair', label: 'Left and right pair' },
+  { value: 'count', label: 'Count' },
+  { value: 'duration', label: 'Duration' },
 ];
 
 // This year and the three after it, then Someday. An edited goal keeps its own year in the
@@ -31,8 +40,22 @@ export const yearOptions = (thisYear: number, goalYear?: number | null): SelectO
   ];
 };
 
-const optionalNumber = z.string().trim();
-const isNumber = (value: string): boolean => value !== '' && Number.isFinite(Number(value));
+const fieldSchema = z.object({
+  name: z.string().trim(),
+  kind: z.string(),
+  unit: z.string().trim(),
+  drivesProgress: z.boolean(),
+  progressKind: z.string(),
+  start: z.number().nullable(),
+  target: z.number().nullable(),
+});
+
+const trackerSchema = z.object({
+  name: z.string().trim(),
+  fields: z.array(fieldSchema),
+});
+
+const usesUnit = (kind: string): boolean => kind === 'number' || kind === 'pair';
 
 export const goalSchema = z
   .object({
@@ -49,42 +72,88 @@ export const goalSchema = z
       .string()
       .trim()
       .max(GOAL_QUOTE_MAX, `A quote is at most ${GOAL_QUOTE_MAX} characters.`),
-    measureName: z.string().trim(),
-    measureUnit: z.string().trim(),
-    measureKind: z.string(),
-    measureStart: optionalNumber,
-    measureTarget: optionalNumber,
+    trackers: z.array(trackerSchema),
   })
   .superRefine((values, ctx) => {
-    const anyMeasure = [
-      values.measureName,
-      values.measureUnit,
-      values.measureStart,
-      values.measureTarget,
-    ].some(Boolean);
-    if (!anyMeasure) return;
-    if (!values.measureName) {
-      ctx.addIssue({ code: 'custom', path: ['measureName'], message: 'Name what you measure.' });
-    }
-    if (!values.measureUnit) {
-      ctx.addIssue({ code: 'custom', path: ['measureUnit'], message: 'Say the unit, like km.' });
-    }
-    if (!isNumber(values.measureStart)) {
-      ctx.addIssue({ code: 'custom', path: ['measureStart'], message: 'Start needs a number.' });
-    }
-    if (!isNumber(values.measureTarget)) {
-      ctx.addIssue({ code: 'custom', path: ['measureTarget'], message: 'Target needs a number.' });
-    } else if (values.measureStart === values.measureTarget) {
+    values.trackers.forEach((tracker, trackerIndex) => {
+      if (!tracker.name) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['trackers', trackerIndex, 'name'],
+          message: 'Name the tracker.',
+        });
+      }
+      if (tracker.fields.length === 0) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['trackers', trackerIndex, 'name'],
+          message: 'A tracker needs a field.',
+        });
+      }
+      tracker.fields.forEach((field, fieldIndex) => {
+        const path = ['trackers', trackerIndex, 'fields', fieldIndex];
+        if (!field.name) {
+          ctx.addIssue({ code: 'custom', path: [...path, 'name'], message: 'Name the field.' });
+        }
+        if (usesUnit(field.kind) && !field.unit) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, 'unit'],
+            message: 'Say the unit, like km.',
+          });
+        }
+        if (!field.drivesProgress) return;
+        if (field.start === null) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, 'start'],
+            message: 'Start needs a number.',
+          });
+        }
+        if (field.target === null) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, 'target'],
+            message: 'Target needs a number.',
+          });
+        } else if (field.start === field.target) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, 'target'],
+            message: 'The target must differ from the start.',
+          });
+        }
+      });
+    });
+    const driving = values.trackers.flatMap((tracker) =>
+      tracker.fields.filter((field) => field.drivesProgress),
+    );
+    if (driving.length > 1) {
       ctx.addIssue({
         code: 'custom',
-        path: ['measureTarget'],
-        message: 'The target must differ from the start.',
+        path: ['trackers'],
+        message: 'Only one field can drive the progress.',
       });
     }
   });
 
 export type GoalFormValues = z.input<typeof goalSchema>;
 export type GoalFormOutput = z.output<typeof goalSchema>;
+
+export const blankFieldValues = (): GoalFormValues['trackers'][number]['fields'][number] => ({
+  name: '',
+  kind: 'number',
+  unit: '',
+  drivesProgress: false,
+  progressKind: 'latest',
+  start: null,
+  target: null,
+});
+
+export const blankTrackerValues = (): GoalFormValues['trackers'][number] => ({
+  name: '',
+  fields: [blankFieldValues()],
+});
 
 export const blankGoalValues = (thisYear: number): GoalFormValues => ({
   title: '',
@@ -93,13 +162,10 @@ export const blankGoalValues = (thisYear: number): GoalFormValues => ({
   targetDate: '',
   targetName: '',
   quote: '',
-  measureName: '',
-  measureUnit: '',
-  measureKind: 'latest',
-  measureStart: '',
-  measureTarget: '',
+  trackers: [],
 });
 
+// Trackers a goal already has are kept on its page; the form only adds new ones.
 export const toGoalFormValues = (goal: Goal): GoalFormValues => ({
   title: goal.title,
   why: goal.why ?? '',
@@ -107,14 +173,13 @@ export const toGoalFormValues = (goal: Goal): GoalFormValues => ({
   targetDate: goal.targetDate ?? '',
   targetName: goal.targetName ?? '',
   quote: goal.quote ?? '',
-  measureName: goal.measure?.name ?? '',
-  measureUnit: goal.measure?.unit ?? '',
-  measureKind: goal.measure?.kind ?? 'latest',
-  measureStart: goal.measure ? String(goal.measure.start) : '',
-  measureTarget: goal.measure ? String(goal.measure.target) : '',
+  trackers: [],
 });
 
-const isMeasureKind = (value: string): value is GoalMeasureKind =>
+const isFieldKind = (value: string): value is TrackerFieldKind =>
+  (TRACKER_FIELD_KINDS as readonly string[]).includes(value);
+
+const isProgressKind = (value: string): value is GoalMeasureKind =>
   (GOAL_MEASURE_KINDS as readonly string[]).includes(value);
 
 // Also the shape of an update: a blank optional field is sent as null, which clears it.
@@ -125,14 +190,22 @@ export const toGoalRequest = (values: GoalFormOutput): Omit<CreateGoalRequest, '
   targetDate: values.targetDate || null,
   targetName: values.targetDate && values.targetName ? values.targetName : null,
   quote: values.quote || null,
-  measure:
-    values.measureName && isMeasureKind(values.measureKind)
-      ? {
-          name: values.measureName,
-          unit: values.measureUnit,
-          kind: values.measureKind,
-          start: Number(values.measureStart),
-          target: Number(values.measureTarget),
-        }
-      : null,
+  trackers: values.trackers.map((tracker) => ({
+    name: tracker.name,
+    fields: tracker.fields.flatMap((field) =>
+      isFieldKind(field.kind)
+        ? [
+            {
+              name: field.name,
+              kind: field.kind,
+              unit: usesUnit(field.kind) ? field.unit : null,
+              progress:
+                field.drivesProgress && isProgressKind(field.progressKind)
+                  ? { kind: field.progressKind, start: field.start ?? 0, target: field.target ?? 0 }
+                  : null,
+            },
+          ]
+        : [],
+    ),
+  })),
 });

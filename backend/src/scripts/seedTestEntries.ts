@@ -1,7 +1,15 @@
 import { findByUsername } from '../db/users';
 import { createEntry, DuplicateEntryError } from '../db/entries';
 import { pool } from '../db/index';
-import { closeGoal, createCheckIn, createGoal, listGoalsByUser } from '../db/goals';
+import {
+  closeGoal,
+  createCheckIn,
+  createGoal,
+  createReading,
+  listGoalsByUser,
+  listTrackersByGoal,
+} from '../db/goals';
+import type { TrackerInput } from '@nee3/shared-types';
 import { NewEntry } from '../db/schema';
 import config from '../config/default';
 
@@ -80,19 +88,14 @@ interface SampleGoal {
   checkIn?: {
     localDate: string;
     note: string;
-    value: string | null;
     direction: 'closer' | 'held' | 'drifted';
   };
+  trackers?: TrackerInput[];
+  // `tracker` indexes `trackers` and defaults to the first; each value row is one field's
+  // numbers, a pair giving left then right.
+  readings?: { tracker?: number; localDate: string; values: number[][] }[];
   close?: { status: 'achieved' | 'let_go'; note: string };
 }
-
-const NO_MEASURE = {
-  measureName: null,
-  measureUnit: null,
-  measureKind: null,
-  measureStart: null,
-  measureTarget: null,
-};
 
 // A mix that exercises every group on the Goals page: a dated goal with a number, a running
 // total, a milestones-only goal, a Someday goal, and one of each way a goal ends.
@@ -106,12 +109,21 @@ const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
       targetDate: '2027-09-26',
       targetName: 'Race day',
       quote: 'You do not have to be fast. You have to keep showing up.',
-      measureName: 'Longest run',
-      measureUnit: 'km',
-      measureKind: 'latest',
-      measureStart: '0',
-      measureTarget: '42',
     },
+    trackers: [
+      {
+        name: 'Longest run',
+        fields: [
+          {
+            name: 'Distance',
+            kind: 'number',
+            unit: 'km',
+            progress: { kind: 'latest', start: 0, target: 42 },
+          },
+        ],
+      },
+    ],
+    readings: [{ localDate: '2026-12-20', values: [[16]] }],
     milestones: [
       { title: 'Run a 10k', targetDate: '2027-02-14' },
       { title: 'Run a half marathon', targetDate: '2027-04-25' },
@@ -120,7 +132,6 @@ const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
     checkIn: {
       localDate: '2026-12-20',
       note: '16 km along the river.',
-      value: '16',
       direction: 'closer',
     },
   },
@@ -131,19 +142,67 @@ const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
       why: 'Reading is where my best ideas start.',
       year: 2027,
       targetDate: null,
-      measureName: 'Books read',
-      measureUnit: 'books',
-      measureKind: 'total',
-      measureStart: '0',
-      measureTarget: '24',
     },
+    trackers: [
+      {
+        name: 'Books',
+        fields: [
+          {
+            name: 'Books read',
+            kind: 'count',
+            progress: { kind: 'total', start: 0, target: 24 },
+          },
+        ],
+      },
+    ],
+    readings: [{ localDate: '2026-12-20', values: [[3]] }],
     milestones: [],
     checkIn: {
       localDate: '2026-12-20',
       note: 'Finished the third.',
-      value: '3',
       direction: 'held',
     },
+  },
+  {
+    fields: {
+      userId,
+      title: 'Restore my hip mobility',
+      why: 'To squat and sit cross-legged without my hips complaining.',
+      year: 2027,
+      targetDate: null,
+    },
+    trackers: [
+      {
+        name: 'Hip rotation',
+        fields: [
+          {
+            name: 'Internal rotation',
+            kind: 'pair',
+            unit: '°',
+            progress: { kind: 'latest', start: 15, target: 40 },
+          },
+          { name: 'External rotation', kind: 'pair', unit: '°' },
+        ],
+      },
+    ],
+    // One row per tracker field in order; a pair is [left, right].
+    readings: [
+      {
+        localDate: '2026-11-15',
+        values: [
+          [15, 22],
+          [30, 36],
+        ],
+      },
+      {
+        localDate: '2026-12-13',
+        values: [
+          [24, 30],
+          [32, 38],
+        ],
+      },
+    ],
+    milestones: [{ title: 'Both hips at 30° of internal rotation', targetDate: null }],
   },
   {
     fields: {
@@ -153,7 +212,6 @@ const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
       year: 2027,
       targetDate: '2027-10-15',
       targetName: 'A week in Rome',
-      ...NO_MEASURE,
     },
     milestones: [
       { title: 'Finish the beginner course', targetDate: null },
@@ -162,7 +220,7 @@ const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
     ],
   },
   {
-    fields: { userId, title: 'Learn to sail', year: null, targetDate: null, ...NO_MEASURE },
+    fields: { userId, title: 'Learn to sail', year: null, targetDate: null },
     milestones: [],
   },
   {
@@ -172,20 +230,19 @@ const SAMPLE_GOALS = (userId: number): SampleGoal[] => [
       why: 'To have a place of my own to write.',
       year: 2026,
       targetDate: null,
-      ...NO_MEASURE,
     },
     milestones: [],
     close: { status: 'achieved', note: 'Live since the autumn.' },
   },
   {
-    fields: { userId, title: 'Learn the cello', year: 2026, targetDate: null, ...NO_MEASURE },
+    fields: { userId, title: 'Learn the cello', year: 2026, targetDate: null },
     milestones: [],
     close: { status: 'let_go', note: 'It took time I wanted for other things.' },
   },
 ];
 
 const seedGoals = async (userId: number): Promise<{ created: number; skipped: number }> => {
-  const existing = new Set((await listGoalsByUser({ userId })).map((row) => row.goal.title));
+  const existing = new Set((await listGoalsByUser({ userId })).map((goal) => goal.title));
   let created = 0;
   let skipped = 0;
   for (const sample of SAMPLE_GOALS(userId)) {
@@ -193,10 +250,30 @@ const seedGoals = async (userId: number): Promise<{ created: number; skipped: nu
       skipped += 1;
     } else {
       // eslint-disable-next-line no-await-in-loop
-      const goalId = await createGoal(sample.fields, sample.milestones);
+      const goalId = await createGoal(sample.fields, sample.milestones, sample.trackers ?? []);
+      if (sample.readings) {
+        // eslint-disable-next-line no-await-in-loop
+        const { trackers, fields } = await listTrackersByGoal({ goalId });
+        for (const reading of sample.readings) {
+          const tracker = trackers[reading.tracker ?? 0];
+          const trackerFields = fields.filter((field) => field.trackerId === tracker?.id);
+          if (!tracker) throw new Error('Sample reading names a tracker the goal does not have');
+          // eslint-disable-next-line no-await-in-loop
+          await createReading({
+            trackerId: tracker.id,
+            localDate: reading.localDate,
+            values: reading.values.flatMap(([value, right], index) => {
+              const field = trackerFields[index];
+              return field && value !== undefined
+                ? [{ fieldId: field.id, value, right: right ?? null }]
+                : [];
+            }),
+          });
+        }
+      }
       if (sample.checkIn) {
         // eslint-disable-next-line no-await-in-loop
-        await createCheckIn({ goalId, ...sample.checkIn });
+        await createCheckIn({ goalId, reading: null, ...sample.checkIn });
       }
       if (sample.close) {
         // eslint-disable-next-line no-await-in-loop

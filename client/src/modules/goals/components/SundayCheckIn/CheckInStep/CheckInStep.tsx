@@ -3,7 +3,7 @@ import { Heading } from '../../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { useCreateCheckIn } from '../../../api/goalHooks.ts';
-import { headlineProgress, nextMilestone } from '../../../utils/goalProgress.ts';
+import { headlineProgress, nextMilestone, progressName } from '../../../utils/goalProgress.ts';
 import { goalTimeLabel } from '../../../utils/goalTime.ts';
 import { CheckInForm } from '../../CheckInForm/CheckInForm.tsx';
 import { GoalProgressBar } from '../../GoalProgressBar/GoalProgressBar.tsx';
@@ -46,7 +46,10 @@ export function CheckInStep({
         )}
         {goal.why && <Text whiteSpace="pre-wrap">{goal.why}</Text>}
         {progress && (
-          <GoalProgressBar reading={progress} name={goal.measure?.name ?? 'Milestones'} />
+          <GoalProgressBar
+            reading={progress}
+            name={goal.progress ? progressName(goal.progress) : 'Milestones'}
+          />
         )}
         {next && (
           <Text textStyle="label" color="muted">

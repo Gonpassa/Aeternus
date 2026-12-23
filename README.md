@@ -31,7 +31,7 @@ A Zettelkasten, as layered by Sönke Ahrens: read a little, write a **Literature
 
 ### Goals
 
-General personal goals - "run a marathon next year" - kept so you stay conscious of the direction you are heading. A goal holds why it matters, a year (or Someday), an optional target date, milestones, one optional number (a latest reading or a running total), an optional motivation quote, and append-only check-ins; it ends as achieved or let go, with a note. Up to three goals can be pinned to home. Progress and a countdown show; lateness and streaks never do. See `CONTEXT.md` for the glossary and ADR 0019 for the decision.
+General personal goals - "run a marathon next year" - kept so you stay conscious of the direction you are heading. A goal holds why it matters, a year (or Someday), an optional target date, milestones, any number of trackers (fields that are a number with a unit, a left and right pair, a count or a duration, with dated readings you add or delete and one field that can drive progress), an optional motivation quote, and append-only check-ins; it ends as achieved or let go, with a note. Up to three goals can be pinned to home. Progress and a countdown show; lateness and streaks never do. See `CONTEXT.md` for the glossary and ADRs 0019 and 0020 for the decisions.
 
 ### Structured Writing
 
@@ -144,7 +144,7 @@ Out of scope here: AI-assisted quizzing over the corpus (Phase 10), and whether 
 
 ### Goals (built beside Notes)
 
-Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, a measure and a motivation quote, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in (`/goals/check-in`) with its "N to check in" count on the Goals link, the year-start window (Dec 26 to Jan 10) and a Show on home control with an order for the goals on home (`PUT /goals/home`) are built on top of it. The journal link is not.
+Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, trackers with readings and a motivation quote, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in (`/goals/check-in`) with its "N to check in" count on the Goals link, the year-start window (Dec 26 to Jan 10) and a Show on home control with an order for the goals on home (`PUT /goals/home`) are built on top of it. The journal link is not.
 
 ### Phase 8 - Structured writing module
 

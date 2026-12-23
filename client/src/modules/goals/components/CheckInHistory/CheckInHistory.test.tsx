@@ -8,7 +8,6 @@ const checkIn = (id: number, direction: GoalCheckIn['direction']): GoalCheckIn =
   goalId: 1,
   localDate: `2027-03-${String(id).padStart(2, '0')}`,
   note: null,
-  value: null,
   direction,
   createdAt: '2027-03-01T12:00:00.000Z',
 });
@@ -19,7 +18,6 @@ describe('CheckInHistory direction strip', () => {
     render(
       <CheckInHistory
         checkIns={[checkIn(3, 'closer'), checkIn(2, 'drifted'), checkIn(1, 'held')]}
-        measure={null}
       />,
     );
 

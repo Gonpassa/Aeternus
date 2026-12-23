@@ -11,7 +11,7 @@ import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useCloseGoal, useCreateCheckIn, useGoal, useUpdateGoal } from '../../api/goalHooks.ts';
-import { measureProgress, milestoneProgress } from '../../utils/goalProgress.ts';
+import { fieldProgress, milestoneProgress, progressName } from '../../utils/goalProgress.ts';
 import { goalTimeLabel } from '../../utils/goalTime.ts';
 import { formatDate } from '../../utils/goalDates.ts';
 import { CheckInForm } from '../CheckInForm/CheckInForm.tsx';
@@ -20,6 +20,7 @@ import { CloseGoalForm } from '../CloseGoalForm/CloseGoalForm.tsx';
 import { GoalForm } from '../GoalForm/GoalForm.tsx';
 import { HomeControl } from '../HomeControl/HomeControl.tsx';
 import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
+import { TrackerSection } from '../TrackerSection/TrackerSection.tsx';
 import { MilestoneList } from '../MilestoneList/MilestoneList.tsx';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
 
@@ -55,8 +56,7 @@ export function GoalView({ goalId }: { goalId: number }) {
   const g = goal.data;
   const today = toIsoDate(new Date());
   const time = goalTimeLabel(g, today);
-  const measureReading =
-    g.measure && g.currentValue !== null ? measureProgress(g.measure, g.currentValue) : null;
+  const fieldReading = g.progress ? fieldProgress(g.progress) : null;
   const milestoneReading = milestoneProgress(g.milestones);
   const active = g.status === 'active';
 
@@ -153,15 +153,28 @@ export function GoalView({ goalId }: { goalId: number }) {
         />
       )}
 
-      {(measureReading || milestoneReading) && (
+      {(fieldReading || milestoneReading) && (
         <Stack as="section" direction="column" gap="3" aria-label="Progress">
           <Heading as="h2" variant="section">
             Progress
           </Heading>
-          {measureReading && g.measure && (
-            <GoalProgressBar reading={measureReading} name={g.measure.name} />
+          {fieldReading && g.progress && (
+            <GoalProgressBar reading={fieldReading} name={progressName(g.progress)} showName />
           )}
-          {milestoneReading && <GoalProgressBar reading={milestoneReading} name="Milestones" />}
+          {milestoneReading && (
+            <GoalProgressBar reading={milestoneReading} name="Milestones" showName />
+          )}
+        </Stack>
+      )}
+
+      {g.trackers.length > 0 && (
+        <Stack as="section" direction="column" gap="5" aria-label="Trackers">
+          <Heading as="h2" variant="section">
+            Trackers
+          </Heading>
+          {g.trackers.map((tracker) => (
+            <TrackerSection key={tracker.id} goal={g} tracker={tracker} localDate={today} />
+          ))}
         </Stack>
       )}
 
@@ -193,7 +206,7 @@ export function GoalView({ goalId }: { goalId: number }) {
         <Heading as="h2" variant="section">
           Check-ins
         </Heading>
-        <CheckInHistory checkIns={g.checkIns} measure={g.measure} />
+        <CheckInHistory checkIns={g.checkIns} />
       </Stack>
 
       <Button variant="ghost" alignSelf="flex-start" onClick={() => navigate({ to: '/goals' })}>

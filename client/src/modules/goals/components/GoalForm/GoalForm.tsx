@@ -1,4 +1,5 @@
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { Plus } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CreateGoalRequest, Goal } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
@@ -9,9 +10,10 @@ import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { GoalTextField } from '../GoalTextField/GoalTextField.tsx';
+import { TrackerDraft } from './TrackerDraft/TrackerDraft.tsx';
 import {
-  MEASURE_KIND_OPTIONS,
   blankGoalValues,
+  blankTrackerValues,
   goalSchema,
   toGoalFormValues,
   toGoalRequest,
@@ -33,7 +35,7 @@ export interface GoalFormProps {
 }
 
 // What a goal is made of, in the order it is best thought about: what it is, why it
-// matters, when, how progress shows, and a quote to come back to. Only the title is
+// matters, when, what to track, and a quote to come back to. Only the title is
 // required - a goal with just a title is a complete goal.
 export function GoalForm({
   onSubmit,
@@ -46,13 +48,29 @@ export function GoalForm({
   const {
     control,
     handleSubmit,
-    formState: { isSubmitting },
+    getValues,
+    setValue,
+    formState: { isSubmitting, errors },
   } = useForm<GoalFormValues, unknown, GoalFormOutput>({
     defaultValues: goal ? toGoalFormValues(goal) : blankGoalValues(defaultYear ?? thisYear),
     resolver: zodResolver(goalSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
   });
+
+  const trackers = useFieldArray({ control, name: 'trackers' });
+
+  // One field at most drives a goal's progress, so ticking one clears the rest.
+  const setDrivesProgress = (trackerIndex: number, fieldIndex: number, on: boolean) => {
+    getValues('trackers').forEach((tracker, ti) =>
+      tracker.fields.forEach((_, fi) =>
+        setValue(
+          `trackers.${ti}.fields.${fi}.drivesProgress`,
+          on && ti === trackerIndex && fi === fieldIndex,
+        ),
+      ),
+    );
+  };
 
   const onValid = async (values: GoalFormOutput) => {
     try {
@@ -100,48 +118,37 @@ export function GoalForm({
         />
 
         <Heading as="h2" variant="card">
-          One number to watch
+          Trackers
         </Heading>
         <Text variant="muted">
-          Optional. Leave it empty and milestones alone carry the progress.
+          Optional. A tracker is a card of fields you take readings of on the goal&apos;s page, like
+          left and right hip rotation. One field can drive the progress; leave it off and milestones
+          alone carry it.
+          {goal && " Readings are added on this goal's page."}
         </Text>
-        <Stack gap="3" wrap="wrap">
-          <Stack direction="column" flex="2" minW="40">
-            <FormField
-              control={control}
-              name="measureName"
-              label="Name"
-              placeholder="Longest run"
-            />
-          </Stack>
-          <Stack direction="column" flex="1" minW="24">
-            <FormField control={control} name="measureUnit" label="Unit" placeholder="km" />
-          </Stack>
-        </Stack>
-        <FormSelectField
-          control={control}
-          name="measureKind"
-          label="It is"
-          items={MEASURE_KIND_OPTIONS}
-        />
-        <Stack gap="3" wrap="wrap">
-          <Stack direction="column" flex="1" minW="32">
-            <FormField
-              control={control}
-              name="measureStart"
-              label="Starting at"
-              inputMode="decimal"
-            />
-          </Stack>
-          <Stack direction="column" flex="1" minW="32">
-            <FormField
-              control={control}
-              name="measureTarget"
-              label="Aiming for"
-              inputMode="decimal"
-            />
-          </Stack>
-        </Stack>
+        {trackers.fields.map((tracker, index) => (
+          <TrackerDraft
+            key={tracker.id}
+            control={control}
+            index={index}
+            progressTaken={goal?.progress != null}
+            onRemove={() => trackers.remove(index)}
+            onDrivesProgress={(fieldIndex, on) => setDrivesProgress(index, fieldIndex, on)}
+          />
+        ))}
+        {errors.trackers?.root?.message && (
+          <Text variant="formError" role="alert">
+            {errors.trackers.root.message}
+          </Text>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          alignSelf="flex-start"
+          onClick={() => trackers.append(blankTrackerValues())}
+        >
+          <Plus size={16} aria-hidden="true" /> Add tracker
+        </Button>
 
         <Heading as="h2" variant="card">
           A quote to keep you going

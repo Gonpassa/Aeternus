@@ -3,11 +3,15 @@ import type {
   CloseGoalRequest,
   CreateGoalCheckInRequest,
   CreateGoalRequest,
+  CreateReadingRequest,
+  UpdateTrackerRequest,
   GoalCheckInResponse,
   GoalDetail,
   GoalMilestone,
   GoalMilestoneInput,
   GoalMilestoneResponse,
+  ReadingResponse,
+  TrackerReading,
   GoalResponse,
   GoalsResponse,
   GoalSummaryResponse,
@@ -155,6 +159,50 @@ export const useSetGoalHome = () => {
     mutationFn: async (input) => {
       const { data } = await apiClient.put<GoalsResponse>(endpoints.goalsHome, input);
       return data.goals;
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export const useCreateReading = (goalId: number, trackerId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<TrackerReading, Error, CreateReadingRequest>({
+    mutationFn: async (input) => {
+      const { data } = await apiClient.post<ReadingResponse>(
+        endpoints.goalReadings(goalId, trackerId),
+        input,
+      );
+      return data.reading;
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export const useDeleteReading = (goalId: number, trackerId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<void, Error, number>({
+    mutationFn: async (readingId) => {
+      await apiClient.delete(endpoints.goalReading(goalId, trackerId, readingId));
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export const useUpdateTracker = (goalId: number, trackerId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<void, Error, UpdateTrackerRequest>({
+    mutationFn: async (input) => {
+      await apiClient.patch(endpoints.goalTracker(goalId, trackerId), input);
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export const useDeleteTracker = (goalId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<void, Error, number>({
+    mutationFn: async (trackerId) => {
+      await apiClient.delete(endpoints.goalTracker(goalId, trackerId));
     },
     onSuccess: invalidate,
   });

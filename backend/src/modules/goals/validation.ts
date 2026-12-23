@@ -1,4 +1,10 @@
-import { GOAL_DIRECTIONS, GOAL_HOME_LIMIT, GOAL_MEASURE_KINDS } from '@nee3/shared-types';
+import {
+  GOAL_DIRECTIONS,
+  GOAL_HOME_LIMIT,
+  GOAL_MEASURE_KINDS,
+  TRACKER_FIELD_KINDS,
+  type TrackerFieldKind,
+} from '@nee3/shared-types';
 
 export type ValidationResult = { valid: true } | { valid: false; error: string };
 
@@ -25,20 +31,129 @@ const isOptionalString = (value: unknown): boolean =>
 const MIN_YEAR = 2000;
 const MAX_YEAR = 2200;
 
-const validateMeasure = (measure: unknown): ValidationResult => {
-  if (measure === undefined || measure === null) return ok;
-  if (typeof measure !== 'object') return fail('measure must be an object.');
-  const { name, unit, kind, start, target } = measure as Record<string, unknown>;
-  if (!isNonEmptyString(name) || !isNonEmptyString(unit)) {
-    return fail('A measure needs a name and a unit.');
-  }
+const isFieldKind = (value: unknown): value is TrackerFieldKind =>
+  (TRACKER_FIELD_KINDS as readonly unknown[]).includes(value);
+
+const validateProgress = (progress: unknown): ValidationResult => {
+  if (typeof progress !== 'object' || progress === null) return fail('progress must be an object.');
+  const { kind, start, target } = progress as Record<string, unknown>;
   if (!(GOAL_MEASURE_KINDS as readonly unknown[]).includes(kind)) {
-    return fail('A measure kind must be latest or total.');
+    return fail('A progress kind must be latest or total.');
   }
   if (!Number.isFinite(start) || !Number.isFinite(target)) {
-    return fail('A measure needs a numeric start and target.');
+    return fail('Progress needs a numeric start and target.');
   }
-  if (start === target) return fail('A measure start and target must differ.');
+  if (start === target) return fail('A progress start and target must differ.');
+  return ok;
+};
+
+const validateTrackerField = (field: unknown): ValidationResult => {
+  if (typeof field !== 'object' || field === null)
+    return fail('A tracker field must be an object.');
+  const { name, kind, unit, progress } = field as Record<string, unknown>;
+  if (!isNonEmptyString(name)) return fail('A tracker field needs a name.');
+  if (!isFieldKind(kind))
+    return fail('A tracker field kind must be number, pair, count or duration.');
+  if ((kind === 'number' || kind === 'pair') && !isNonEmptyString(unit)) {
+    return fail('A number or pair field needs a unit.');
+  }
+  if (progress === undefined || progress === null) return ok;
+  return validateProgress(progress);
+};
+
+// A tracker is a name and at least one field; across everything sent in one request, at most
+// one field may drive progress. The goal's own existing progress field is checked by the caller.
+export const validateTrackers = (trackers: unknown): ValidationResult => {
+  if (trackers === undefined) return ok;
+  if (!Array.isArray(trackers)) return fail('trackers must be a list.');
+  let driving = 0;
+  for (const tracker of trackers as unknown[]) {
+    if (typeof tracker !== 'object' || tracker === null)
+      return fail('A tracker must be an object.');
+    const { name, fields } = tracker as Record<string, unknown>;
+    if (!isNonEmptyString(name)) return fail('A tracker needs a name.');
+    if (!Array.isArray(fields) || fields.length === 0) return fail('A tracker needs a field.');
+    for (const field of fields as unknown[]) {
+      const result = validateTrackerField(field);
+      if (!result.valid) return result;
+      if ((field as { progress?: unknown }).progress) driving += 1;
+    }
+  }
+  if (driving > 1) return fail("Only one field can drive a goal's progress.");
+  return ok;
+};
+
+// An edit lists every field of the tracker by id. Kinds and which field drives progress are
+// fixed, so a field sends `progress` exactly when it already drives it.
+export const validateTrackerUpdate = (
+  input: { name?: unknown; fields?: unknown },
+  stored: { id: number; kind: TrackerFieldKind; drivesProgress: boolean }[],
+): ValidationResult => {
+  if (!isNonEmptyString(input.name)) return fail('A tracker needs a name.');
+  if (!Array.isArray(input.fields) || input.fields.length !== stored.length) {
+    return fail('List every field of the tracker.');
+  }
+  const seen = new Set<unknown>();
+  for (const entry of input.fields as unknown[]) {
+    const { id, name, unit, progress } = (entry ?? {}) as Record<string, unknown>;
+    const field = stored.find((candidate) => candidate.id === id);
+    if (!field) return fail('A field must belong to this tracker.');
+    if (seen.has(id)) return fail('A field can be listed only once.');
+    seen.add(id);
+    if (!isNonEmptyString(name)) return fail('A tracker field needs a name.');
+    if ((field.kind === 'number' || field.kind === 'pair') && !isNonEmptyString(unit)) {
+      return fail('A number or pair field needs a unit.');
+    }
+    if (field.drivesProgress !== (progress !== undefined && progress !== null)) {
+      return fail('Progress belongs to the field that already drives it.');
+    }
+    if (field.drivesProgress) {
+      const result = validateProgress(progress);
+      if (!result.valid) return result;
+    }
+  }
+  return ok;
+};
+
+const validateReadingValue = (
+  kind: TrackerFieldKind,
+  value: unknown,
+  right: unknown,
+): ValidationResult => {
+  const sides = kind === 'pair' ? [value, right] : [value];
+  if (!sides.every((side) => typeof side === 'number' && Number.isFinite(side))) {
+    return fail(
+      kind === 'pair' ? 'A pair needs a left and a right number.' : 'A value must be a number.',
+    );
+  }
+  if (kind !== 'pair' && right !== undefined && right !== null) {
+    return fail('Only a pair has a right side.');
+  }
+  if ((kind === 'count' || kind === 'duration') && sides.some((side) => (side as number) < 0)) {
+    return fail('A count or duration cannot be negative.');
+  }
+  if (kind === 'count' && !Number.isInteger(value)) return fail('A count is a whole number.');
+  return ok;
+};
+
+export const validateReadingInput = (
+  input: { localDate?: unknown; values?: unknown },
+  fields: { id: number; kind: TrackerFieldKind }[],
+): ValidationResult => {
+  if (!isValidDate(input.localDate)) return fail('A valid localDate is required.');
+  if (!Array.isArray(input.values) || input.values.length === 0) {
+    return fail('A reading needs at least one value.');
+  }
+  const seen = new Set<unknown>();
+  for (const entry of input.values as unknown[]) {
+    const { fieldId, value, right } = (entry ?? {}) as Record<string, unknown>;
+    const field = fields.find((candidate) => candidate.id === fieldId);
+    if (!field) return fail('A value must belong to a field of this tracker.');
+    if (seen.has(fieldId)) return fail('A field can have only one value in a reading.');
+    seen.add(fieldId);
+    const result = validateReadingValue(field.kind, value, right);
+    if (!result.valid) return result;
+  }
   return ok;
 };
 
@@ -51,7 +166,7 @@ const validateGoalFields = (
     targetDate?: unknown;
     targetName?: unknown;
     quote?: unknown;
-    measure?: unknown;
+    trackers?: unknown;
   },
   partial: boolean,
 ): ValidationResult => {
@@ -75,7 +190,7 @@ const validateGoalFields = (
     }
   }
   if (!isOptionalDate(input.targetDate)) return fail('targetDate must be a valid date.');
-  return validateMeasure(input.measure);
+  return validateTrackers(input.trackers);
 };
 
 export const validateGoalInput = (input: {
@@ -85,7 +200,7 @@ export const validateGoalInput = (input: {
   targetDate?: unknown;
   targetName?: unknown;
   quote?: unknown;
-  measure?: unknown;
+  trackers?: unknown;
   milestones?: unknown;
 }): ValidationResult => {
   const fields = validateGoalFields(input, false);
@@ -130,21 +245,26 @@ export const validateMilestoneUpdate = (input: {
 };
 
 // A check-in says something: a line, a number or a direction. Which of them is up to the
-// person, but a blank one is not worth appending to a history that cannot be corrected.
+// person, but a blank one is not worth appending to a history that cannot be corrected. The
+// number is the goal's progress field, so a goal with none has no number to record.
 export const validateCheckInInput = (
-  input: { localDate?: unknown; note?: unknown; value?: unknown; direction?: unknown },
-  goal: { hasMeasure: boolean },
+  input: { localDate?: unknown; note?: unknown; reading?: unknown; direction?: unknown },
+  goal: { progressKind: TrackerFieldKind | null },
 ): ValidationResult => {
   if (!isValidDate(input.localDate)) return fail('A valid localDate is required.');
   if (!isOptionalString(input.note)) return fail('note must be text.');
-  const hasValue = input.value !== undefined && input.value !== null;
-  if (hasValue && !Number.isFinite(input.value)) return fail('value must be a number.');
-  if (hasValue && !goal.hasMeasure) return fail('This goal has no number to record.');
+  const hasReading = input.reading !== undefined && input.reading !== null;
+  if (hasReading) {
+    if (goal.progressKind === null) return fail('This goal has no number to record.');
+    const { value, right } = input.reading as Record<string, unknown>;
+    const result = validateReadingValue(goal.progressKind, value, right);
+    if (!result.valid) return result;
+  }
   const hasDirection = input.direction !== undefined && input.direction !== null;
   if (hasDirection && !(GOAL_DIRECTIONS as readonly unknown[]).includes(input.direction)) {
     return fail('direction must be closer, held or drifted.');
   }
-  if (!isNonEmptyString(input.note) && !hasValue && !hasDirection) {
+  if (!isNonEmptyString(input.note) && !hasReading && !hasDirection) {
     return fail('A check-in needs a line, a number or a direction.');
   }
   return ok;

@@ -2,11 +2,14 @@ import type {
   Goal as GoalShape,
   GoalCheckIn as CheckInShape,
   GoalMilestone as MilestoneShape,
+  GoalProgressField,
   GoalWithMilestones,
+  Tracker,
+  TrackerField,
+  TrackerReading,
 } from '@nee3/shared-types';
-import type { GoalRow } from '../../db/goals';
-import type { GoalCheckIn, GoalMilestone } from '../../db/schema';
-import type { SanitizedGoalFields } from './sanitize';
+import type { ProgressRow, TrackerRows } from '../../db/goals';
+import type { Goal, GoalCheckIn, GoalMilestone, GoalTrackerField } from '../../db/schema';
 
 // numeric columns come back from pg as strings, so every number the client reads is converted
 // here once rather than at each use.
@@ -19,57 +22,87 @@ export const serializeMilestone = (milestone: GoalMilestone): MilestoneShape => 
 
 export const serializeCheckIn = (checkIn: GoalCheckIn): CheckInShape => ({
   ...checkIn,
-  value: toNumber(checkIn.value),
   createdAt: checkIn.createdAt.toISOString(),
 });
 
-export const serializeGoal = ({ goal, latestValue }: GoalRow): GoalShape => {
-  const { measureName, measureUnit, measureKind, measureStart, measureTarget, ...rest } = goal;
-  const measure =
-    measureName !== null &&
-    measureUnit !== null &&
-    measureKind !== null &&
-    measureStart !== null &&
-    measureTarget !== null
-      ? {
-          name: measureName,
-          unit: measureUnit,
-          kind: measureKind,
-          start: Number(measureStart),
-          target: Number(measureTarget),
-        }
-      : null;
-  return {
-    ...rest,
-    statusAt: rest.statusAt ? rest.statusAt.toISOString() : null,
-    createdAt: rest.createdAt.toISOString(),
-    updatedAt: rest.updatedAt.toISOString(),
-    measure,
-    // With no check-in number yet, a measure reads from where it started.
-    currentValue: measure ? (toNumber(latestValue) ?? measure.start) : null,
-  };
+// A pair is read against the side farther from the target, so a goal of reaching 40 degrees on
+// both hips is not met by one hip alone (ADR 0020).
+const currentOf = ({ field, latest }: ProgressRow): number => {
+  const start = Number(field.progressStart);
+  if (!latest) return start;
+  const value = Number(latest.value);
+  if (field.kind !== 'pair' || latest.rightValue === null) return value;
+  const right = Number(latest.rightValue);
+  return Number(field.progressTarget) >= start ? Math.min(value, right) : Math.max(value, right);
 };
+
+export const serializeProgress = (row: ProgressRow): GoalProgressField => ({
+  trackerId: row.field.trackerId,
+  fieldId: row.field.id,
+  name: row.field.name,
+  fieldKind: row.field.kind,
+  unit: row.field.unit,
+  kind: row.field.progressKind as GoalProgressField['kind'],
+  start: Number(row.field.progressStart),
+  target: Number(row.field.progressTarget),
+  current: currentOf(row),
+});
+
+export const serializeGoal = (goal: Goal, progress: ProgressRow | undefined): GoalShape => ({
+  ...goal,
+  statusAt: goal.statusAt ? goal.statusAt.toISOString() : null,
+  createdAt: goal.createdAt.toISOString(),
+  updatedAt: goal.updatedAt.toISOString(),
+  progress: progress ? serializeProgress(progress) : null,
+});
 
 export const withMilestones = (
-  rows: GoalRow[],
+  goals: Goal[],
   milestones: GoalMilestone[],
+  progress: Map<number, ProgressRow>,
 ): GoalWithMilestones[] =>
-  rows.map((row) => ({
-    ...serializeGoal(row),
-    milestones: milestones.filter((m) => m.goalId === row.goal.id).map(serializeMilestone),
+  goals.map((goal) => ({
+    ...serializeGoal(goal, progress.get(goal.id)),
+    milestones: milestones.filter((m) => m.goalId === goal.id).map(serializeMilestone),
   }));
 
-// The goal columns a sanitized request writes; a measure fans out to its five columns, and
-// null clears all five together (the table requires all or none).
-export const toGoalColumns = (fields: Partial<SanitizedGoalFields>) => {
-  const { measure, ...rest } = fields;
-  if (measure === undefined) return rest;
-  return {
-    ...rest,
-    measureName: measure?.name ?? null,
-    measureUnit: measure?.unit ?? null,
-    measureKind: measure?.kind ?? null,
-    measureStart: measure ? String(measure.start) : null,
-    measureTarget: measure ? String(measure.target) : null,
-  };
-};
+const serializeField = (field: GoalTrackerField): TrackerField => ({
+  id: field.id,
+  trackerId: field.trackerId,
+  name: field.name,
+  kind: field.kind,
+  unit: field.unit,
+  position: field.position,
+  progress:
+    field.drivesProgress && field.progressKind
+      ? {
+          kind: field.progressKind,
+          start: Number(field.progressStart),
+          target: Number(field.progressTarget),
+        }
+      : null,
+});
+
+export const serializeTrackers = ({ trackers, fields, readings, values }: TrackerRows): Tracker[] =>
+  trackers.map((tracker) => ({
+    id: tracker.id,
+    goalId: tracker.goalId,
+    name: tracker.name,
+    position: tracker.position,
+    fields: fields.filter((field) => field.trackerId === tracker.id).map(serializeField),
+    readings: readings
+      .filter((reading) => reading.trackerId === tracker.id)
+      .map((reading): TrackerReading => ({
+        id: reading.id,
+        trackerId: reading.trackerId,
+        localDate: reading.localDate,
+        createdAt: reading.createdAt.toISOString(),
+        values: values
+          .filter((value) => value.readingId === reading.id)
+          .map((value) => ({
+            fieldId: value.fieldId,
+            value: Number(value.value),
+            right: toNumber(value.rightValue),
+          })),
+      })),
+  }));
