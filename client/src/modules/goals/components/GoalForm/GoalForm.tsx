@@ -27,6 +27,8 @@ export interface GoalFormProps {
   // where they are ticked, so the form never asks for them.
   goal?: Goal;
   thisYear: number;
+  // The year a new goal starts on, when it is not thisYear.
+  defaultYear?: number;
   submitLabel?: string;
 }
 
@@ -38,6 +40,7 @@ export function GoalForm({
   onDiscard,
   goal,
   thisYear,
+  defaultYear,
   submitLabel = 'Set goal',
 }: GoalFormProps) {
   const {
@@ -45,7 +48,7 @@ export function GoalForm({
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<GoalFormValues, unknown, GoalFormOutput>({
-    defaultValues: goal ? toGoalFormValues(goal) : blankGoalValues(thisYear),
+    defaultValues: goal ? toGoalFormValues(goal) : blankGoalValues(defaultYear ?? thisYear),
     resolver: zodResolver(goalSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',

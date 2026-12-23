@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { yearStartYear } from './goalYearStart.ts';
 
-// The captain's rule: a year-start window from Dec 26 to Jan 10 for setting the year's goals.
+// The year-start window runs from Dec 26 to Jan 10 inclusive.
 describe('yearStartYear', () => {
   it.each([
     ['2026-12-25', null],

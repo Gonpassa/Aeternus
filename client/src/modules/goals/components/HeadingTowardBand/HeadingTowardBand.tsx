@@ -1,65 +1,12 @@
 import { Link } from '@tanstack/react-router';
-import type { GoalWithMilestones } from '@nee3/shared-types';
 import { Card } from '../../../../atoms/Card/Card.tsx';
-import { Chip } from '../../../../atoms/Chip/Chip.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
 import { useGoalSummary } from '../../api/goalHooks.ts';
-import { headlineProgress, nextMilestone } from '../../utils/goalProgress.ts';
-import { goalTimeLabel } from '../../utils/goalTime.ts';
 import { yearStartYear } from '../../utils/goalYearStart.ts';
-import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
-
-function BandGoal({ goal, today }: { goal: GoalWithMilestones; today: string }) {
-  const time = goalTimeLabel(goal, today);
-  const progress = headlineProgress(goal);
-  const next = nextMilestone(goal.milestones);
-
-  return (
-    <Stack as="li" listStyleType="none" flex="1" minW="56">
-      <Card
-        asChild
-        display="block"
-        w="100%"
-        color="inherit"
-        textDecoration="none"
-        _hover={{ borderColor: 'inkBlue' }}
-        _focusVisible={{ boxShadow: 'focusRing', outline: 'none' }}
-      >
-        <Link to="/goals/$goalId" params={{ goalId: String(goal.id) }}>
-          <Stack direction="column" gap="2">
-            <Stack align="center" gap="2" wrap="wrap">
-              <Chip tone="inkBlue">{goal.year ?? 'Someday'}</Chip>
-              {time && (
-                <Text textStyle="label" color="inkBlue">
-                  {time}
-                </Text>
-              )}
-            </Stack>
-            <Heading as="h3" variant="card">
-              {goal.title}
-            </Heading>
-            {goal.why && (
-              <Text variant="muted" lineClamp="2">
-                {goal.why}
-              </Text>
-            )}
-            {progress && (
-              <GoalProgressBar reading={progress} name={goal.measure?.name ?? 'Milestones'} />
-            )}
-            {next && (
-              <Text textStyle="label" color="muted">
-                Next: {next.title}
-              </Text>
-            )}
-          </Stack>
-        </Link>
-      </Card>
-    </Stack>
-  );
-}
+import { BandGoal } from './BandGoal/BandGoal.tsx';
 
 // The "Heading toward" band at the top of home: the goals the user put on home, in their order,
 // each with its year, countdown, why, progress and next milestone, so the direction is in front
@@ -84,7 +31,7 @@ export function HeadingTowardBand() {
           {openCheckInCount > 0 && (
             <Link to="/goals/check-in">
               <Text textStyle="button" color="inkBlue">
-                Sunday check-in · {openCheckInCount} to check in
+                Sunday check-in
               </Text>
             </Link>
           )}

@@ -7,6 +7,7 @@ import type { GoalWithMilestones } from '@nee3/shared-types';
 const mockUseGoalSummary = vi.fn();
 const mockUseGoals = vi.fn();
 const mockMutateAsync = vi.fn();
+const mockUseCreateCheckIn = vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
@@ -15,7 +16,10 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('../../api/goalHooks.ts', () => ({
   useGoalSummary: () => mockUseGoalSummary(),
   useGoals: () => mockUseGoals(),
-  useCreateCheckIn: () => ({ mutateAsync: mockMutateAsync }),
+  useCreateCheckIn: (goalId: number) => {
+    mockUseCreateCheckIn(goalId);
+    return { mutateAsync: mockMutateAsync };
+  },
 }));
 
 const { SundayCheckIn } = await import('./SundayCheckIn.tsx');
@@ -45,6 +49,7 @@ describe('SundayCheckIn', () => {
     mockUseGoalSummary.mockReset();
     mockUseGoals.mockReset();
     mockMutateAsync.mockReset();
+    mockUseCreateCheckIn.mockReset();
     mockUseGoals.mockReturnValue({
       data: [goal(1, 'Run a marathon'), goal(2, 'Read 24 books'), goal(3, 'Already done')],
       isPending: false,
@@ -60,7 +65,7 @@ describe('SundayCheckIn', () => {
     expect(screen.getByText('1 of 2')).toBeInTheDocument();
     expect(screen.queryByText('Already done')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Skip this one' }));
 
     expect(screen.getByRole('heading', { name: 'Read 24 books' })).toBeInTheDocument();
     expect(screen.getByText('2 of 2')).toBeInTheDocument();
@@ -72,13 +77,35 @@ describe('SundayCheckIn', () => {
     render(<SundayCheckIn />);
 
     await userEvent.type(screen.getByLabelText('What happened'), 'Ran 16 km on Saturday');
-    await userEvent.click(screen.getByRole('button', { name: 'Save check-in' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save and next' }));
 
     await waitFor(() =>
       expect(mockMutateAsync).toHaveBeenCalledWith(
         expect.objectContaining({ note: 'Ran 16 km on Saturday' }),
       ),
     );
+    expect(mockUseCreateCheckIn).toHaveBeenLastCalledWith(1);
+  });
+
+  it('keeps the position and total steady when a goal is saved, as it leaves the open list', async () => {
+    mockUseGoalSummary.mockReturnValue(withOpen([1, 2, 4]));
+    mockUseGoals.mockReturnValue({
+      data: [goal(1, 'Run a marathon'), goal(2, 'Read 24 books'), goal(4, 'Learn Italian')],
+      isPending: false,
+      isError: false,
+    });
+    mockMutateAsync.mockResolvedValue({});
+    const view = render(<SundayCheckIn />);
+    expect(screen.getByText('1 of 3')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('What happened'), 'Ran');
+    await userEvent.click(screen.getByRole('button', { name: 'Save and next' }));
+    // The server no longer lists the saved goal.
+    mockUseGoalSummary.mockReturnValue(withOpen([2, 4]));
+    view.rerender(<SundayCheckIn />);
+
+    expect(await screen.findByText('2 of 3')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Read 24 books' })).toBeInTheDocument();
   });
 
   it('says nothing is waiting when no goal is open', () => {

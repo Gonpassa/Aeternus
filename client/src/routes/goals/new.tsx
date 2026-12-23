@@ -17,8 +17,9 @@ function NewGoalPage() {
         New goal
       </Heading>
       <GoalForm
-        // Inside the year-start window the form offers the year being started first.
-        thisYear={yearStartYear(toIsoDate(new Date())) ?? new Date().getFullYear()}
+        thisYear={new Date().getFullYear()}
+        // Inside the year-start window the form starts on the year being started.
+        defaultYear={yearStartYear(toIsoDate(new Date())) ?? undefined}
         onSubmit={async (input) => {
           const goal = await createGoal.mutateAsync(input);
           navigate({ to: '/goals/$goalId', params: { goalId: String(goal.id) } });

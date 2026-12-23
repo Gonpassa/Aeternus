@@ -2,72 +2,12 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { GoalWithMilestones } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
-import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
-import { useCreateCheckIn, useGoals, useGoalSummary } from '../../api/goalHooks.ts';
-import { headlineProgress, nextMilestone } from '../../utils/goalProgress.ts';
-import { goalTimeLabel } from '../../utils/goalTime.ts';
-import { CheckInForm } from '../CheckInForm/CheckInForm.tsx';
-import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
-
-function CheckInStep({
-  goal,
-  today,
-  position,
-  total,
-  onSkip,
-}: {
-  goal: GoalWithMilestones;
-  today: string;
-  position: number;
-  total: number;
-  onSkip: () => void;
-}) {
-  const checkIn = useCreateCheckIn(goal.id);
-  const time = goalTimeLabel(goal, today);
-  const progress = headlineProgress(goal);
-  const next = nextMilestone(goal.milestones);
-
-  return (
-    <Stack direction="column" gap="4">
-      <Stack direction="column" gap="2">
-        <Text textStyle="label" color="muted">
-          {position} of {total}
-        </Text>
-        <Heading as="h2" variant="page">
-          {goal.title}
-        </Heading>
-        {time && (
-          <Text textStyle="label" color="inkBlue">
-            {time}
-          </Text>
-        )}
-        {goal.why && <Text whiteSpace="pre-wrap">{goal.why}</Text>}
-        {progress && (
-          <GoalProgressBar reading={progress} name={goal.measure?.name ?? 'Milestones'} />
-        )}
-        {next && (
-          <Text textStyle="label" color="muted">
-            Next: {next.title}
-          </Text>
-        )}
-      </Stack>
-      {/* A saved check-in drops this goal from the open list, which moves to the next one. */}
-      <CheckInForm
-        goal={goal}
-        localDate={today}
-        onCancel={onSkip}
-        onSubmit={async (input) => {
-          await checkIn.mutateAsync(input);
-        }}
-      />
-      <Text variant="muted">Cancel leaves this goal for another day. Nothing is lost.</Text>
-    </Stack>
-  );
-}
+import { useGoals, useGoalSummary } from '../../api/goalHooks.ts';
+import { CheckInStep } from './CheckInStep/CheckInStep.tsx';
 
 // The Sunday check-in: the goals not yet checked in on this week, one at a time, each with
 // the same form as a goal's own page. Skipping a goal only moves on; the goal stays open until
@@ -76,7 +16,9 @@ export function SundayCheckIn() {
   const today = toIsoDate(new Date());
   const summary = useGoalSummary(today);
   const goals = useGoals();
-  const [skipped, setSkipped] = useState<number[]>([]);
+  // Goals already walked past, saved or skipped. A saved goal leaves the open list on the
+  // next read, so it is remembered here to keep the position and the total steady.
+  const [walked, setWalked] = useState<number[]>([]);
 
   if (summary.isPending || goals.isPending) return <LoadingGate minH="30vh" />;
   if (summary.isError || goals.isError || !summary.data || !goals.data) {
@@ -87,7 +29,7 @@ export function SundayCheckIn() {
   const open = summary.data.openCheckInGoalIds
     .map((id) => byId.get(id))
     .filter((goal): goal is GoalWithMilestones => goal !== undefined);
-  const remaining = open.filter((goal) => !skipped.includes(goal.id));
+  const remaining = open.filter((goal) => !walked.includes(goal.id));
   const current = remaining[0];
 
   if (!current) {
@@ -110,9 +52,10 @@ export function SundayCheckIn() {
       key={current.id}
       goal={current}
       today={today}
-      position={skipped.length + 1}
-      total={skipped.length + remaining.length}
-      onSkip={() => setSkipped((ids) => [...ids, current.id])}
+      position={walked.length + 1}
+      total={walked.length + remaining.length}
+      onSkip={() => setWalked((ids) => [...ids, current.id])}
+      onSaved={() => setWalked((ids) => [...ids, current.id])}
     />
   );
 }

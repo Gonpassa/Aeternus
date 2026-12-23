@@ -26,13 +26,22 @@ export interface CheckInFormProps {
   localDate: string;
   onSubmit: (input: CreateGoalCheckInRequest) => Promise<void>;
   onCancel: () => void;
+  submitLabel?: string;
+  cancelLabel?: string;
 }
 
 // One look at one goal: what happened in the user's own words, the number if the goal has one,
 // and which way the stretch moved them. Everything is optional but not everything may be
 // empty. Saving appends; there is no way back to edit it afterwards, so the form says so
 // instead of leaving it to be discovered.
-export function CheckInForm({ goal, localDate, onSubmit, onCancel }: CheckInFormProps) {
+export function CheckInForm({
+  goal,
+  localDate,
+  onSubmit,
+  onCancel,
+  submitLabel = 'Save check-in',
+  cancelLabel = 'Cancel',
+}: CheckInFormProps) {
   const {
     control,
     handleSubmit,
@@ -105,10 +114,10 @@ export function CheckInForm({ goal, localDate, onSubmit, onCancel }: CheckInForm
         <Text variant="muted">A check-in is kept as you save it. A later one adds to it.</Text>
         <Stack justify="flex-end" gap="3">
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button type="submit" loading={isSubmitting}>
-            Save check-in
+            {submitLabel}
           </Button>
         </Stack>
       </Stack>

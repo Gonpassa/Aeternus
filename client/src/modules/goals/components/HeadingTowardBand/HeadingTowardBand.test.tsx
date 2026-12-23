@@ -51,7 +51,7 @@ const summary = (overrides: Record<string, unknown>) => ({
   },
 });
 
-// Frozen on Sunday 2027-03-14, the day the approved preview is drawn for: 196 days to race day.
+// Frozen on Sunday 2027-03-14, which is 196 days before the Sep 26 race day.
 describe('HeadingTowardBand', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -72,13 +72,13 @@ describe('HeadingTowardBand', () => {
     expect(card).toHaveTextContent('Next: Run a half marathon');
   });
 
-  it('links to the Sunday check-in with the count of goals open', () => {
+  it('links to the Sunday check-in without a number while any goal is open', () => {
     mockUseGoalSummary.mockReturnValue(
       summary({ homeGoals: [marathon], openCheckInCount: 2, openCheckInGoalIds: [7, 8] }),
     );
     render(<HeadingTowardBand />);
 
-    expect(screen.getByRole('link', { name: 'Sunday check-in · 2 to check in' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Sunday check-in' })).toHaveAttribute(
       'href',
       '/goals/check-in',
     );

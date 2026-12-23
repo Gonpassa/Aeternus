@@ -1,5 +1,5 @@
-// The window for setting the year's goals runs from Dec 26 to Jan 10 (ADR 0019 and Dai,
-// Milkman and Riis, 2014 on fresh starts). It is the year being started that is returned, so
+// The window for setting the year's goals runs from Dec 26 to Jan 10 (CONTEXT.md, Year start;
+// fresh starts raise commitment, Dai, Milkman and Riis, 2014). It is the year being started that is returned, so
 // a Dec 28 visit offers next year and a Jan 5 visit offers this one.
 export const yearStartYear = (today: string): number | null => {
   const year = Number(today.slice(0, 4));

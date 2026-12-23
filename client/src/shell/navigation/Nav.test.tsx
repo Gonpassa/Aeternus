@@ -199,7 +199,7 @@ describe('Nav', () => {
       expect(hrefs.indexOf('/goals')).toBeLessThan(hrefs.indexOf('/journal'));
     });
 
-    // The captain's plan: a "N to check in" pill on the Goals link that never shows a zero.
+    // The pill counts goals open this week and is absent at zero.
     it('badges Goals with the goals open for check-in this week', () => {
       mockUseGoalSummary.mockReturnValue({ data: { openCheckInCount: 2 } });
       render(<Nav />);
