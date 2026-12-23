@@ -3,6 +3,7 @@ import type {
   TrackerInput,
   UpdateGoalRequest,
   UpdateTrackerRequest,
+  TrackerFieldKind,
 } from '@nee3/shared-types';
 
 // Goals are plain text, as Notes are (ADR 0017): angle brackets a user types are their text,
@@ -36,14 +37,21 @@ export const sanitizeTrackers = (trackers: TrackerInput[] | undefined): TrackerI
     })),
   }));
 
-export const sanitizeTrackerUpdate = (input: UpdateTrackerRequest): UpdateTrackerRequest => ({
+// The stored kinds decide which fields carry a unit, since an edit never sends a kind.
+export const sanitizeTrackerUpdate = (
+  input: UpdateTrackerRequest,
+  stored: { id: number; kind: TrackerFieldKind }[],
+): UpdateTrackerRequest => ({
   name: collapse(input.name),
-  fields: input.fields.map((field) => ({
-    id: field.id,
-    name: collapse(field.name),
-    unit: field.unit == null ? null : collapse(field.unit),
-    progress: field.progress,
-  })),
+  fields: input.fields.map((field) => {
+    const { kind } = stored.find((candidate) => candidate.id === field.id) as { kind: string };
+    return {
+      id: field.id,
+      name: collapse(field.name),
+      unit: kind === 'number' || kind === 'pair' ? collapse(field.unit ?? '') : null,
+      progress: field.progress,
+    };
+  }),
 });
 
 export interface SanitizedGoalFields {

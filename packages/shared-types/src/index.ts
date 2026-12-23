@@ -787,8 +787,9 @@ export interface CreateGoalRequest {
 // status and home position.
 export type UpdateGoalRequest = Partial<Omit<CreateGoalRequest, 'milestones'>>;
 
-// A saved tracker keeps its field kinds, and which field drives progress, so its readings stay
-// valid; everything else about it can be changed. Every field of the tracker is listed by id.
+// A saved tracker keeps its field kinds, which field drives progress and its list of fields, so
+// its readings stay valid; names, units and the progress field's kind, start and target can
+// change. Every field of the tracker is listed by id.
 export interface UpdateTrackerRequest {
   name: string;
   fields: {

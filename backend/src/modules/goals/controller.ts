@@ -431,9 +431,10 @@ export const updateGoalTracker = async (
     const userId = getUserId(req);
     const tracker = await findTrackerOwnedByUser({ goalId, trackerId, userId });
     if (!tracker) return notFound(res, 'Tracker');
+    const stored = await listFieldsByTracker({ trackerId });
     const validation = validateTrackerUpdate(
       req.body as { name?: unknown; fields?: unknown },
-      await listFieldsByTracker({ trackerId }),
+      stored,
     );
     if (!validation.valid) {
       badRequest(res, validation.error);
@@ -441,7 +442,7 @@ export const updateGoalTracker = async (
     }
     await updateTrackerRecord({
       id: trackerId,
-      input: sanitizeTrackerUpdate(req.body as UpdateTrackerRequest),
+      input: sanitizeTrackerUpdate(req.body as UpdateTrackerRequest, stored),
     });
     res.status(200).json(await loadGoalDetail(goalId, userId));
   } catch (err) {

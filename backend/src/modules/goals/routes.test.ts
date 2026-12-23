@@ -452,7 +452,7 @@ describe('goals routes (integration)', () => {
         );
       });
 
-      it('keeps field kinds and the progress field fixed', async () => {
+      it('keeps the field list and the progress field fixed', async () => {
         const id = await createGoal(aliceAgent, hips);
         const tracker = await trackerOf(aliceAgent, id);
         const url = `/api/goals/${id}/trackers/${tracker.id}`;
@@ -501,6 +501,22 @@ describe('goals routes (integration)', () => {
           ).status,
         ).toBe(400);
         expect((await trackerOf(aliceAgent, id)).fields).toHaveLength(2);
+      });
+
+      it('keeps a count without a unit and ignores a kind sent in an edit', async () => {
+        const id = await createGoal(aliceAgent, {
+          title: 'Read',
+          trackers: [{ name: 'Books', fields: [{ name: 'Read', kind: 'count' }] }],
+        });
+        const tracker = await trackerOf(aliceAgent, id);
+        const res = await aliceAgent.patch(`/api/goals/${id}/trackers/${tracker.id}`).send({
+          name: 'Books',
+          fields: [{ id: tracker.fields[0]?.id, name: 'Read', kind: 'number', unit: 'reps' }],
+        });
+        expect(res.status).toBe(200);
+        expect(res.body.goal.trackers[0].fields[0]).toEqual(
+          expect.objectContaining({ kind: 'count', unit: null }),
+        );
       });
 
       it('answers 404 to another user', async () => {
