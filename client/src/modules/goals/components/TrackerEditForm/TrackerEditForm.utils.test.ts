@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tracker } from '@nee3/shared-types';
-import { editOf, editProblem, toTrackerRequest } from './TrackerEditForm.utils.ts';
+import { toEditValues, toTrackerRequest, trackerEditSchema } from './TrackerEditForm.utils.ts';
 
 const run: Tracker = {
   id: 3,
@@ -22,9 +22,16 @@ const run: Tracker = {
   ],
 };
 
+const issues = (values: ReturnType<typeof toEditValues>) => {
+  const result = trackerEditSchema.safeParse(values);
+  return result.success ? [] : result.error.issues.map((i) => [i.path.join('.'), i.message]);
+};
+
 describe('TrackerEditForm.utils', () => {
   it('starts from what is saved and sends it back unchanged when nothing is edited', () => {
-    expect(toTrackerRequest(run, editOf(run))).toEqual({
+    const values = toEditValues(run);
+    expect(issues(values)).toEqual([]);
+    expect(toTrackerRequest(values)).toEqual({
       name: 'Longest run',
       fields: [
         { id: 5, name: 'Distance', unit: 'km', progress: { kind: 'latest', start: 0, target: 42 } },
@@ -34,23 +41,23 @@ describe('TrackerEditForm.utils', () => {
   });
 
   it('sends a moved target on the field that drives progress', () => {
-    const edit = editOf(run);
-    edit.fields[5] = { ...edit.fields[5]!, progress: { kind: 'latest', start: 0, target: 50 } };
-    expect(toTrackerRequest(run, edit).fields[0]?.progress).toEqual({
+    const values = toEditValues(run);
+    values.fields[0] = { ...values.fields[0]!, target: 50 };
+    expect(toTrackerRequest(values).fields[0]?.progress).toEqual({
       kind: 'latest',
       start: 0,
       target: 50,
     });
   });
 
-  it('stops a blank name, a blank unit and a target equal to the start', () => {
-    expect(editProblem(run, { ...editOf(run), name: ' ' })).toBe('The tracker needs a name.');
-    const noUnit = editOf(run);
-    noUnit.fields[5] = { ...noUnit.fields[5]!, unit: '' };
-    expect(editProblem(run, noUnit)).toBe('Distance needs a unit.');
-    const same = editOf(run);
-    same.fields[5] = { ...same.fields[5]!, progress: { kind: 'latest', start: 4, target: 4 } };
-    expect(editProblem(run, same)).toBe('The target must differ from the start.');
-    expect(editProblem(run, editOf(run))).toBeNull();
+  it('puts each problem on the field that has it', () => {
+    const values = toEditValues(run);
+    values.name = ' ';
+    values.fields[0] = { ...values.fields[0]!, unit: '', start: 4, target: 4 };
+    expect(issues(values)).toEqual([
+      ['name', 'The tracker needs a name.'],
+      ['fields.0.unit', 'A unit is needed.'],
+      ['fields.0.target', 'The target must differ from the start.'],
+    ]);
   });
 });

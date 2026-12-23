@@ -119,7 +119,7 @@ describe('TrackerSection', () => {
     });
   });
 
-  it('saves a renamed tracker and a moved target, keeping the readings it was drawn with', async () => {
+  it('sends a renamed tracker and a moved target as one update', async () => {
     mockUpdateTracker.mockResolvedValue(undefined);
     const run: Tracker = {
       ...hips,
@@ -157,5 +157,32 @@ describe('TrackerSection', () => {
         },
       ],
     });
+  });
+
+  it('refuses a target equal to the start and says so beside the target', async () => {
+    const run: Tracker = {
+      ...hips,
+      fields: [
+        {
+          id: 10,
+          trackerId: 7,
+          name: 'Distance',
+          kind: 'number',
+          unit: 'km',
+          position: 0,
+          progress: { kind: 'latest', start: 0, target: 42 },
+        },
+      ],
+      readings: [],
+    };
+    render(<TrackerSection goal={goal('active')} tracker={run} localDate="2027-03-15" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit tracker' }));
+    await userEvent.clear(screen.getByLabelText('Aiming for'));
+    await userEvent.type(screen.getByLabelText('Aiming for'), '0');
+    await userEvent.click(screen.getByRole('button', { name: 'Save tracker' }));
+
+    expect(await screen.findByText('The target must differ from the start.')).toBeInTheDocument();
+    expect(mockUpdateTracker).not.toHaveBeenCalled();
   });
 });

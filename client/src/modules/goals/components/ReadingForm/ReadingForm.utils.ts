@@ -1,41 +1,57 @@
-import type { CreateReadingRequest, Tracker } from '@nee3/shared-types';
-import { EMPTY_DRAFT, type FieldDraft } from '../TrackerFieldInput/TrackerFieldInput.utils.ts';
+import { z } from 'zod';
+import type { CreateReadingRequest, Tracker, TrackerFieldKind } from '@nee3/shared-types';
 
-export type ReadingDrafts = Record<number, FieldDraft>;
-
-export const blankDrafts = (tracker: Tracker): ReadingDrafts =>
-  Object.fromEntries(tracker.fields.map((field) => [field.id, EMPTY_DRAFT]));
+const fieldSchema = z.object({
+  fieldId: z.number(),
+  name: z.string(),
+  kind: z.string(),
+  value: z.number().nullable(),
+  right: z.number().nullable(),
+});
 
 // A reading may leave fields out, but it needs one value, and a pair needs both its sides: half
 // a pair cannot say which side it is.
-export const readingProblem = (tracker: Tracker, drafts: ReadingDrafts): string | null => {
-  const draftOf = (fieldId: number): FieldDraft => drafts[fieldId] ?? EMPTY_DRAFT;
-  const halfPair = tracker.fields.find(
-    (field) =>
-      field.kind === 'pair' &&
-      (draftOf(field.id).value === null) !== (draftOf(field.id).right === null),
-  );
-  if (halfPair) return `${halfPair.name} needs both sides, or neither.`;
-  return tracker.fields.some((field) => draftOf(field.id).value !== null)
-    ? null
-    : 'Give at least one value.';
-};
+export const readingSchema = z
+  .object({ date: z.string().min(1, 'Pick a date.'), fields: z.array(fieldSchema) })
+  .superRefine((values, ctx) => {
+    values.fields.forEach((field, index) => {
+      if (field.kind === 'pair' && (field.value === null) !== (field.right === null)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['fields', index, 'right'],
+          message: `${field.name} needs both sides, or neither.`,
+        });
+      }
+    });
+    if (values.fields.every((field) => field.value === null)) {
+      ctx.addIssue({ code: 'custom', path: ['fields'], message: 'Give at least one value.' });
+    }
+  });
 
-export const toReadingRequest = (
-  tracker: Tracker,
-  drafts: ReadingDrafts,
-  localDate: string,
-): CreateReadingRequest => ({
-  localDate,
-  values: tracker.fields.flatMap((field) => {
-    const draft = drafts[field.id];
-    if (!draft || draft.value === null) return [];
-    return [
-      {
-        fieldId: field.id,
-        value: draft.value,
-        right: field.kind === 'pair' ? draft.right : null,
-      },
-    ];
-  }),
+export type ReadingFormValues = z.infer<typeof readingSchema>;
+
+export const blankReadingValues = (tracker: Tracker, date: string): ReadingFormValues => ({
+  date,
+  fields: tracker.fields.map((field) => ({
+    fieldId: field.id,
+    name: field.name,
+    kind: field.kind satisfies TrackerFieldKind,
+    value: null,
+    right: null,
+  })),
+});
+
+export const toReadingRequest = (values: ReadingFormValues): CreateReadingRequest => ({
+  localDate: values.date,
+  values: values.fields.flatMap((field) =>
+    field.value === null
+      ? []
+      : [
+          {
+            fieldId: field.fieldId,
+            value: field.value,
+            right: field.kind === 'pair' ? field.right : null,
+          },
+        ],
+  ),
 });

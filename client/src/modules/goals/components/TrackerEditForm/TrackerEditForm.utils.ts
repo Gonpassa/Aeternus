@@ -1,60 +1,69 @@
-import type { Tracker, TrackerFieldProgress, UpdateTrackerRequest } from '@nee3/shared-types';
+import { z } from 'zod';
+import type { Tracker, UpdateTrackerRequest } from '@nee3/shared-types';
 
-export interface FieldEdit {
-  name: string;
-  unit: string;
-  progress: {
-    kind: TrackerFieldProgress['kind'];
-    start: number | null;
-    target: number | null;
-  } | null;
-}
-
-export type TrackerEdit = { name: string; fields: Record<number, FieldEdit> };
-
-export const editOf = (tracker: Tracker): TrackerEdit => ({
-  name: tracker.name,
-  fields: Object.fromEntries(
-    tracker.fields.map((field) => [
-      field.id,
-      { name: field.name, unit: field.unit ?? '', progress: field.progress },
-    ]),
-  ),
+const fieldSchema = z.object({
+  fieldId: z.number(),
+  kind: z.string(),
+  name: z.string().trim(),
+  unit: z.string().trim(),
+  drivesProgress: z.boolean(),
+  progressKind: z.string(),
+  start: z.number().nullable(),
+  target: z.number().nullable(),
 });
 
-const needsUnit = (kind: string): boolean => kind === 'number' || kind === 'pair';
+const usesUnit = (kind: string): boolean => kind === 'number' || kind === 'pair';
 
-// What stops a save, or null. Mirrors the server: names and units cannot be blank, and a
-// progress start and target must be numbers that differ.
-export const editProblem = (tracker: Tracker, edit: TrackerEdit): string | null => {
-  if (edit.name.trim() === '') return 'The tracker needs a name.';
-  const problems = tracker.fields.map((field): string | null => {
-    const draft = edit.fields[field.id];
-    if (!draft || draft.name.trim() === '') return 'Every field needs a name.';
-    if (needsUnit(field.kind) && draft.unit.trim() === '') return `${draft.name} needs a unit.`;
-    if (!draft.progress) return null;
-    const { start, target } = draft.progress;
-    if (start === null || target === null) return 'Progress needs a start and a target.';
-    return start === target ? 'The target must differ from the start.' : null;
+// Mirrors the server: names and units cannot be blank, and a progress start and target must be
+// numbers that differ.
+export const trackerEditSchema = z
+  .object({
+    name: z.string().trim().min(1, 'The tracker needs a name.'),
+    fields: z.array(fieldSchema),
+  })
+  .superRefine((values, ctx) => {
+    values.fields.forEach((field, index) => {
+      const issue = (key: string, message: string) =>
+        ctx.addIssue({ code: 'custom', path: ['fields', index, key], message });
+      if (!field.name) issue('name', 'A field needs a name.');
+      if (usesUnit(field.kind) && !field.unit) issue('unit', 'A unit is needed.');
+      if (!field.drivesProgress) return;
+      if (field.start === null) issue('start', 'Start needs a number.');
+      if (field.target === null) issue('target', 'Target needs a number.');
+      if (field.start !== null && field.start === field.target) {
+        issue('target', 'The target must differ from the start.');
+      }
+    });
   });
-  return problems.find((problem) => problem !== null) ?? null;
-};
 
-export const toTrackerRequest = (tracker: Tracker, edit: TrackerEdit): UpdateTrackerRequest => ({
-  name: edit.name,
-  fields: tracker.fields.map((field) => {
-    const draft = edit.fields[field.id] as FieldEdit;
-    return {
-      id: field.id,
-      name: draft.name,
-      unit: needsUnit(field.kind) ? draft.unit : null,
-      ...(draft.progress && {
-        progress: {
-          kind: draft.progress.kind,
-          start: draft.progress.start as number,
-          target: draft.progress.target as number,
-        },
-      }),
-    };
-  }),
+export type TrackerEditValues = z.infer<typeof trackerEditSchema>;
+
+export const toEditValues = (tracker: Tracker): TrackerEditValues => ({
+  name: tracker.name,
+  fields: tracker.fields.map((field) => ({
+    fieldId: field.id,
+    kind: field.kind,
+    name: field.name,
+    unit: field.unit ?? '',
+    drivesProgress: field.progress !== null,
+    progressKind: field.progress?.kind ?? 'latest',
+    start: field.progress?.start ?? null,
+    target: field.progress?.target ?? null,
+  })),
+});
+
+export const toTrackerRequest = (values: TrackerEditValues): UpdateTrackerRequest => ({
+  name: values.name,
+  fields: values.fields.map((field) => ({
+    id: field.fieldId,
+    name: field.name,
+    unit: usesUnit(field.kind) ? field.unit : null,
+    ...(field.drivesProgress && {
+      progress: {
+        kind: field.progressKind === 'total' ? ('total' as const) : ('latest' as const),
+        start: field.start as number,
+        target: field.target as number,
+      },
+    }),
+  })),
 });

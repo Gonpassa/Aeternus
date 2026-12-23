@@ -1,14 +1,19 @@
-import { useState, type FormEvent } from 'react';
-import type { Tracker, UpdateTrackerRequest } from '@nee3/shared-types';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { Tracker, TrackerFieldKind, UpdateTrackerRequest } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
-import { FieldLabel } from '../../../../atoms/FieldLabel/FieldLabel.tsx';
-import { Input } from '../../../../atoms/Input/Input.tsx';
-import { Select } from '../../../../atoms/Select/Select.tsx';
+import { FormField } from '../../../../atoms/FormField/FormField.tsx';
+import { FormSelectField } from '../../../../atoms/FormSelectField/FormSelectField.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { PROGRESS_KIND_OPTIONS } from '../GoalForm/GoalForm.utils.ts';
 import { TrackerFieldInput } from '../TrackerFieldInput/TrackerFieldInput.tsx';
-import { editOf, editProblem, toTrackerRequest, type FieldEdit } from './TrackerEditForm.utils.ts';
+import {
+  toEditValues,
+  toTrackerRequest,
+  trackerEditSchema,
+  type TrackerEditValues,
+} from './TrackerEditForm.utils.ts';
 
 export interface TrackerEditFormProps {
   tracker: Tracker;
@@ -19,98 +24,78 @@ export interface TrackerEditFormProps {
 // A saved tracker keeps its field kinds and which field drives progress, so its readings stay
 // valid; names, units and the progress start, target and kind can change (ADR 0020).
 export function TrackerEditForm({ tracker, onSubmit, onCancel }: TrackerEditFormProps) {
-  const [edit, setEdit] = useState(() => editOf(tracker));
-  const [problem, setProblem] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  const setField = (fieldId: number, change: Partial<FieldEdit>) =>
-    setEdit((current) => ({
-      ...current,
-      fields: {
-        ...current.fields,
-        [fieldId]: { ...(current.fields[fieldId] as FieldEdit), ...change },
-      },
-    }));
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const found = editProblem(tracker, edit);
-    setProblem(found);
-    if (found) return;
-    setSaving(true);
-    try {
-      await onSubmit(toTrackerRequest(tracker, edit));
-    } catch {
-      // The global toast interceptor has already surfaced it; the form keeps what was typed.
-    } finally {
-      setSaving(false);
-    }
-  };
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { isSubmitting },
+  } = useForm<TrackerEditValues>({
+    defaultValues: toEditValues(tracker),
+    resolver: zodResolver(trackerEditSchema),
+    mode: 'onBlur',
+    reValidateMode: 'onChange',
+  });
+  const watched = watch('fields');
 
   return (
     <Stack
       as="form"
       direction="column"
       gap="4"
-      onSubmit={submit}
       aria-label={`Edit ${tracker.name}`}
+      onSubmit={handleSubmit(async (values) => {
+        try {
+          await onSubmit(toTrackerRequest(values));
+        } catch {
+          // The global toast interceptor has already surfaced it; the form keeps what was typed.
+        }
+      })}
     >
-      <FieldLabel>
-        Tracker name
-        <Input
-          value={edit.name}
-          onChange={(event) => setEdit((current) => ({ ...current, name: event.target.value }))}
-        />
-      </FieldLabel>
-      {tracker.fields.map((field) => {
-        const draft = edit.fields[field.id] as FieldEdit;
-        const { progress } = draft;
-        const unit = draft.unit.trim() || null;
+      <FormField control={control} name="name" label="Tracker name" />
+      {tracker.fields.map((field, index) => {
+        const current = watched[index];
+        const base = `fields.${index}` as const;
         return (
           <Stack key={field.id} direction="column" gap="3" role="group" aria-label={field.name}>
             <Stack gap="3" wrap="wrap">
-              <FieldLabel>
-                Field name
-                <Input
-                  value={draft.name}
-                  onChange={(event) => setField(field.id, { name: event.target.value })}
-                />
-              </FieldLabel>
+              <FormField control={control} name={`${base}.name`} label="Field name" />
               {(field.kind === 'number' || field.kind === 'pair') && (
-                <FieldLabel>
-                  Unit
-                  <Input
-                    value={draft.unit}
-                    onChange={(event) => setField(field.id, { unit: event.target.value })}
-                  />
-                </FieldLabel>
+                <FormField control={control} name={`${base}.unit`} label="Unit" />
               )}
             </Stack>
-            {progress && (
+            {current?.drivesProgress && (
               <Stack direction="column" gap="3">
-                <Select
-                  showLabel
-                  aria-label={`${draft.name}, it is`}
+                <FormSelectField
+                  control={control}
+                  name={`${base}.progressKind`}
+                  label="It is"
                   items={PROGRESS_KIND_OPTIONS}
-                  value={progress.kind}
-                  onChange={(kind) =>
-                    setField(field.id, {
-                      progress: { ...progress, kind: kind === 'total' ? 'total' : 'latest' },
-                    })
-                  }
                 />
                 <Stack gap="4" wrap="wrap">
                   {(['start', 'target'] as const).map((edge) => (
-                    <TrackerFieldInput
+                    <Controller
                       key={edge}
-                      kind={field.kind === 'pair' ? 'number' : field.kind}
-                      unit={unit}
-                      label={edge === 'start' ? 'Starting at' : 'Aiming for'}
-                      value={{ value: progress[edge], right: null }}
-                      invalid={problem !== null}
-                      onChange={(next) =>
-                        setField(field.id, { progress: { ...progress, [edge]: next.value } })
-                      }
+                      control={control}
+                      name={`${base}.${edge}`}
+                      render={({ field: control_, fieldState }) => (
+                        <Stack direction="column" gap="1">
+                          <TrackerFieldInput
+                            kind={
+                              field.kind === 'pair' ? 'number' : (field.kind as TrackerFieldKind)
+                            }
+                            unit={current.unit.trim() || null}
+                            label={edge === 'start' ? 'Starting at' : 'Aiming for'}
+                            value={{ value: control_.value, right: null }}
+                            invalid={fieldState.invalid}
+                            onChange={(next) => control_.onChange(next.value)}
+                          />
+                          {fieldState.error && (
+                            <Text variant="formError" role="alert">
+                              {fieldState.error.message}
+                            </Text>
+                          )}
+                        </Stack>
+                      )}
                     />
                   ))}
                 </Stack>
@@ -119,16 +104,11 @@ export function TrackerEditForm({ tracker, onSubmit, onCancel }: TrackerEditForm
           </Stack>
         );
       })}
-      {problem && (
-        <Text variant="formError" role="alert">
-          {problem}
-        </Text>
-      )}
       <Stack justify="flex-end" gap="3">
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" loading={saving}>
+        <Button type="submit" loading={isSubmitting}>
           Save tracker
         </Button>
       </Stack>
