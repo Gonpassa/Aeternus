@@ -38,7 +38,6 @@ describe('TrackerCountInput', () => {
     expect(onChange).toHaveBeenCalledWith(1);
   });
 
-  // Review of the trackers change: a target of 24 took 24 taps, and an empty count showed 0.
   it('takes a typed number and reads an empty box as no value', async () => {
     const onChange = vi.fn();
     render(<Owned onChange={onChange} />);

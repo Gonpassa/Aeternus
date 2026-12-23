@@ -52,9 +52,12 @@ export const fieldProgress = (field: GoalProgressField): ProgressReading => {
   };
 };
 
-// A pair drives progress by its lower side, so its row says so.
-export const progressName = (field: GoalProgressField): string =>
-  field.fieldKind === 'pair' ? `${field.name}, lower side` : field.name;
+// A pair is read against the side farther from the target (ADR 0020): the lower side while the
+// target is above the start, the higher side while it is below.
+export const progressName = (field: GoalProgressField): string => {
+  if (field.fieldKind !== 'pair') return field.name;
+  return `${field.name}, ${field.target > field.start ? 'lower' : 'higher'} side`;
+};
 
 export const milestoneProgress = (milestones: GoalMilestone[]): ProgressReading | null => {
   if (milestones.length === 0) return null;

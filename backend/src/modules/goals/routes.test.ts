@@ -55,8 +55,6 @@ describe('goals routes (integration)', () => {
     ],
   };
 
-  // A hip assessment: internal and external rotation, each a
-  // left and right pair, with the internal one driving progress.
   const numberField = ({
     name = 'n',
     start = 0,
@@ -67,6 +65,8 @@ describe('goals routes (integration)', () => {
     target?: number;
   }) => ({ name, kind: 'number', unit: 'u', progress: { kind: 'total', start, target } });
 
+  // A hip assessment: internal and external rotation, each a left and right pair, with the
+  // internal one driving progress.
   const hips = {
     title: 'Restore my hip mobility',
     trackers: [
@@ -223,7 +223,6 @@ describe('goals routes (integration)', () => {
       expect((await aliceAgent.get(`/api/goals/${id}`)).body.goal.trackers).toHaveLength(1);
     });
 
-    // Review of the trackers change: the 400 told another user that this goal has a progress field.
     it('answers 404, not 400, to another user adding a progress field to a goal', async () => {
       const id = await createGoal(aliceAgent);
       const res = await bobAgent

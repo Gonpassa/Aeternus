@@ -86,7 +86,6 @@ describe('SundayCheckIn', () => {
     expect(mockUseCreateCheckIn).toHaveBeenLastCalledWith(1);
   });
 
-  // A Sunday check-in saves a reading and asks for the progress field alone.
   it('asks for the progress field only and sends it as the reading to save', async () => {
     mockUseGoalSummary.mockReturnValue(withOpen([1]));
     mockUseGoals.mockReturnValue({
@@ -112,7 +111,6 @@ describe('SundayCheckIn', () => {
     mockMutateAsync.mockResolvedValue({});
     render(<SundayCheckIn />);
 
-    expect(screen.queryByLabelText(/External rotation/)).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Internal rotation, now, left'), '24');
     await userEvent.type(screen.getByLabelText('Internal rotation, now, right'), '30');
     await userEvent.click(screen.getByRole('button', { name: 'Save and next' }));

@@ -85,11 +85,13 @@ describe('fieldProgress by field kind', () => {
     expect(fieldProgress(hip).label).toBe('9 of 25°');
   });
 
-  // Review of the trackers change: the approved plan drew the row as "Internal rotation, lower side".
   it('names a pair by the side that counts and every other kind by its field', () => {
     expect(progressName(field({ name: 'Internal rotation', fieldKind: 'pair' }))).toBe(
       'Internal rotation, lower side',
     );
+    expect(
+      progressName(field({ name: 'Resting pulse', fieldKind: 'pair', start: 80, target: 60 })),
+    ).toBe('Resting pulse, higher side');
     expect(progressName(field({ name: 'Longest run' }))).toBe('Longest run');
   });
 });
