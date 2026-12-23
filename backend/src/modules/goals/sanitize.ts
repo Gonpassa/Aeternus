@@ -1,4 +1,9 @@
-import type { CreateGoalRequest, TrackerInput, UpdateGoalRequest } from '@nee3/shared-types';
+import type {
+  CreateGoalRequest,
+  TrackerInput,
+  UpdateGoalRequest,
+  UpdateTrackerRequest,
+} from '@nee3/shared-types';
 
 // Goals are plain text, as Notes are (ADR 0017): angle brackets a user types are their text,
 // so there is no HTML allow-list here, only trimming.
@@ -30,6 +35,16 @@ export const sanitizeTrackers = (trackers: TrackerInput[] | undefined): TrackerI
       progress: field.progress ?? null,
     })),
   }));
+
+export const sanitizeTrackerUpdate = (input: UpdateTrackerRequest): UpdateTrackerRequest => ({
+  name: collapse(input.name),
+  fields: input.fields.map((field) => ({
+    id: field.id,
+    name: collapse(field.name),
+    unit: field.unit == null ? null : collapse(field.unit),
+    progress: field.progress,
+  })),
+});
 
 export interface SanitizedGoalFields {
   title: string;

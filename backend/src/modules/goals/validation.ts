@@ -34,6 +34,19 @@ const MAX_YEAR = 2200;
 const isFieldKind = (value: unknown): value is TrackerFieldKind =>
   (TRACKER_FIELD_KINDS as readonly unknown[]).includes(value);
 
+const validateProgress = (progress: unknown): ValidationResult => {
+  if (typeof progress !== 'object' || progress === null) return fail('progress must be an object.');
+  const { kind, start, target } = progress as Record<string, unknown>;
+  if (!(GOAL_MEASURE_KINDS as readonly unknown[]).includes(kind)) {
+    return fail('A progress kind must be latest or total.');
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(target)) {
+    return fail('Progress needs a numeric start and target.');
+  }
+  if (start === target) return fail('A progress start and target must differ.');
+  return ok;
+};
+
 const validateTrackerField = (field: unknown): ValidationResult => {
   if (typeof field !== 'object' || field === null)
     return fail('A tracker field must be an object.');
@@ -45,16 +58,7 @@ const validateTrackerField = (field: unknown): ValidationResult => {
     return fail('A number or pair field needs a unit.');
   }
   if (progress === undefined || progress === null) return ok;
-  if (typeof progress !== 'object') return fail('progress must be an object.');
-  const { kind: progressKind, start, target } = progress as Record<string, unknown>;
-  if (!(GOAL_MEASURE_KINDS as readonly unknown[]).includes(progressKind)) {
-    return fail('A progress kind must be latest or total.');
-  }
-  if (!Number.isFinite(start) || !Number.isFinite(target)) {
-    return fail('Progress needs a numeric start and target.');
-  }
-  if (start === target) return fail('A progress start and target must differ.');
-  return ok;
+  return validateProgress(progress);
 };
 
 // A tracker is a name and at least one field; across everything sent in one request, at most
@@ -76,6 +80,38 @@ export const validateTrackers = (trackers: unknown): ValidationResult => {
     }
   }
   if (driving > 1) return fail("Only one field can drive a goal's progress.");
+  return ok;
+};
+
+// An edit lists every field of the tracker by id. Kinds and which field drives progress are
+// fixed, so a field sends `progress` exactly when it already drives it.
+export const validateTrackerUpdate = (
+  input: { name?: unknown; fields?: unknown },
+  stored: { id: number; kind: TrackerFieldKind; drivesProgress: boolean }[],
+): ValidationResult => {
+  if (!isNonEmptyString(input.name)) return fail('A tracker needs a name.');
+  if (!Array.isArray(input.fields) || input.fields.length !== stored.length) {
+    return fail('List every field of the tracker.');
+  }
+  const seen = new Set<unknown>();
+  for (const entry of input.fields as unknown[]) {
+    const { id, name, unit, progress } = (entry ?? {}) as Record<string, unknown>;
+    const field = stored.find((candidate) => candidate.id === id);
+    if (!field) return fail('A field must belong to this tracker.');
+    if (seen.has(id)) return fail('A field can be listed only once.');
+    seen.add(id);
+    if (!isNonEmptyString(name)) return fail('A tracker field needs a name.');
+    if ((field.kind === 'number' || field.kind === 'pair') && !isNonEmptyString(unit)) {
+      return fail('A number or pair field needs a unit.');
+    }
+    if (field.drivesProgress !== (progress !== undefined && progress !== null)) {
+      return fail('Progress belongs to the field that already drives it.');
+    }
+    if (field.drivesProgress) {
+      const result = validateProgress(progress);
+      if (!result.valid) return result;
+    }
+  }
   return ok;
 };
 

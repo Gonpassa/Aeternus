@@ -412,6 +412,107 @@ describe('goals routes (integration)', () => {
       ],
     });
 
+    describe('PATCH /api/goals/:id/trackers/:trackerId', () => {
+      const edit = (tracker: { id: number; fields: { id: number }[] }, over: object = {}) => ({
+        name: 'Hip range',
+        fields: [
+          {
+            id: tracker.fields[0]?.id,
+            name: 'IR',
+            unit: 'deg',
+            progress: { kind: 'latest', start: 10, target: 50 },
+          },
+          { id: tracker.fields[1]?.id, name: 'ER', unit: 'deg' },
+        ],
+        ...over,
+      });
+
+      it('renames, changes units and moves the target while the readings stay', async () => {
+        const id = await createGoal(aliceAgent, hips);
+        const tracker = await trackerOf(aliceAgent, id);
+        await aliceAgent
+          .post(`/api/goals/${id}/trackers/${tracker.id}/readings`)
+          .send(readingBody(tracker, '2027-03-14', [24, 30]));
+
+        const res = await aliceAgent
+          .patch(`/api/goals/${id}/trackers/${tracker.id}`)
+          .send(edit(tracker));
+
+        expect(res.status).toBe(200);
+        const saved = res.body.goal.trackers[0];
+        expect(saved.name).toBe('Hip range');
+        expect(saved.fields.map((f: { name: string; unit: string }) => [f.name, f.unit])).toEqual([
+          ['IR', 'deg'],
+          ['ER', 'deg'],
+        ]);
+        expect(saved.fields[0].progress).toEqual({ kind: 'latest', start: 10, target: 50 });
+        expect(saved.readings).toHaveLength(1);
+        expect(res.body.goal.progress).toEqual(
+          expect.objectContaining({ start: 10, target: 50, current: 24 }),
+        );
+      });
+
+      it('keeps field kinds and the progress field fixed', async () => {
+        const id = await createGoal(aliceAgent, hips);
+        const tracker = await trackerOf(aliceAgent, id);
+        const url = `/api/goals/${id}/trackers/${tracker.id}`;
+        const fields = edit(tracker).fields;
+        const [first, second] = fields;
+        expect((await aliceAgent.patch(url).send(edit(tracker, { fields: [first] }))).status).toBe(
+          400,
+        );
+        expect(
+          (
+            await aliceAgent.patch(url).send(
+              edit(tracker, {
+                fields: [first, { ...second, progress: { kind: 'total', start: 0, target: 5 } }],
+              }),
+            )
+          ).status,
+        ).toBe(400);
+        expect(
+          (
+            await aliceAgent
+              .patch(url)
+              .send(edit(tracker, { fields: [{ ...first, progress: undefined }, second] }))
+          ).status,
+        ).toBe(400);
+        expect(
+          (
+            await aliceAgent.patch(url).send(
+              edit(tracker, {
+                fields: [{ ...first, progress: { kind: 'latest', start: 5, target: 5 } }, second],
+              }),
+            )
+          ).status,
+        ).toBe(400);
+        expect(
+          (
+            await aliceAgent
+              .patch(url)
+              .send(edit(tracker, { fields: [{ ...first, id: 999999 }, second] }))
+          ).status,
+        ).toBe(400);
+        expect(
+          (
+            await aliceAgent
+              .patch(url)
+              .send(edit(tracker, { fields: [first, { ...second, unit: ' ' }] }))
+          ).status,
+        ).toBe(400);
+        expect((await trackerOf(aliceAgent, id)).fields).toHaveLength(2);
+      });
+
+      it('answers 404 to another user', async () => {
+        const id = await createGoal(aliceAgent, hips);
+        const tracker = await trackerOf(aliceAgent, id);
+        const res = await bobAgent
+          .patch(`/api/goals/${id}/trackers/${tracker.id}`)
+          .send(edit(tracker));
+        expect(res.status).toBe(404);
+      });
+    });
+
     it('reads a pair driving progress as the side farther from the target', async () => {
       const id = await createGoal(aliceAgent, hips);
       const tracker = await trackerOf(aliceAgent, id);

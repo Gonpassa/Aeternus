@@ -16,6 +16,7 @@ import {
   setHome,
   updateGoal,
   updateGoalMilestone,
+  updateGoalTracker,
 } from './controller';
 
 const router = Router();
@@ -38,6 +39,7 @@ router.delete('/:goalId/milestones/:milestoneId', deleteGoalMilestone);
 // them, because the history is append-only (ADR 0011).
 router.post('/:goalId/check-ins', createGoalCheckIn);
 
+router.patch('/:goalId/trackers/:trackerId', updateGoalTracker);
 router.delete('/:goalId/trackers/:trackerId', deleteGoalTracker);
 router.post('/:goalId/trackers/:trackerId/readings', createGoalReading);
 // A mistaken reading is deleted; there is no PATCH, because a reading is never edited (ADR 0020).

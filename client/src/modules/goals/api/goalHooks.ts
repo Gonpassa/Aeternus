@@ -4,6 +4,7 @@ import type {
   CreateGoalCheckInRequest,
   CreateGoalRequest,
   CreateReadingRequest,
+  UpdateTrackerRequest,
   GoalCheckInResponse,
   GoalDetail,
   GoalMilestone,
@@ -182,6 +183,16 @@ export const useDeleteReading = (goalId: number, trackerId: number) => {
   return useMutation<void, Error, number>({
     mutationFn: async (readingId) => {
       await apiClient.delete(endpoints.goalReading(goalId, trackerId, readingId));
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export const useUpdateTracker = (goalId: number, trackerId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<void, Error, UpdateTrackerRequest>({
+    mutationFn: async (input) => {
+      await apiClient.patch(endpoints.goalTracker(goalId, trackerId), input);
     },
     onSuccess: invalidate,
   });

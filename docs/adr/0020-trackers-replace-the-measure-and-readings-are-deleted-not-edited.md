@@ -26,6 +26,7 @@ Deleting is the only correction offered, because editing would let a stored valu
 - A **Reading** is a date and a value for some of the tracker's fields. It need not hold all of them, because a check-in saves the progress field alone.
 - At most one field per Goal **drives progress**, with a start, a target and the Measure's two kinds: **latest** or running **total**. The database holds this with a partial unique index.
 - A pair that drives progress is read against the side farther from the target, so a goal of 40° on both hips is not met by one hip. For a falling target that is the higher side.
+- A saved tracker can be edited: its name, its field names and units, and the progress field's start, target and kind. Field kinds, which field drives progress and the list of fields are fixed, so every stored reading stays valid. Adding or removing a field on a saved tracker is not offered.
 - Removing a tracker deletes all of its readings, the one bulk deletion here; the goal page asks twice before it does.
 - Sets, sessions and routines of the workout module never become readings; the module shares the field kinds and their inputs and displays, and keeps its own records.
 

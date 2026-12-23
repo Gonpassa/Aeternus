@@ -5,10 +5,12 @@ import type { GoalDetail, Tracker } from '@nee3/shared-types';
 
 const mockDeleteReading = vi.fn();
 const mockCreateReading = vi.fn();
+const mockUpdateTracker = vi.fn();
 
 vi.mock('../../api/goalHooks.ts', () => ({
   useCreateReading: () => ({ mutateAsync: mockCreateReading }),
   useDeleteReading: () => ({ mutate: mockDeleteReading }),
+  useUpdateTracker: () => ({ mutateAsync: mockUpdateTracker }),
   useDeleteTracker: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
@@ -67,6 +69,7 @@ describe('TrackerSection', () => {
   beforeEach(() => {
     mockDeleteReading.mockReset();
     mockCreateReading.mockReset();
+    mockUpdateTracker.mockReset();
   });
 
   it('lists the readings in the order given, with a dash for a field a reading left out', () => {
@@ -96,6 +99,7 @@ describe('TrackerSection', () => {
     render(<TrackerSection goal={goal('achieved')} tracker={hips} localDate="2027-03-15" />);
 
     expect(screen.queryByRole('button', { name: 'Add reading' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit tracker' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Delete the reading/ })).not.toBeInTheDocument();
     expect(screen.getByText('Mar 14, 2027')).toBeInTheDocument();
   });
@@ -112,6 +116,46 @@ describe('TrackerSection', () => {
     expect(mockCreateReading).toHaveBeenCalledWith({
       localDate: '2027-03-15',
       values: [{ fieldId: 10, value: 27, right: 32 }],
+    });
+  });
+
+  it('saves a renamed tracker and a moved target, keeping the readings it was drawn with', async () => {
+    mockUpdateTracker.mockResolvedValue(undefined);
+    const run: Tracker = {
+      ...hips,
+      name: 'Longest run',
+      fields: [
+        {
+          id: 10,
+          trackerId: 7,
+          name: 'Distance',
+          kind: 'number',
+          unit: 'km',
+          position: 0,
+          progress: { kind: 'latest', start: 0, target: 42 },
+        },
+      ],
+      readings: [],
+    };
+    render(<TrackerSection goal={goal('active')} tracker={run} localDate="2027-03-15" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit tracker' }));
+    await userEvent.clear(screen.getByLabelText('Tracker name'));
+    await userEvent.type(screen.getByLabelText('Tracker name'), 'Marathon build');
+    await userEvent.clear(screen.getByLabelText('Aiming for'));
+    await userEvent.type(screen.getByLabelText('Aiming for'), '50');
+    await userEvent.click(screen.getByRole('button', { name: 'Save tracker' }));
+
+    expect(mockUpdateTracker).toHaveBeenCalledWith({
+      name: 'Marathon build',
+      fields: [
+        {
+          id: 10,
+          name: 'Distance',
+          unit: 'km',
+          progress: { kind: 'latest', start: 0, target: 50 },
+        },
+      ],
     });
   });
 });

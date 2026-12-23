@@ -15,6 +15,7 @@ import type {
   SetGoalHomeRequest,
   UpdateGoalMilestoneRequest,
   UpdateGoalRequest,
+  UpdateTrackerRequest,
 } from '@nee3/shared-types';
 import {
   closeGoal as closeGoalRecord,
@@ -24,6 +25,7 @@ import {
   createReading as createReadingRecord,
   deleteReading as deleteReadingRecord,
   deleteTracker as deleteTrackerRecord,
+  updateTracker as updateTrackerRecord,
   findProgressFieldByGoal,
   findReadingInTracker,
   findTrackerOwnedByUser,
@@ -58,6 +60,7 @@ import {
   validateMilestoneInput,
   validateMilestoneUpdate,
   validateReadingInput,
+  validateTrackerUpdate,
 } from './validation';
 import {
   multiline,
@@ -65,6 +68,7 @@ import {
   sanitizeGoalUpdate,
   sanitizeMilestoneTitle,
   sanitizeTrackers,
+  sanitizeTrackerUpdate,
 } from './sanitize';
 import {
   serializeCheckIn,
@@ -408,6 +412,38 @@ export const deleteGoalReading = async (
     if (!reading) return notFound(res, 'Reading');
     await deleteReadingRecord({ id: readingId });
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+// A saved tracker's names, units and progress start, target and kind can be changed; its field
+// kinds cannot, so every stored reading stays valid.
+export const updateGoalTracker = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  const trackerId = parseId(req.params.trackerId);
+  if (goalId === null || trackerId === null) return notFound(res, 'Tracker');
+  try {
+    const userId = getUserId(req);
+    const tracker = await findTrackerOwnedByUser({ goalId, trackerId, userId });
+    if (!tracker) return notFound(res, 'Tracker');
+    const validation = validateTrackerUpdate(
+      req.body as { name?: unknown; fields?: unknown },
+      await listFieldsByTracker({ trackerId }),
+    );
+    if (!validation.valid) {
+      badRequest(res, validation.error);
+      return;
+    }
+    await updateTrackerRecord({
+      id: trackerId,
+      input: sanitizeTrackerUpdate(req.body as UpdateTrackerRequest),
+    });
+    res.status(200).json(await loadGoalDetail(goalId, userId));
   } catch (err) {
     next(err);
   }

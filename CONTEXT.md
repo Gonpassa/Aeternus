@@ -160,7 +160,7 @@ A step on the way to a Goal, titled by the user, optionally dated, ticked off wh
 _Avoid_: Subtask, checklist item
 
 **Tracker**:
-A card of **Fields** attached to one Goal, on which the user takes **Readings** ("Hip rotation": internal rotation and external rotation, each a left and right pair). A Tracker belongs to one Goal and ends with it, and removing one deletes all its Readings; a Goal may have several, shown in a Trackers section after Progress. A Tracker's Fields come in four kinds, shared with the workout module: a **number** with a unit, a left and right **pair** (one value per side, one unit), a **count**, and a **duration**.
+A card of **Fields** attached to one Goal, on which the user takes **Readings** ("Hip rotation": internal rotation and external rotation, each a left and right pair). A Tracker belongs to one Goal and ends with it, and removing one deletes all its Readings (its names, units and progress target can be edited; its Field kinds cannot); a Goal may have several, shown in a Trackers section after Progress. A Tracker's Fields come in four kinds, shared with the workout module: a **number** with a unit, a left and right **pair** (one value per side, one unit), a **count**, and a **duration**.
 _Avoid_: Measure (the single number this replaced), metric, widget
 
 **Field**:

@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
-import type { TrackerInput } from '@nee3/shared-types';
+import type { TrackerInput, UpdateTrackerRequest } from '@nee3/shared-types';
 import { db } from './index';
 import {
   goalCheckIns,
@@ -483,6 +483,33 @@ export const listFieldsByTracker = async ({
   trackerId: number;
 }): Promise<GoalTrackerField[]> =>
   db.select().from(goalTrackerFields).where(eq(goalTrackerFields.trackerId, trackerId));
+
+// Kinds and the progress driver stay as stored; the request has been validated against them.
+export const updateTracker = async ({
+  id,
+  input,
+}: {
+  id: number;
+  input: UpdateTrackerRequest;
+}): Promise<void> => {
+  await db.transaction(async (tx) => {
+    await tx.update(goalTrackers).set({ name: input.name }).where(eq(goalTrackers.id, id));
+    for (const field of input.fields) {
+      await tx
+        .update(goalTrackerFields)
+        .set({
+          name: field.name,
+          unit: field.unit ?? null,
+          ...(field.progress && {
+            progressKind: field.progress.kind,
+            progressStart: String(field.progress.start),
+            progressTarget: String(field.progress.target),
+          }),
+        })
+        .where(and(eq(goalTrackerFields.id, field.id), eq(goalTrackerFields.trackerId, id)));
+    }
+  });
+};
 
 export const deleteTracker = async ({ id }: { id: number }): Promise<void> => {
   await db.delete(goalTrackers).where(eq(goalTrackers.id, id));
