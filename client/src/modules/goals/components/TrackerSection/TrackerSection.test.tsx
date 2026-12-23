@@ -159,7 +159,7 @@ describe('TrackerSection', () => {
     });
   });
 
-  it('refuses a target equal to the start and says so beside the target', async () => {
+  it('shows an error and sends no update when the target equals the start', async () => {
     const run: Tracker = {
       ...hips,
       fields: [
