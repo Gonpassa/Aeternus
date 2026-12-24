@@ -35,7 +35,7 @@ describe('RoutineCard delete', () => {
     expect(deleteRoutine).not.toHaveBeenCalled();
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Delete Back and chest with 2 exercises' }),
+      screen.getByRole('button', { name: 'Delete with 2 exercises from Back and chest' }),
     );
     expect(deleteRoutine).toHaveBeenCalledWith(7);
   });
