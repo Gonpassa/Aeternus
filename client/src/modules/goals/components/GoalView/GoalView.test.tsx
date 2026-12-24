@@ -16,6 +16,9 @@ vi.mock('../../api/goalHooks.ts', () => ({
   useCreateMilestone: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateMilestone: () => ({ mutate: vi.fn(), isPending: false }),
   useDeleteMilestone: () => ({ mutate: vi.fn() }),
+  useCreateLink: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUploadFile: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteAttachment: () => ({ mutate: vi.fn() }),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/goals">{children}</a>,
@@ -35,6 +38,7 @@ const ended = (statusAt: string): GoalDetail =>
     statusNote: 'Crossed the bay alone',
     statusAt,
     progress: null,
+    attachments: [],
     trackers: [],
     milestones: [],
     checkIns: [],

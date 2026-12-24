@@ -141,7 +141,7 @@ The **Topic view** - the page a Topic tag leads to - collects the Permanent note
 General personal goals - "run a marathon next year" - kept so the user stays conscious of the direction they are heading, which means being brought back to them, tracking progress and, with luck, being motivated by it. Goals is its own module and reads no other module's data. It is the one module that shows numbers on a widget and a countdown, and nothing in it shows lateness or a streak. The decisions behind that live in ADR 0019, which records the exception to ADR 0010 and what it keeps from ADR 0016, and ADR 0020, which replaces the Measure with **Trackers**; **Check-ins** are append-only history as Review **Answers** are (ADR 0011).
 
 **Goal**:
-An outcome the user wants to reach, titled as what they will reach ("Run a marathon"), not as the work of getting there. Carries a **Why**, a **Year** or Someday, an optional **Target date**, **Milestones**, any number of **Trackers**, an optional **Quote**, and its **Check-ins**. Active until it ends as **Achieved** or **Let go**.
+An outcome the user wants to reach, titled as what they will reach ("Run a marathon"), not as the work of getting there. Carries a **Why**, a **Year** or Someday, an optional **Target date**, **Milestones**, any number of **Trackers**, **Files** and **Links**, an optional **Quote**, and its **Check-ins**. Active until it ends as **Achieved** or **Let go**.
 _Avoid_: Task, todo, habit (a Goal is an outcome, not something repeated)
 
 **Why**:
@@ -165,6 +165,14 @@ _Avoid_: Measure (the single number this replaced), metric, widget
 
 **Field**:
 One thing a Tracker takes a value of, with a name and a kind. At most one Field per Goal **drives progress**, with a start, a target and a kind - a **latest** reading ("longest run, 16 of 42 km") or a running **total** ("books read, 3 of 24"). A pair that drives progress is read against the side farther from the target, so both sides must arrive. Never required: a Goal made only of Milestones is complete as it stands.
+
+**File**:
+A photo or a PDF kept on one Goal, with a title and an optional date ("Hip assessment, Dec 1"). Its bytes live in the Aeternus database, in a table of their own, and are served only to the signed-in owner. A photo is shrunk in the browser to about 2,000 pixels on its long side and stored as JPEG; a PDF is stored as uploaded; each is at most 20 MB. A File is deleted, never edited, and goes with its Goal. Shown with Links in a Files and links section after Milestones.
+_Avoid_: Attachment, upload, document
+
+**Link**:
+A web address kept on one Goal, with a title and an optional date, opened from the Goal's page. Only http and https addresses are kept. Deleted, never edited, and goes with its Goal. Not a **Link** in Notes (a Permanent note's connection to another note): in Goals, a Link points outside Aeternus.
+_Avoid_: Bookmark, URL
 
 **Reading**:
 A date and a value for some of a Tracker's Fields, added on the Goal's page or saved by a Check-in, and listed newest first. Never edited: a mistaken one is deleted (ADR 0020). The Goal's current number is the progress Field's latest Reading, or its start before any exists. A workout's sets, sessions and routines are never Readings.

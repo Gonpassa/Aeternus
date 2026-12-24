@@ -2,6 +2,8 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { TrackerInput, UpdateTrackerRequest } from '@nee3/shared-types';
 import { db } from './index';
 import {
+  goalAttachmentBytes,
+  goalAttachments,
   goalCheckIns,
   goalMilestones,
   goalReadings,
@@ -10,6 +12,7 @@ import {
   goalTrackers,
   goals,
   Goal,
+  GoalAttachment,
   GoalCheckIn,
   GoalMilestone,
   GoalReading,
@@ -575,4 +578,93 @@ export const findProgressFieldByGoal = async ({
     .from(goalTrackerFields)
     .where(and(eq(goalTrackerFields.goalId, goalId), eq(goalTrackerFields.drivesProgress, true)));
   return field;
+};
+
+// Attachments carry no user id, so ownership is read through the goal. The bytes live in their
+// own table and are read only by `findFileBytes`.
+export const listAttachmentsByGoal = async ({
+  goalId,
+}: {
+  goalId: number;
+}): Promise<GoalAttachment[]> =>
+  db
+    .select()
+    .from(goalAttachments)
+    .where(eq(goalAttachments.goalId, goalId))
+    .orderBy(asc(goalAttachments.createdAt), asc(goalAttachments.id));
+
+export const findAttachmentOwnedByUser = async ({
+  goalId,
+  attachmentId,
+  userId,
+}: {
+  goalId: number;
+  attachmentId: number;
+  userId: number;
+}): Promise<GoalAttachment | undefined> => {
+  const [row] = await db
+    .select({ attachment: goalAttachments })
+    .from(goalAttachments)
+    .innerJoin(goals, eq(goals.id, goalAttachments.goalId))
+    .where(
+      and(
+        eq(goalAttachments.id, attachmentId),
+        eq(goalAttachments.goalId, goalId),
+        eq(goals.userId, userId),
+      ),
+    );
+  return row?.attachment;
+};
+
+export const createLinkAttachment = async (input: {
+  goalId: number;
+  title: string;
+  localDate: string | null;
+  url: string;
+}): Promise<GoalAttachment> => {
+  const [created] = await db
+    .insert(goalAttachments)
+    .values({ ...input, kind: 'link' })
+    .returning();
+  if (!created) {
+    throw new Error('Insert did not return a row');
+  }
+  return created;
+};
+
+export const createFileAttachment = async (input: {
+  goalId: number;
+  title: string;
+  localDate: string | null;
+  fileName: string;
+  contentType: string;
+  data: Buffer;
+}): Promise<GoalAttachment> =>
+  db.transaction(async (tx) => {
+    const { data, ...meta } = input;
+    const [created] = await tx
+      .insert(goalAttachments)
+      .values({ ...meta, kind: 'file', size: data.length })
+      .returning();
+    if (!created) {
+      throw new Error('Insert did not return a row');
+    }
+    await tx.insert(goalAttachmentBytes).values({ attachmentId: created.id, data });
+    return created;
+  });
+
+export const findFileBytes = async ({
+  attachmentId,
+}: {
+  attachmentId: number;
+}): Promise<Buffer | undefined> => {
+  const [row] = await db
+    .select({ data: goalAttachmentBytes.data })
+    .from(goalAttachmentBytes)
+    .where(eq(goalAttachmentBytes.attachmentId, attachmentId));
+  return row?.data;
+};
+
+export const deleteAttachment = async ({ id }: { id: number }): Promise<void> => {
+  await db.delete(goalAttachments).where(eq(goalAttachments.id, id));
 };

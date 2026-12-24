@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Dialog } from '../../../../../../atoms/Dialog/Dialog.tsx';
 import { Text } from '../../../../../../atoms/Text/Text.tsx';
 import { countLabel } from '../../../../../../utils/countLabel.ts';
-import { serverMessage } from '../../../../utils/serverMessage.ts';
+import { serverMessage } from '../../../../../../utils/serverMessage.ts';
 
 export interface DeleteSourceDialogProps {
   open: boolean;

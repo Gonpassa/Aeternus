@@ -639,6 +639,14 @@ export const GOAL_DIRECTIONS = ['closer', 'held', 'drifted'] as const;
 
 export type GoalDirection = (typeof GOAL_DIRECTIONS)[number];
 
+// What a Goal's File may be: a photo, which the client stores as JPEG, or a PDF. The server
+// enforces the same cap and types, since a client is never the only caller.
+export const GOAL_FILE_TYPES = ['image/jpeg', 'application/pdf'] as const;
+export type GoalFileType = (typeof GOAL_FILE_TYPES)[number];
+export const GOAL_FILE_MAX_BYTES = 20 * 1024 * 1024;
+export const GOAL_ATTACHMENT_KINDS = ['link', 'file'] as const;
+export type GoalAttachmentKind = (typeof GOAL_ATTACHMENT_KINDS)[number];
+
 // How many Goals may sit On home at once.
 export const GOAL_HOME_LIMIT = 3;
 
@@ -748,7 +756,35 @@ export interface GoalWithMilestones extends Goal {
   milestones: GoalMilestone[];
 }
 
+// A Link (a web address) or a File (a photo or PDF), kept on one Goal. The file's bytes are
+// never part of this shape: they are fetched from the download route.
+export interface GoalAttachment {
+  id: number;
+  goalId: number;
+  kind: GoalAttachmentKind;
+  title: string;
+  localDate: string | null;
+  // Set on a link only.
+  url: string | null;
+  // Set on a file only.
+  fileName: string | null;
+  contentType: GoalFileType | null;
+  size: number | null;
+  createdAt: string;
+}
+
+export interface CreateGoalLinkRequest {
+  title: string;
+  localDate?: string | null;
+  url: string;
+}
+
+export interface GoalAttachmentResponse {
+  attachment: GoalAttachment;
+}
+
 export interface GoalDetail extends GoalWithMilestones {
+  attachments: GoalAttachment[];
   trackers: Tracker[];
   // Newest first.
   checkIns: GoalCheckIn[];

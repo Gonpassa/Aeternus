@@ -2,6 +2,8 @@ import type {
   Goal as GoalShape,
   GoalCheckIn as CheckInShape,
   GoalMilestone as MilestoneShape,
+  GoalAttachment as AttachmentShape,
+  GoalFileType,
   GoalProgressField,
   GoalWithMilestones,
   Tracker,
@@ -9,7 +11,13 @@ import type {
   TrackerReading,
 } from '@nee3/shared-types';
 import type { ProgressRow, TrackerRows } from '../../db/goals';
-import type { Goal, GoalCheckIn, GoalMilestone, GoalTrackerField } from '../../db/schema';
+import type {
+  Goal,
+  GoalAttachment,
+  GoalCheckIn,
+  GoalMilestone,
+  GoalTrackerField,
+} from '../../db/schema';
 
 // numeric columns come back from pg as strings, so every number the client reads is converted
 // here once rather than at each use.
@@ -18,6 +26,19 @@ const toNumber = (value: string | null): number | null => (value === null ? null
 export const serializeMilestone = (milestone: GoalMilestone): MilestoneShape => ({
   ...milestone,
   doneAt: milestone.doneAt ? milestone.doneAt.toISOString() : null,
+});
+
+export const serializeAttachment = (attachment: GoalAttachment): AttachmentShape => ({
+  id: attachment.id,
+  goalId: attachment.goalId,
+  kind: attachment.kind,
+  title: attachment.title,
+  localDate: attachment.localDate,
+  url: attachment.url,
+  fileName: attachment.fileName,
+  contentType: attachment.contentType as GoalFileType | null,
+  size: attachment.size,
+  createdAt: attachment.createdAt.toISOString(),
 });
 
 export const serializeCheckIn = (checkIn: GoalCheckIn): CheckInShape => ({
