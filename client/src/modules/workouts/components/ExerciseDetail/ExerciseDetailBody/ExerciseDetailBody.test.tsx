@@ -4,9 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { plan } from '../../testPlan.ts';
 import { ExerciseDetailBody } from './ExerciseDetailBody.tsx';
 
-const calls = vi.hoisted(() => ({ replace: vi.fn(), update: vi.fn(), navigate: vi.fn() }));
+const calls = vi.hoisted(() => ({
+  replace: vi.fn(),
+  update: vi.fn(),
+  navigate: vi.fn(),
+  back: vi.fn(),
+}));
 vi.mock('@tanstack/react-router', () => ({
-  useRouter: () => ({ history: { back: vi.fn() } }),
+  useRouter: () => ({ history: { back: calls.back, canGoBack: () => true } }),
   useNavigate: () => calls.navigate,
 }));
 vi.mock('../../../api/workoutHooks.ts', () => ({
@@ -57,9 +62,9 @@ describe('ExerciseDetailBody', () => {
       slotId: 101,
       exerciseId: lat!.id,
     });
-    expect(calls.navigate).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { exerciseId: String(lat!.id) }, search: { routine: 10 } }),
-    );
+    // The pick returns to the plan, where the new exercise now stands in the row.
+    expect(calls.back).toHaveBeenCalled();
+    expect(calls.navigate).not.toHaveBeenCalled();
   });
 
   it('goes back from Replace to the exercise', async () => {

@@ -165,13 +165,15 @@ export function RoutineSection({
           {adding ? (
             <ExercisePicker
               candidates={exercisesNotIn(plan, routine)}
-              creating={createExercise.isPending}
+              creating={createExercise.isPending || createSlot.isPending}
               onClose={() => setAdding(false)}
               onPick={(exercise) => addExercise(exercise.id).catch(() => undefined)}
               onCreate={async (input) => {
                 const response = await createExercise.mutateAsync(input);
                 const made = addedExercise(plan, response.plan);
-                if (made) await addExercise(made.id);
+                // The exercise now exists, so a failed slot write must not send the form back to make it
+                // again; the picker lists it instead.
+                if (made) await addExercise(made.id).catch(() => undefined);
               }}
             />
           ) : (
@@ -210,7 +212,9 @@ export function RoutineSection({
           },
         }}
       >
-        <Text>Its {countText} stay in your library.</Text>
+        <Text>
+          Its {countText} {count === 1 ? 'stays' : 'stay'} in your library.
+        </Text>
       </Dialog>
     </Stack>
   );

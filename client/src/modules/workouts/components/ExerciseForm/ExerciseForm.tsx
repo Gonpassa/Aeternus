@@ -155,6 +155,7 @@ export function ExerciseForm({
               max={2000}
               step={WEIGHT_STEP}
               allowEmpty
+              decimal
               placeholder="Ask"
               unit="lb"
               onChange={setWeight}

@@ -68,6 +68,14 @@ export function RoutineRow({
   }
   return (
     <Stack align="center" gap="1.5" px="3" py="3">
+      <IconButton
+        icon={X}
+        size="sm"
+        variant="outline"
+        color="rust"
+        aria-label={`Remove ${exercise.name} from ${routine.name}`}
+        onClick={onRemove}
+      />
       {details}
       <IconButton
         icon={ArrowUp}
@@ -84,13 +92,6 @@ export function RoutineRow({
         aria-label={`Move ${exercise.name} down`}
         disabled={isLast}
         onClick={() => onMove(1)}
-      />
-      <IconButton
-        icon={X}
-        size="sm"
-        variant="outline"
-        aria-label={`Remove ${exercise.name} from ${routine.name}`}
-        onClick={onRemove}
       />
     </Stack>
   );

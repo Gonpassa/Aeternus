@@ -16,6 +16,8 @@ export interface StepperProps {
   step?: number;
   /** An empty field is a value (null), such as a weight asked the first time. */
   allowEmpty?: boolean;
+  /** Takes fractions such as 47.5; otherwise typed values round to whole numbers. */
+  decimal?: boolean;
   placeholder?: string;
   unit?: string;
 }
@@ -31,6 +33,7 @@ export function Stepper({
   max = 999,
   step = 1,
   allowEmpty = false,
+  decimal = false,
   placeholder,
   unit,
 }: StepperProps) {
@@ -41,7 +44,7 @@ export function Stepper({
   }, [value]);
 
   const commit = () => {
-    const next = commitText(text, { min, max, allowEmpty });
+    const next = commitText(text, { min, max, allowEmpty, decimal });
     if (next === undefined) setText(value === null ? '' : String(value));
     else {
       setText(next === null ? '' : String(next));
@@ -49,7 +52,7 @@ export function Stepper({
     }
   };
   const press = (direction: -1 | 1) => {
-    const next = stepValue(value, direction, { min, max, step });
+    const next = stepValue(value, direction, { min, max, step, allowEmpty });
     if (next !== value) onChange(next);
   };
 
@@ -63,7 +66,7 @@ export function Stepper({
       />
       <Input
         aria-label={label}
-        inputMode="decimal"
+        inputMode={decimal ? 'decimal' : 'numeric'}
         textAlign="center"
         w="20"
         h="10"

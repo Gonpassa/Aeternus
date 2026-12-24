@@ -37,7 +37,7 @@ beforeEach(() => {
   Object.values(calls).forEach((call) => call.mockReset().mockResolvedValue(undefined));
 });
 
-// The Routines tab's section of one routine, as the captain's plan card draws it.
+// The Routines tab's section of one routine, with its turn pill, rows and foot.
 describe('RoutineSection rows', () => {
   it('shows the turn, count, plan chip, Goes up chip and note, each row opening its exercise', () => {
     render(<RoutineSection plan={plan} routine={backAndChest!} turn={1} editing={false} />);
@@ -70,6 +70,27 @@ describe('RoutineSection rows', () => {
 });
 
 describe('RoutineSection Edit mode', () => {
+  it('says a single exercise stays in the library', async () => {
+    render(<RoutineSection plan={plan} routine={legs!} turn={2} editing />);
+    await userEvent.click(screen.getByRole('button', { name: 'Delete routine' }));
+    expect(screen.getByText('Its 1 exercise stays in your library.')).toBeInTheDocument();
+  });
+
+  it('puts the remove button first in the row, before the arrows', () => {
+    render(<RoutineSection plan={plan} routine={backAndChest!} turn={1} editing />);
+    const row = screen.getByRole('button', {
+      name: 'Remove Pull-up from Back and chest',
+    }).parentElement!;
+    const names = within(row)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'));
+    expect(names).toEqual([
+      'Remove Pull-up from Back and chest',
+      'Move Pull-up up',
+      'Move Pull-up down',
+    ]);
+  });
+
   it('removes an exercise from the routine without a confirm', async () => {
     render(<RoutineSection plan={plan} routine={backAndChest!} turn={1} editing />);
     await userEvent.click(

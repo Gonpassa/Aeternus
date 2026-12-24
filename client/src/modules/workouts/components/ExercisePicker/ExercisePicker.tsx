@@ -35,7 +35,10 @@ export function ExercisePicker({
         <ExerciseForm
           pending={creating}
           submitLabel={newSubmitLabel}
-          onSubmit={onCreate}
+          onSubmit={async (input) => {
+            await onCreate(input);
+            setMaking(false);
+          }}
           onCancel={() => setMaking(false)}
         />
       </Stack>

@@ -16,7 +16,7 @@ const bench: Exercise = {
   goesUpOnItsOwn: true,
 };
 
-// The chip on a plan row, written the way the captain's design wrote it.
+// The chip on a plan row, as the workout screen writes it.
 describe('planChip', () => {
   it('writes sets, reps and weight', () => {
     expect(planChip(bench)).toBe('5×5 · 200 lb');

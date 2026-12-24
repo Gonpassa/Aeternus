@@ -41,7 +41,7 @@ export function ExerciseDetailBody({
   const slot = from?.slots.find((one) => one.exerciseId === exercise.id);
 
   const back = () => {
-    if (window.history.length > 1) router.history.back();
+    if (router.history.canGoBack()) router.history.back();
     else navigate({ to: '/workouts/plan' });
   };
 
@@ -52,13 +52,7 @@ export function ExerciseDetailBody({
       slotId: slot.id,
       exerciseId: replacement.id,
     });
-    await navigate({
-      to: '/workouts/exercises/$exerciseId',
-      params: { exerciseId: String(replacement.id) },
-      search: { routine: from.id },
-      replace: true,
-    });
-    setReplacing(false);
+    back();
   };
 
   if (replacing && from && slot) {
@@ -83,7 +77,8 @@ export function ExerciseDetailBody({
           onCreate={async (input) => {
             const response = await create.mutateAsync(input);
             const made = addedExercise(plan, response.plan);
-            if (made) await swapIn(made);
+            // The exercise now exists, so a failed swap leaves it in the picker rather than the form.
+            if (made) await swapIn(made).catch(() => undefined);
           }}
         />
       </Stack>

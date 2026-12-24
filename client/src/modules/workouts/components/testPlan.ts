@@ -15,7 +15,7 @@ export const exercise = (id: number, name: string, extra: Partial<Exercise> = {}
   ...extra,
 });
 
-// A slice of the captain's plan: Bench press is in two routines, Squat in none.
+// A slice of a real plan: Bench press is in two routines, Squat in none.
 export const plan: WorkoutPlan = {
   exercises: [
     exercise(1, 'Bench press', { goesUpOnItsOwn: true, note: 'Pause on the chest' }),

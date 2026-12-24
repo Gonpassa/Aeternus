@@ -16,7 +16,15 @@ describe('Stepper', () => {
   it('commits a typed weight on Enter and an empty one as null', async () => {
     const onChange = vi.fn();
     render(
-      <Stepper aria-label="Weight" value={200} min={0} step={5} allowEmpty onChange={onChange} />,
+      <Stepper
+        aria-label="Weight"
+        value={200}
+        min={0}
+        step={5}
+        allowEmpty
+        decimal
+        onChange={onChange}
+      />,
     );
     const field = screen.getByRole('textbox', { name: 'Weight' });
     await userEvent.clear(field);
@@ -36,5 +44,30 @@ describe('Stepper', () => {
     await userEvent.tab();
     expect(onChange).not.toHaveBeenCalled();
     expect(field).toHaveValue('3');
+  });
+
+  it('rounds a typed fraction of sets and empties a weight stepped down to zero', async () => {
+    const sets = vi.fn();
+    const { unmount } = render(<Stepper aria-label="Sets" value={3} onChange={sets} />);
+    const field = screen.getByRole('textbox', { name: 'Sets' });
+    await userEvent.clear(field);
+    await userEvent.type(field, '3.5{Enter}');
+    expect(sets).toHaveBeenLastCalledWith(4);
+    unmount();
+
+    const weight = vi.fn();
+    render(
+      <Stepper
+        aria-label="Weight"
+        value={5}
+        min={0}
+        step={5}
+        allowEmpty
+        decimal
+        onChange={weight}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Fewer Weight' }));
+    expect(weight).toHaveBeenCalledWith(null);
   });
 });

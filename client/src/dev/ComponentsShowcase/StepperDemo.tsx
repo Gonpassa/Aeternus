@@ -25,6 +25,7 @@ export function StepperDemo() {
             min={0}
             step={5}
             allowEmpty
+            decimal
             placeholder="ask"
             unit="lb"
             onChange={setWeight}

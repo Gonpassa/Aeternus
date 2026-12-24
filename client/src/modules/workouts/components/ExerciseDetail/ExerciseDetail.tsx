@@ -13,6 +13,7 @@ export function ExerciseDetail({
 }) {
   const plan = useWorkoutPlan();
   if (plan.isPending) return <LoadingGate minH="30vh" />;
+  if (plan.isError) return <Text variant="muted">Your plan could not be loaded.</Text>;
   const exercise = plan.data?.exercises.find((one) => one.id === exerciseId);
   if (!plan.data || !exercise)
     return <Text variant="muted">This exercise is not in your library.</Text>;
