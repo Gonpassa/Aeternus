@@ -12,7 +12,6 @@ import {
   setSlotOrder,
   updateExercise,
   updateRoutine,
-  updateRoutineSlot,
 } from './controller';
 
 const router = Router();
@@ -30,7 +29,6 @@ router.patch('/routines/:routineId', updateRoutine);
 router.delete('/routines/:routineId', deleteRoutine);
 router.post('/routines/:routineId/slots', createRoutineSlot);
 router.put('/routines/:routineId/slots/order', setSlotOrder);
-router.put('/routines/:routineId/slots/:slotId', updateRoutineSlot);
 router.delete('/routines/:routineId/slots/:slotId', deleteRoutineSlot);
 
 export default router;

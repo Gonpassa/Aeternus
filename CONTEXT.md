@@ -236,7 +236,7 @@ An ordered list of **Slots** the user does in one workout ("Back and chest"). Ro
 _Avoid_: Workout (that is one performed session), day, program, split
 
 **Slot**:
-A place in a Routine. It points at one Exercise, or takes turns among several - the pull-up one session, the pulldown the next.
+A place in a Routine, holding one Exercise. A slot never takes turns among several: to do another lift on the day, the user changes it during the workout.
 
 **Plan**:
-Every Exercise and Routine the user has. Edited on the plan page, which adds, removes, renames and orders Routines and Slots, edits an Exercise's sets, range, weight, note and whether it goes up on its own, and adds Exercises. A **plan file** (JSON, a list of Routines whose Slots hold Exercises) can be loaded once into an empty Plan; it is read in the browser and never kept in the repository.
+Every Exercise and Routine the user has. Edited on the plan page, which adds, removes, renames and orders Routines and Slots, edits an Exercise's sets, range, weight, note and whether it goes up on its own, and adds Exercises. A **plan file** (JSON, a list of Routines whose Slots each hold an Exercise) can be loaded once into an empty Plan; it is read in the browser and never kept in the repository.

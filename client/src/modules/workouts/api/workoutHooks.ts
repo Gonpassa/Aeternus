@@ -83,31 +83,12 @@ export const useOrderRoutines = () =>
   });
 
 export const useCreateSlot = () =>
-  usePlanWrite(async ({ routineId, exerciseIds }: { routineId: number; exerciseIds: number[] }) => {
+  usePlanWrite(async ({ routineId, exerciseId }: { routineId: number; exerciseId: number }) => {
     const { data } = await apiClient.post<WorkoutPlanResponse>(endpoints.workoutSlots(routineId), {
-      exerciseIds,
+      exerciseId,
     });
     return data;
   });
-
-export const useUpdateSlot = () =>
-  usePlanWrite(
-    async ({
-      routineId,
-      slotId,
-      exerciseIds,
-    }: {
-      routineId: number;
-      slotId: number;
-      exerciseIds: number[];
-    }) => {
-      const { data } = await apiClient.put<WorkoutPlanResponse>(
-        endpoints.workoutSlot(routineId, slotId),
-        { exerciseIds },
-      );
-      return data;
-    },
-  );
 
 export const useDeleteSlot = () =>
   usePlanWrite(async ({ routineId, slotId }: { routineId: number; slotId: number }) => {

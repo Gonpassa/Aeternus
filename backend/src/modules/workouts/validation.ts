@@ -102,7 +102,7 @@ export const parseName = (raw: unknown): Parsed<string> => {
   return { ok: true, value: collapse(name) };
 };
 
-// Every id once: a duplicate would name the same row twice in an order or a slot's turns.
+// Every id once: a duplicate would name the same row twice in an order.
 export const parseIdList = (raw: unknown, field: string, minLength: number): Parsed<number[]> => {
   const list = isObject(raw) ? raw[field] : undefined;
   if (
@@ -115,6 +115,12 @@ export const parseIdList = (raw: unknown, field: string, minLength: number): Par
     return fail(`${field} must be a list of distinct ids.`);
   }
   return { ok: true, value: list as number[] };
+};
+
+export const parseSlotRequest = (raw: unknown): Parsed<number> => {
+  const { exerciseId } = isObject(raw) ? raw : {};
+  if (!isWholeCount(exerciseId, 1, 2147483647)) return fail('exerciseId must be an exercise id.');
+  return { ok: true, value: exerciseId };
 };
 
 const fileExerciseToInput = (raw: unknown, where: string): Parsed<Required<ExerciseInput>> => {
@@ -142,10 +148,10 @@ const fileExerciseToInput = (raw: unknown, where: string): Parsed<Required<Exerc
 };
 
 export interface ParsedPlanFile {
-  routines: { name: string; slots: Required<ExerciseInput>[][] }[];
+  routines: { name: string; slots: Required<ExerciseInput>[] }[];
 }
 
-// A slot is one or more exercises; the whole file is checked before anything is stored.
+// A slot is one exercise; the whole file is checked before anything is stored.
 export const parsePlanFile = (raw: unknown): Parsed<ParsedPlanFile> => {
   const file = raw as PlanFile;
   if (!isObject(raw) || !Array.isArray(file.routines) || file.routines.length === 0) {
@@ -159,22 +165,15 @@ export const parsePlanFile = (raw: unknown): Parsed<ParsedPlanFile> => {
     if (!Array.isArray(routine.slots) || routine.slots.length > 100) {
       return fail(`${routineName.value}: slots must be a list.`);
     }
-    const slots: Required<ExerciseInput>[][] = [];
+    const slots: Required<ExerciseInput>[] = [];
     for (const [s, slot] of routine.slots.entries()) {
       const where = `${routineName.value}, slot ${s + 1}`;
-      const options = isObject(slot)
-        ? (slot.takeTurns ?? (slot.exercise ? [slot.exercise] : null))
-        : null;
-      if (!Array.isArray(options) || options.length === 0) {
-        return fail(`${where}: a slot needs an exercise or takeTurns.`);
+      if (!isObject(slot) || slot.exercise === undefined) {
+        return fail(`${where}: a slot needs an exercise.`);
       }
-      const exercises: Required<ExerciseInput>[] = [];
-      for (const option of options) {
-        const exercise = fileExerciseToInput(option, where);
-        if (!exercise.ok) return exercise;
-        exercises.push(exercise.value);
-      }
-      slots.push(exercises);
+      const exercise = fileExerciseToInput(slot.exercise, where);
+      if (!exercise.ok) return exercise;
+      slots.push(exercise.value);
     }
     routines.push({ name: routineName.value, slots });
   }

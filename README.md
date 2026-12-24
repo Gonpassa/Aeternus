@@ -35,7 +35,7 @@ General personal goals - "run a marathon next year" - kept so you stay conscious
 
 ### Workouts
 
-Lifting logged on a phone, in the manner of StrongLifts 5x5. The plan is built: an exercise library (each exercise has a kind made from the tracker field kinds - weight in lb, reps, a timed hold, one side at a time as a left and right pair - plus sets, a rep or seconds range, a weight, a dumbbell flag, a note and whether it goes up on its own), routines that take turns with no weekday, slots that point at one exercise or take turns among several, a plan page to edit them, and a Load a plan file button that reads a JSON plan once into an empty plan. Logging a workout, the rest timer and the weight rules are not built yet. Workout sets and plans never become tracker readings. See `CONTEXT.md` for the glossary.
+Lifting logged on a phone, in the manner of StrongLifts 5x5. The plan is built: an exercise library (each exercise has a kind made from the tracker field kinds - weight in lb, reps, a timed hold, one side at a time as a left and right pair - plus sets, a rep or seconds range, a weight, a dumbbell flag, a note and whether it goes up on its own), routines that take turns with no weekday, slots that each hold one exercise, a plan page to edit them, and a Load a plan file button that reads a JSON plan once into an empty plan. Logging a workout, the rest timer and the weight rules are not built yet. Workout sets and plans never become tracker readings. See `CONTEXT.md` for the glossary.
 
 ### Structured Writing
 

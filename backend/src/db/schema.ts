@@ -834,6 +834,10 @@ export const routines = pgTable(
 
 export type RoutineRow = typeof routines.$inferSelect;
 
+// A slot holds one Exercise: doing another lift on the day is a swap during the workout, not
+// part of the plan. The exercise key cascades so deleting a user clears their slots: a restrict
+// here is checked before the cascade through routines reaches the slot rows, and would refuse
+// the delete.
 export const routineSlots = pgTable(
   'routine_slots',
   {
@@ -841,6 +845,9 @@ export const routineSlots = pgTable(
     routineId: integer('routine_id')
       .notNull()
       .references(() => routines.id, { onDelete: 'cascade' }),
+    exerciseId: integer('exercise_id')
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
   },
   (table) => ({
@@ -852,22 +859,3 @@ export const routineSlots = pgTable(
 );
 
 export type RoutineSlotRow = typeof routineSlots.$inferSelect;
-
-// A slot with one row is that Exercise; with several it takes turns among them in `position`
-// order. The key cascades so deleting a user clears their slots: a restrict here is checked
-// before the cascade through routines reaches the slot rows, and would refuse the delete.
-export const routineSlotExercises = pgTable(
-  'routine_slot_exercises',
-  {
-    slotId: integer('slot_id')
-      .notNull()
-      .references(() => routineSlots.id, { onDelete: 'cascade' }),
-    exerciseId: integer('exercise_id')
-      .notNull()
-      .references(() => exercises.id, { onDelete: 'cascade' }),
-    position: integer('position').notNull(),
-  },
-  (table) => ({
-    pk: primaryKey({ columns: [table.slotId, table.position] }),
-  }),
-);
