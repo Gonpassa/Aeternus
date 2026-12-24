@@ -33,6 +33,10 @@ A Zettelkasten, as layered by Sönke Ahrens: read a little, write a **Literature
 
 General personal goals - "run a marathon next year" - kept so you stay conscious of the direction you are heading. A goal holds why it matters, a year (or Someday), an optional target date, milestones, any number of trackers (fields that are a number with a unit, a left and right pair, a count or a duration, with dated readings you add or delete and one field that can drive progress), files (photos and PDFs, up to 20 MB, stored in the database) and links, an optional motivation quote, and append-only check-ins; it ends as achieved or let go, with a note. Up to three goals can be pinned to home. Progress and a countdown show; lateness and streaks never do. See `CONTEXT.md` for the glossary and ADRs 0019 and 0020 for the decisions.
 
+### Workouts
+
+Lifting logged on a phone, in the manner of StrongLifts 5x5. The plan is built: an exercise library (each exercise has a kind made from the tracker field kinds - weight in lb, reps, a timed hold, one side at a time as a left and right pair - plus sets, a rep or seconds range, a weight, a dumbbell flag, a note and whether it goes up on its own), routines that take turns with no weekday, slots that point at one exercise or take turns among several, a plan page to edit them, and a Load a plan file button that reads a JSON plan once into an empty plan. Logging a workout, the rest timer and the weight rules are not built yet. Workout sets and plans never become tracker readings. See `CONTEXT.md` for the glossary.
+
 ### Structured Writing
 
 A space for writing meant to be read, not just logged: essays, blog posts, longer-form reflection.
@@ -145,6 +149,10 @@ Out of scope here: AI-assisted quizzing over the corpus (Phase 10), and whether 
 ### Goals (built beside Notes)
 
 Not one of the ten phases: Goals reads no other module's data, so it is built as its own module alongside Notes. The core is built (`backend/src/modules/goals/`, `client/src/modules/goals/`): goals with milestones, trackers with readings, files and links under a Files and links section (`POST /goals/:id/links`, `POST /goals/:id/files` as multipart, `GET /goals/:id/files/:attachmentId`, `DELETE /goals/:id/attachments/:attachmentId`) and a motivation quote, append-only check-ins, achieving or letting go with a note, up to three goals on home, and `GET /goals/summary`. The Goals page groups goals by year, then Someday, then achieved and let go. The home "Heading toward" band, the Sunday check-in (`/goals/check-in`) with its "N to check in" count on the Goals link, the year-start window (Dec 26 to Jan 10) and a Show on home control with an order for the goals on home (`PUT /goals/home`) are built on top of it. The journal link is not.
+
+### Workouts (built beside Notes)
+
+Not one of the ten phases. The plan is built (`backend/src/modules/workouts/`, `client/src/modules/workouts/`): the exercise library, routines and slots, the plan page at `/workouts/plan`, and loading a plan file once (`POST /workouts/plan/import`). `npm run seed:test-entries` loads a generic StrongLifts 5x5 plan into the test database. The workout screen, rest timer, progression, history and offline use come after it.
 
 ### Phase 8 - Structured writing module
 
