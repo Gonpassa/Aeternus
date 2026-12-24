@@ -945,10 +945,9 @@ export interface ExerciseInput {
 
 export type UpdateExerciseRequest = Partial<ExerciseInput>;
 
-// A Slot points at one Exercise, or takes turns among several in the order given.
 export interface RoutineSlot {
   id: number;
-  exerciseIds: number[];
+  exerciseId: number;
 }
 
 export interface Routine {
@@ -974,7 +973,7 @@ export interface CreateRoutineRequest {
 export type UpdateRoutineRequest = CreateRoutineRequest;
 
 export interface SlotRequest {
-  exerciseIds: number[];
+  exerciseId: number;
 }
 
 export interface OrderRequest {
@@ -998,8 +997,7 @@ export interface PlanFileExercise {
 }
 
 export interface PlanFileSlot {
-  exercise?: PlanFileExercise;
-  takeTurns?: PlanFileExercise[];
+  exercise: PlanFileExercise;
 }
 
 export interface PlanFile {

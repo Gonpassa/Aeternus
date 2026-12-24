@@ -68,18 +68,12 @@ describe('parsePlanFile', () => {
     ]);
   });
 
-  it('reads a slot that takes turns and a hold done one side at a time', () => {
+  it('reads a hold done one side at a time', () => {
     const parsed = parsePlanFile({
       routines: [
         {
-          name: 'Pull',
+          name: 'Core',
           slots: [
-            {
-              takeTurns: [
-                { name: 'Pull-up', kind: 'reps', sets: 3, reps: '8' },
-                { name: 'Lat pulldown', kind: 'weight and reps', sets: 3, reps: '8', weight: null },
-              ],
-            },
             {
               exercise: {
                 name: 'Side plank',
@@ -94,15 +88,33 @@ describe('parsePlanFile', () => {
         },
       ],
     });
-    expect(parsed.ok).toBe(true);
-    if (!parsed.ok) return;
-    const [turns, plank] = parsed.value.routines[0]?.slots ?? [];
-    expect(turns?.map((exercise) => exercise.name)).toEqual(['Pull-up', 'Lat pulldown']);
-    expect(plank?.[0]).toMatchObject({
+    expect(parsed.ok && parsed.value.routines[0]?.slots[0]).toMatchObject({
+      name: 'Side plank',
       sets: 3,
       setsRight: 4,
       range: { min: 20, max: 30 },
     });
+  });
+
+  // A slot holds one exercise (CONTEXT.md, Slot), so a file slot that takes turns among several
+  // is refused, naming the slot, rather than loading part of the plan.
+  it('refuses a slot that takes turns among exercises', () => {
+    const parsed = parsePlanFile({
+      routines: [
+        {
+          name: 'Pull',
+          slots: [
+            {
+              takeTurns: [
+                { name: 'Pull-up', kind: 'reps', sets: 3, reps: '8' },
+                { name: 'Lat pulldown', kind: 'weight and reps', sets: 3, reps: '8', weight: null },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(parsed).toEqual({ ok: false, error: 'Pull, slot 1: a slot needs an exercise.' });
   });
 
   it('names the slot that is wrong', () => {

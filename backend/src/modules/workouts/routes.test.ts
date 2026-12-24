@@ -126,7 +126,7 @@ describe('workouts routes (integration)', () => {
     expect(res.status).toBe(400);
   });
 
-  it('builds slots that point at one exercise or take turns, and orders them', async () => {
+  it('builds slots that each hold one exercise, orders and removes them', async () => {
     const routine = await alice.post('/api/workouts/routines').send({ name: 'A' });
     const routineId = routine.body.plan.routines[0].id;
     await alice.post('/api/workouts/exercises').send(squat);
@@ -134,29 +134,41 @@ describe('workouts routes (integration)', () => {
     const library = (await alice.get('/api/workouts/plan')).body.plan.exercises;
     const [lunge, sq] = library; // alphabetical
 
-    await alice.post(`/api/workouts/routines/${routineId}/slots`).send({ exerciseIds: [sq.id] });
+    await alice.post(`/api/workouts/routines/${routineId}/slots`).send({ exerciseId: sq.id });
     const res = await alice
       .post(`/api/workouts/routines/${routineId}/slots`)
-      .send({ exerciseIds: [lunge.id, sq.id] });
-    const [first, turns] = res.body.plan.routines[0].slots;
-    expect(first.exerciseIds).toEqual([sq.id]);
-    expect(turns.exerciseIds).toEqual([lunge.id, sq.id]);
+      .send({ exerciseId: lunge.id });
+    expect(res.status).toBe(201);
+    const [first, second] = res.body.plan.routines[0].slots;
+    expect(first).toEqual({ id: first.id, exerciseId: sq.id });
+    expect(second).toEqual({ id: second.id, exerciseId: lunge.id });
 
     const swapped = await alice
       .put(`/api/workouts/routines/${routineId}/slots/order`)
-      .send({ ids: [turns.id, first.id] });
+      .send({ ids: [second.id, first.id] });
     expect(swapped.body.plan.routines[0].slots.map((s: { id: number }) => s.id)).toEqual([
-      turns.id,
+      second.id,
       first.id,
     ]);
 
-    const edited = await alice
-      .put(`/api/workouts/routines/${routineId}/slots/${first.id}`)
-      .send({ exerciseIds: [lunge.id] });
-    expect(edited.body.plan.routines[0].slots[1].exerciseIds).toEqual([lunge.id]);
+    const removed = await alice.delete(`/api/workouts/routines/${routineId}/slots/${second.id}`);
+    expect(removed.body.plan.routines[0].slots).toEqual([{ id: first.id, exerciseId: sq.id }]);
+  });
 
-    const removed = await alice.delete(`/api/workouts/routines/${routineId}/slots/${turns.id}`);
-    expect(removed.body.plan.routines[0].slots).toHaveLength(1);
+  // A slot holds one exercise (CONTEXT.md, Slot): another lift on the day is a swap during the
+  // workout, so a slot that names several exercises to take turns among is refused.
+  it('refuses a slot that names several exercises', async () => {
+    const routine = await alice.post('/api/workouts/routines').send({ name: 'Pull' });
+    const routineId = routine.body.plan.routines[0].id;
+    await alice.post('/api/workouts/exercises').send({ ...squat, name: 'Pull-up' });
+    const both = await alice.post('/api/workouts/exercises').send({ ...squat, name: 'Pulldown' });
+    const ids = both.body.plan.exercises.map((e: { id: number }) => e.id);
+
+    const res = await alice
+      .post(`/api/workouts/routines/${routineId}/slots`)
+      .send({ exerciseIds: ids });
+    expect(res.status).toBe(400);
+    expect((await alice.get('/api/workouts/plan')).body.plan.routines[0].slots).toEqual([]);
   });
 
   it('refuses a slot that names another user’s exercise', async () => {
@@ -164,7 +176,7 @@ describe('workouts routes (integration)', () => {
     const bobs = await bob.post('/api/workouts/exercises').send(squat);
     const res = await alice
       .post(`/api/workouts/routines/${routine.body.plan.routines[0].id}/slots`)
-      .send({ exerciseIds: [bobs.body.plan.exercises[0].id] });
+      .send({ exerciseId: bobs.body.plan.exercises[0].id });
     expect(res.status).toBe(400);
   });
 
@@ -181,8 +193,8 @@ describe('workouts routes (integration)', () => {
     ]);
     expect(routines.map((r: { name: string }) => r.name)).toEqual(['Workout A', 'Workout B']);
     const squatId = exercises.find((e: { name: string }) => e.name === 'Squat').id;
-    expect(routines[0].slots[0].exerciseIds).toEqual([squatId]);
-    expect(routines[1].slots[0].exerciseIds).toEqual([squatId]);
+    expect(routines[0].slots[0].exerciseId).toBe(squatId);
+    expect(routines[1].slots[0].exerciseId).toBe(squatId);
   });
 
   it('loads nothing when the file has a bad slot', async () => {
@@ -214,7 +226,7 @@ describe('workouts routes (integration)', () => {
 
     await db.execute(sql`DELETE FROM users WHERE id = ${carolUser.id}`);
 
-    const left = await db.execute(sql`SELECT count(*)::int AS n FROM routine_slot_exercises`);
+    const left = await db.execute(sql`SELECT count(*)::int AS n FROM routine_slots`);
     expect(left.rows[0]).toEqual({ n: 0 });
   });
 });

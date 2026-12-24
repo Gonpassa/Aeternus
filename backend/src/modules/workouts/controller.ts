@@ -16,14 +16,18 @@ import {
   listSlotsByRoutines,
   orderRoutines,
   orderSlots,
-  ownsExercises,
   renameRoutine,
-  replaceSlotExercises,
   updateExercise as updateExerciseRecord,
 } from '../../db/workouts';
 import type { ExerciseRow } from '../../db/schema';
 import { getUserId } from '../../types/request';
-import { parseExerciseInput, parseIdList, parseName, parsePlanFile } from './validation';
+import {
+  parseExerciseInput,
+  parseIdList,
+  parseName,
+  parsePlanFile,
+  parseSlotRequest,
+} from './validation';
 
 const badRequest = (res: Response, error: string): void => {
   res.status(400).json({ error } satisfies ApiErrorResponse);
@@ -57,18 +61,13 @@ const loadPlan = async (userId: number): Promise<WorkoutPlanResponse> => {
     listExercises(userId),
     listRoutines(userId),
   ]);
-  const { slots, slotExercises } = await listSlotsByRoutines(routineRows.map((row) => row.id));
+  const slots = await listSlotsByRoutines(routineRows.map((row) => row.id));
   const routines: Routine[] = routineRows.map((routine) => ({
     id: routine.id,
     name: routine.name,
     slots: slots
       .filter((slot) => slot.routineId === routine.id)
-      .map((slot) => ({
-        id: slot.id,
-        exerciseIds: slotExercises
-          .filter((entry) => entry.slotId === slot.id)
-          .map((entry) => entry.exerciseId),
-      })),
+      .map((slot) => ({ id: slot.id, exerciseId: slot.exerciseId })),
   }));
   return { plan: { exercises: exerciseRows.map(serializeExercise), routines } };
 };
@@ -149,33 +148,19 @@ export const setRoutineOrder = handle(async (req, res) => {
   await sendPlan(res, userId);
 });
 
-// The routine in the path is the user's, and each slot exercise is one of theirs too.
-const ownedExerciseIds = async (
-  req: Request,
-  res: Response,
-  userId: number,
-): Promise<number[] | null> => {
-  const ids = parseIdList(req.body, 'exerciseIds', 1);
-  if (!ids.ok) {
-    badRequest(res, ids.error);
-    return null;
-  }
-  if (!(await ownsExercises(userId, ids.value))) {
-    badRequest(res, 'exerciseIds must be exercises in your library.');
-    return null;
-  }
-  return ids.value;
-};
-
+// The routine in the path is the user's, and the slot's exercise is one of theirs too.
 export const createRoutineSlot = handle(async (req, res) => {
   const userId = getUserId(req);
   const routineId = parseId(req.params.routineId);
   if (routineId === null || !(await findRoutine(routineId, userId))) {
     return notFound(res, 'Routine');
   }
-  const exerciseIds = await ownedExerciseIds(req, res, userId);
-  if (!exerciseIds) return;
-  await createSlot(routineId, exerciseIds);
+  const exerciseId = parseSlotRequest(req.body);
+  if (!exerciseId.ok) return badRequest(res, exerciseId.error);
+  if (!(await findExercise(exerciseId.value, userId))) {
+    return badRequest(res, 'exerciseId must be an exercise in your library.');
+  }
+  await createSlot(routineId, exerciseId.value);
   await sendPlan(res, userId, 201);
 });
 
@@ -186,16 +171,6 @@ const findOwnedSlot = async (req: Request, userId: number) => {
   if (!(await findRoutine(routineId, userId))) return null;
   return findSlot(routineId, slotId);
 };
-
-export const updateRoutineSlot = handle(async (req, res) => {
-  const userId = getUserId(req);
-  const slot = await findOwnedSlot(req, userId);
-  if (!slot) return notFound(res, 'Slot');
-  const exerciseIds = await ownedExerciseIds(req, res, userId);
-  if (!exerciseIds) return;
-  await replaceSlotExercises(slot.id, exerciseIds);
-  await sendPlan(res, userId);
-});
 
 export const deleteRoutineSlot = handle(async (req, res) => {
   const userId = getUserId(req);

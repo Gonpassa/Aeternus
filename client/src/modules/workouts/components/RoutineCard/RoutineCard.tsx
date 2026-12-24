@@ -15,12 +15,11 @@ import {
   useOrderRoutines,
   useOrderSlots,
   useRenameRoutine,
-  useUpdateSlot,
 } from '../../api/workoutHooks.ts';
 import { moveId } from '../../utils/planOrder.ts';
 
-// A Routine as the plan page edits it: its name, its place in the turn order, and its slots.
-// A slot with one Exercise is that lift; a slot with several takes turns among them.
+// A Routine as the plan page edits it: its name, its place in the turn order, and its slots,
+// each holding one Exercise.
 export function RoutineCard({
   routine,
   routineIds,
@@ -38,7 +37,6 @@ export function RoutineCard({
   const remove = useDeleteRoutine();
   const orderRoutines = useOrderRoutines();
   const createSlot = useCreateSlot();
-  const updateSlot = useUpdateSlot();
   const deleteSlot = useDeleteSlot();
   const orderSlots = useOrderSlots();
   const nameOf = (id: number) => exercises.find((exercise) => exercise.id === id)?.name ?? '?';
@@ -113,60 +111,26 @@ export function RoutineCard({
         {routine.slots.length === 0 && <Text variant="muted">No exercises in this routine.</Text>}
         <Stack as="ol" direction="column" gap="2" m="0" p="0">
           {routine.slots.map((slot) => (
-            <Stack as="li" key={slot.id} direction="column" gap="2" listStyleType="none">
-              <Stack align="center" gap="2" wrap="wrap">
-                {slot.exerciseIds.map((id, index) => (
-                  <Stack key={id} align="center" gap="1">
-                    {index > 0 && (
-                      <Text as="span" textStyle="label" color="muted">
-                        or
-                      </Text>
-                    )}
-                    <Text as="span">{nameOf(id)}</Text>
-                    <IconButton
-                      icon={X}
-                      size="xs"
-                      aria-label={`Remove ${nameOf(id)} from this slot`}
-                      onClick={() =>
-                        slot.exerciseIds.length === 1
-                          ? deleteSlot.mutate({ routineId: routine.id, slotId: slot.id })
-                          : updateSlot.mutate({
-                              routineId: routine.id,
-                              slotId: slot.id,
-                              exerciseIds: slot.exerciseIds.filter((other) => other !== id),
-                            })
-                      }
-                    />
-                  </Stack>
-                ))}
-              </Stack>
-              <Stack align="center" gap="2" wrap="wrap">
-                <Select
-                  aria-label={`Take turns with another exercise in slot ${slot.exerciseIds.map(nameOf).join(' or ')}`}
-                  placeholder="Take turns with…"
-                  items={items.filter((item) => !slot.exerciseIds.includes(Number(item.value)))}
-                  value=""
-                  onChange={(value) =>
-                    updateSlot.mutate({
-                      routineId: routine.id,
-                      slotId: slot.id,
-                      exerciseIds: [...slot.exerciseIds, Number(value)],
-                    })
-                  }
-                />
-                <IconButton
-                  icon={ArrowUp}
-                  size="sm"
-                  aria-label={`Move ${slot.exerciseIds.map(nameOf).join(' or ')} up`}
-                  onClick={() => moveSlot(slot.id, -1)}
-                />
-                <IconButton
-                  icon={ArrowDown}
-                  size="sm"
-                  aria-label={`Move ${slot.exerciseIds.map(nameOf).join(' or ')} down`}
-                  onClick={() => moveSlot(slot.id, 1)}
-                />
-              </Stack>
+            <Stack as="li" key={slot.id} align="center" gap="2" wrap="wrap" listStyleType="none">
+              <Text as="span">{nameOf(slot.exerciseId)}</Text>
+              <IconButton
+                icon={X}
+                size="xs"
+                aria-label={`Remove ${nameOf(slot.exerciseId)} from ${routine.name}`}
+                onClick={() => deleteSlot.mutate({ routineId: routine.id, slotId: slot.id })}
+              />
+              <IconButton
+                icon={ArrowUp}
+                size="sm"
+                aria-label={`Move ${nameOf(slot.exerciseId)} up`}
+                onClick={() => moveSlot(slot.id, -1)}
+              />
+              <IconButton
+                icon={ArrowDown}
+                size="sm"
+                aria-label={`Move ${nameOf(slot.exerciseId)} down`}
+                onClick={() => moveSlot(slot.id, 1)}
+              />
             </Stack>
           ))}
         </Stack>
@@ -176,7 +140,7 @@ export function RoutineCard({
           items={items}
           value=""
           onChange={(value) =>
-            createSlot.mutate({ routineId: routine.id, exerciseIds: [Number(value)] })
+            createSlot.mutate({ routineId: routine.id, exerciseId: Number(value) })
           }
         />
       </Stack>

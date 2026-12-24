@@ -3,15 +3,12 @@ import type { ExerciseInput } from '@nee3/shared-types';
 import { db } from './index';
 import {
   exercises,
-  routineSlotExercises,
   routineSlots,
   routines,
   type ExerciseRow,
   type RoutineRow,
   type RoutineSlotRow,
 } from './schema';
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const exerciseValues = (userId: number, input: Required<ExerciseInput>) => ({
   userId,
@@ -129,63 +126,24 @@ export const orderRoutines = async (userId: number, ids: number[]): Promise<bool
     return true;
   });
 
-export interface SlotRows {
-  slots: RoutineSlotRow[];
-  slotExercises: { slotId: number; exerciseId: number; position: number }[];
-}
-
-export const listSlotsByRoutines = async (routineIds: number[]): Promise<SlotRows> => {
-  if (routineIds.length === 0) return { slots: [], slotExercises: [] };
-  const slots = await db
+export const listSlotsByRoutines = async (routineIds: number[]): Promise<RoutineSlotRow[]> => {
+  if (routineIds.length === 0) return [];
+  return db
     .select()
     .from(routineSlots)
     .where(inArray(routineSlots.routineId, routineIds))
     .orderBy(asc(routineSlots.position), asc(routineSlots.id));
-  const slotExercises =
-    slots.length === 0
-      ? []
-      : await db
-          .select()
-          .from(routineSlotExercises)
-          .where(
-            inArray(
-              routineSlotExercises.slotId,
-              slots.map((slot) => slot.id),
-            ),
-          )
-          .orderBy(asc(routineSlotExercises.position));
-  return { slots, slotExercises };
 };
 
-// Whether every id is one of the user's exercises.
-export const ownsExercises = async (userId: number, ids: number[]): Promise<boolean> => {
-  const rows = await db
-    .select({ id: exercises.id })
-    .from(exercises)
-    .where(and(eq(exercises.userId, userId), inArray(exercises.id, ids)));
-  return rows.length === ids.length;
+export const createSlot = async (routineId: number, exerciseId: number): Promise<void> => {
+  const [last] = await db
+    .select({ value: max(routineSlots.position) })
+    .from(routineSlots)
+    .where(eq(routineSlots.routineId, routineId));
+  await db
+    .insert(routineSlots)
+    .values({ routineId, exerciseId, position: (last?.value ?? -1) + 1 });
 };
-
-const insertSlotExercises = async (tx: Tx, slotId: number, exerciseIds: number[]) => {
-  await tx
-    .insert(routineSlotExercises)
-    .values(exerciseIds.map((exerciseId, position) => ({ slotId, exerciseId, position })));
-};
-
-export const createSlot = async (routineId: number, exerciseIds: number[]): Promise<number> =>
-  db.transaction(async (tx) => {
-    const [last] = await tx
-      .select({ value: max(routineSlots.position) })
-      .from(routineSlots)
-      .where(eq(routineSlots.routineId, routineId));
-    const [slot] = await tx
-      .insert(routineSlots)
-      .values({ routineId, position: (last?.value ?? -1) + 1 })
-      .returning({ id: routineSlots.id });
-    if (!slot) throw new Error('Insert did not return a row');
-    await insertSlotExercises(tx, slot.id, exerciseIds);
-    return slot.id;
-  });
 
 export const findSlot = async (
   routineId: number,
@@ -197,12 +155,6 @@ export const findSlot = async (
     .where(and(eq(routineSlots.id, slotId), eq(routineSlots.routineId, routineId)));
   return row ?? null;
 };
-
-export const replaceSlotExercises = async (slotId: number, exerciseIds: number[]): Promise<void> =>
-  db.transaction(async (tx) => {
-    await tx.delete(routineSlotExercises).where(eq(routineSlotExercises.slotId, slotId));
-    await insertSlotExercises(tx, slotId, exerciseIds);
-  });
 
 export const deleteSlot = async (slotId: number): Promise<void> => {
   await db.delete(routineSlots).where(eq(routineSlots.id, slotId));
@@ -231,7 +183,7 @@ export const countRoutines = async (userId: number): Promise<number> => {
 };
 
 export interface PlanFileRoutines {
-  routines: { name: string; slots: Required<ExerciseInput>[][] }[];
+  routines: { name: string; slots: Required<ExerciseInput>[] }[];
 }
 
 // An Exercise named twice in a file, or already in the library, is one row: a plan file names
@@ -266,18 +218,12 @@ export const importPlan = async (userId: number, plan: PlanFileRoutines): Promis
         .returning({ id: routines.id });
       if (!created) throw new Error('Insert did not return a row');
       position += 1;
-      for (const [slotPosition, options] of routine.slots.entries()) {
-        const [slot] = await tx
-          .insert(routineSlots)
-          .values({ routineId: created.id, position: slotPosition })
-          .returning({ id: routineSlots.id });
-        if (!slot) throw new Error('Insert did not return a row');
-        const ids: number[] = [];
-        for (const option of options) {
-          const id = await exerciseIdFor(option);
-          if (!ids.includes(id)) ids.push(id);
-        }
-        await insertSlotExercises(tx, slot.id, ids);
+      for (const [slotPosition, exercise] of routine.slots.entries()) {
+        await tx.insert(routineSlots).values({
+          routineId: created.id,
+          exerciseId: await exerciseIdFor(exercise),
+          position: slotPosition,
+        });
       }
     }
   });

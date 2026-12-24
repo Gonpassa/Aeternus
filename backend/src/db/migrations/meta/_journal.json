@@ -127,6 +127,13 @@
       "when": 1798119719983,
       "tag": "0017_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798122909506,
+      "tag": "0018_one_exercise_per_slot",
+      "breakpoints": true
     }
   ]
 }
