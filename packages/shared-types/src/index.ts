@@ -898,3 +898,110 @@ export interface GoalSummaryResponse {
   openCheckInGoalIds: number[];
   hasAnyGoals: boolean;
 }
+
+// Workouts (CONTEXT.md, Workouts). An Exercise's kind is made from the Tracker field kinds
+// (ADR 0020): the weight is a `number` in lb, reps are a `count`, a hold is a `duration` in
+// seconds, and an Exercise done one side at a time carries a `pair` - left and right.
+export const EXERCISE_KINDS = ['weight and reps', 'reps', 'hold'] as const;
+
+export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
+
+// A rep range, or a seconds range for a hold. Equal ends are a single target ("5").
+export interface ExerciseRange {
+  min: number;
+  max: number;
+}
+
+export interface Exercise {
+  id: number;
+  name: string;
+  kind: ExerciseKind;
+  // Sets of a two-sided Exercise, or the left side's sets when `oneSideAtATime`.
+  sets: number;
+  // The right side's sets, which may differ from the left; null unless `oneSideAtATime`.
+  setsRight: number | null;
+  oneSideAtATime: boolean;
+  range: ExerciseRange;
+  // Pounds. Null is asked the first time the Exercise is done. Always null for a hold or reps.
+  weight: number | null;
+  // Dumbbells: the weight is per hand.
+  weightIsEach: boolean;
+  note: string | null;
+  goesUpOnItsOwn: boolean;
+}
+
+export interface ExerciseInput {
+  name: string;
+  kind: ExerciseKind;
+  sets: number;
+  setsRight?: number | null;
+  oneSideAtATime?: boolean;
+  range: ExerciseRange;
+  weight?: number | null;
+  weightIsEach?: boolean;
+  note?: string | null;
+  goesUpOnItsOwn?: boolean;
+}
+
+export type UpdateExerciseRequest = Partial<ExerciseInput>;
+
+// A Slot points at one Exercise, or takes turns among several in the order given.
+export interface RoutineSlot {
+  id: number;
+  exerciseIds: number[];
+}
+
+export interface Routine {
+  id: number;
+  name: string;
+  slots: RoutineSlot[];
+}
+
+// Routines are in turn order; there is no weekday.
+export interface WorkoutPlan {
+  exercises: Exercise[];
+  routines: Routine[];
+}
+
+export interface WorkoutPlanResponse {
+  plan: WorkoutPlan;
+}
+
+export interface CreateRoutineRequest {
+  name: string;
+}
+
+export type UpdateRoutineRequest = CreateRoutineRequest;
+
+export interface SlotRequest {
+  exerciseIds: number[];
+}
+
+export interface OrderRequest {
+  ids: number[];
+}
+
+// The shape of a plan file: rep or seconds ranges are written "5" or "8-10".
+export interface PlanFileExercise {
+  name: string;
+  kind: ExerciseKind;
+  sets?: number;
+  setsLeft?: number;
+  setsRight?: number;
+  oneSideAtATime?: boolean;
+  reps?: string;
+  seconds?: string;
+  weight?: number | null;
+  weightIsEach?: boolean;
+  note?: string;
+  goesUpOnItsOwn?: boolean;
+}
+
+export interface PlanFileSlot {
+  exercise?: PlanFileExercise;
+  takeTurns?: PlanFileExercise[];
+}
+
+export interface PlanFile {
+  routines: { name: string; slots: PlanFileSlot[] }[];
+}

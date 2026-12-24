@@ -1,4 +1,4 @@
-import { BookMarked, BookOpen, Component, Moon, Tags } from 'lucide-react';
+import { BookMarked, BookOpen, Component, Dumbbell, Moon, Tags } from 'lucide-react';
 import { useAuth } from '../AuthProvider.tsx';
 import { Stack } from '../../atoms/Stack/Stack.tsx';
 import { Text } from '../../atoms/Text/Text.tsx';
@@ -20,6 +20,9 @@ export function NavSections({ onLinkClick }: { onLinkClick?: () => void }) {
           </RailLink>
           <RailLink to="/dreams" icon={Moon} onClick={onLinkClick}>
             Dream Journal
+          </RailLink>
+          <RailLink to="/workouts" icon={Dumbbell} onClick={onLinkClick}>
+            Workouts
           </RailLink>
           {/* Notes is a heading rather than a link: the module has no landing page of its
               own, and its pages - Topics, Read and Review - are destinations in their own

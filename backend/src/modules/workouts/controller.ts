@@ -1,0 +1,235 @@
+import { Request, Response, NextFunction } from 'express';
+import type { ApiErrorResponse, Exercise, Routine, WorkoutPlanResponse } from '@nee3/shared-types';
+import {
+  countRoutines,
+  createExercise as createExerciseRecord,
+  createRoutine as createRoutineRecord,
+  createSlot,
+  deleteRoutine as deleteRoutineRecord,
+  deleteSlot,
+  findExercise,
+  findRoutine,
+  findSlot,
+  importPlan,
+  listExercises,
+  listRoutines,
+  listSlotsByRoutines,
+  orderRoutines,
+  orderSlots,
+  ownsExercises,
+  renameRoutine,
+  replaceSlotExercises,
+  updateExercise as updateExerciseRecord,
+} from '../../db/workouts';
+import type { ExerciseRow } from '../../db/schema';
+import { getUserId } from '../../types/request';
+import { parseExerciseInput, parseIdList, parseName, parsePlanFile } from './validation';
+
+const badRequest = (res: Response, error: string): void => {
+  res.status(400).json({ error } satisfies ApiErrorResponse);
+};
+
+const notFound = (res: Response, what: string): void => {
+  res.status(404).json({ error: `${what} not found` } satisfies ApiErrorResponse);
+};
+
+const parseId = (raw: string | undefined): number | null => {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+export const serializeExercise = (row: ExerciseRow): Exercise => ({
+  id: row.id,
+  name: row.name,
+  kind: row.kind,
+  sets: row.sets,
+  setsRight: row.setsRight,
+  oneSideAtATime: row.oneSideAtATime,
+  range: { min: row.rangeMin, max: row.rangeMax },
+  weight: row.weight === null ? null : Number(row.weight),
+  weightIsEach: row.weightIsEach,
+  note: row.note,
+  goesUpOnItsOwn: row.goesUpOnItsOwn,
+});
+
+const loadPlan = async (userId: number): Promise<WorkoutPlanResponse> => {
+  const [exerciseRows, routineRows] = await Promise.all([
+    listExercises(userId),
+    listRoutines(userId),
+  ]);
+  const { slots, slotExercises } = await listSlotsByRoutines(routineRows.map((row) => row.id));
+  const routines: Routine[] = routineRows.map((routine) => ({
+    id: routine.id,
+    name: routine.name,
+    slots: slots
+      .filter((slot) => slot.routineId === routine.id)
+      .map((slot) => ({
+        id: slot.id,
+        exerciseIds: slotExercises
+          .filter((entry) => entry.slotId === slot.id)
+          .map((entry) => entry.exerciseId),
+      })),
+  }));
+  return { plan: { exercises: exerciseRows.map(serializeExercise), routines } };
+};
+
+const sendPlan = async (res: Response, userId: number, status = 200): Promise<void> => {
+  res.status(status).json(await loadPlan(userId));
+};
+
+type Handler = (req: Request, res: Response) => Promise<void>;
+
+const handle =
+  (handler: Handler) =>
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      await handler(req, res);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+export const getPlan = handle(async (req, res) => {
+  await sendPlan(res, getUserId(req));
+});
+
+export const createExercise = handle(async (req, res) => {
+  const parsed = parseExerciseInput(req.body);
+  if (!parsed.ok) return badRequest(res, parsed.error);
+  await createExerciseRecord(getUserId(req), parsed.value);
+  await sendPlan(res, getUserId(req), 201);
+});
+
+// The edit is merged onto the stored Exercise and validated whole, so a PATCH that turns on
+// one side at a time without right sets is refused rather than stored half-made.
+export const updateExercise = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const id = parseId(req.params.exerciseId);
+  const stored = id === null ? null : await findExercise(id, userId);
+  if (id === null || !stored) return notFound(res, 'Exercise');
+  const current = serializeExercise(stored);
+  const parsed = parseExerciseInput({ ...current, ...(req.body as object) });
+  if (!parsed.ok) return badRequest(res, parsed.error);
+  await updateExerciseRecord(id, userId, parsed.value);
+  await sendPlan(res, userId);
+});
+
+export const createRoutine = handle(async (req, res) => {
+  const name = parseName(req.body);
+  if (!name.ok) return badRequest(res, name.error);
+  await createRoutineRecord(getUserId(req), name.value);
+  await sendPlan(res, getUserId(req), 201);
+});
+
+export const updateRoutine = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const name = parseName(req.body);
+  if (!name.ok) return badRequest(res, name.error);
+  const id = parseId(req.params.routineId);
+  if (id === null || !(await renameRoutine(id, userId, name.value))) {
+    return notFound(res, 'Routine');
+  }
+  await sendPlan(res, userId);
+});
+
+export const deleteRoutine = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const id = parseId(req.params.routineId);
+  if (id === null || !(await deleteRoutineRecord(id, userId))) return notFound(res, 'Routine');
+  await sendPlan(res, userId);
+});
+
+export const setRoutineOrder = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const ids = parseIdList(req.body, 'ids', 0);
+  if (!ids.ok) return badRequest(res, ids.error);
+  if (!(await orderRoutines(userId, ids.value))) {
+    return badRequest(res, 'ids must be exactly your routines.');
+  }
+  await sendPlan(res, userId);
+});
+
+// The routine in the path is the user's, and each slot exercise is one of theirs too.
+const ownedExerciseIds = async (
+  req: Request,
+  res: Response,
+  userId: number,
+): Promise<number[] | null> => {
+  const ids = parseIdList(req.body, 'exerciseIds', 1);
+  if (!ids.ok) {
+    badRequest(res, ids.error);
+    return null;
+  }
+  if (!(await ownsExercises(userId, ids.value))) {
+    badRequest(res, 'exerciseIds must be exercises in your library.');
+    return null;
+  }
+  return ids.value;
+};
+
+export const createRoutineSlot = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const routineId = parseId(req.params.routineId);
+  if (routineId === null || !(await findRoutine(routineId, userId))) {
+    return notFound(res, 'Routine');
+  }
+  const exerciseIds = await ownedExerciseIds(req, res, userId);
+  if (!exerciseIds) return;
+  await createSlot(routineId, exerciseIds);
+  await sendPlan(res, userId, 201);
+});
+
+const findOwnedSlot = async (req: Request, userId: number) => {
+  const routineId = parseId(req.params.routineId);
+  const slotId = parseId(req.params.slotId);
+  if (routineId === null || slotId === null) return null;
+  if (!(await findRoutine(routineId, userId))) return null;
+  return findSlot(routineId, slotId);
+};
+
+export const updateRoutineSlot = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const slot = await findOwnedSlot(req, userId);
+  if (!slot) return notFound(res, 'Slot');
+  const exerciseIds = await ownedExerciseIds(req, res, userId);
+  if (!exerciseIds) return;
+  await replaceSlotExercises(slot.id, exerciseIds);
+  await sendPlan(res, userId);
+});
+
+export const deleteRoutineSlot = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const slot = await findOwnedSlot(req, userId);
+  if (!slot) return notFound(res, 'Slot');
+  await deleteSlot(slot.id);
+  await sendPlan(res, userId);
+});
+
+export const setSlotOrder = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const routineId = parseId(req.params.routineId);
+  if (routineId === null || !(await findRoutine(routineId, userId))) {
+    return notFound(res, 'Routine');
+  }
+  const ids = parseIdList(req.body, 'ids', 0);
+  if (!ids.ok) return badRequest(res, ids.error);
+  if (!(await orderSlots(routineId, ids.value))) {
+    return badRequest(res, 'ids must be exactly this routine’s slots.');
+  }
+  await sendPlan(res, userId);
+});
+
+// A plan is loaded once, into an empty plan: loading it again would double every routine.
+export const loadPlanFile = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const parsed = parsePlanFile(req.body);
+  if (!parsed.ok) return badRequest(res, parsed.error);
+  if ((await countRoutines(userId)) > 0) {
+    res.status(409).json({
+      error: 'A plan file loads into an empty plan; remove your routines first.',
+    } satisfies ApiErrorResponse);
+    return;
+  }
+  await importPlan(userId, parsed.value);
+  await sendPlan(res, userId, 201);
+});

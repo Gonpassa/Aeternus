@@ -10,6 +10,9 @@ import {
   listTrackersByGoal,
 } from '../db/goals';
 import type { TrackerInput } from '@nee3/shared-types';
+import { countRoutines, importPlan } from '../db/workouts';
+import { parsePlanFile } from '../modules/workouts/validation';
+import { strongliftsPlan } from '../modules/workouts/strongliftsPlan';
 import { NewEntry } from '../db/schema';
 import config from '../config/default';
 
@@ -285,6 +288,15 @@ const seedGoals = async (userId: number): Promise<{ created: number; skipped: nu
   return { created, skipped };
 };
 
+// The generic StrongLifts 5x5 plan, loaded only into an empty plan so a re-run adds nothing.
+const seedWorkoutPlan = async (userId: number): Promise<boolean> => {
+  if ((await countRoutines(userId)) > 0) return false;
+  const parsed = parsePlanFile(strongliftsPlan);
+  if (!parsed.ok) throw new Error(parsed.error);
+  await importPlan(userId, parsed.value);
+  return true;
+};
+
 const seed = async (): Promise<void> => {
   const username = process.argv[2] ?? 'test';
   const user = await findByUsername(username);
@@ -314,6 +326,11 @@ const seed = async (): Promise<void> => {
   // eslint-disable-next-line no-console
   console.log(
     `Seeded goals for "${username}": ${goalCounts.created} created, ${goalCounts.skipped} skipped (already existed).`,
+  );
+  const planLoaded = await seedWorkoutPlan(user.id);
+  // eslint-disable-next-line no-console
+  console.log(
+    `Seeded workout plan for "${username}": ${planLoaded ? 'loaded' : 'skipped (already has routines)'}.`,
   );
   // eslint-disable-next-line no-console
   console.log(

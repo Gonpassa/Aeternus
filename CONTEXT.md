@@ -211,3 +211,32 @@ A Goal that ended because the user reached it, closed with a note in their words
 **Let go**:
 A Goal that ended because the user chose to stop pursuing it, closed with a note. Not a failure state and not a lesser Achieved: the note says why, and the Goal stays on the Goals page as a decision made.
 _Avoid_: Abandoned, failed, dropped, cancelled
+
+## Workouts
+
+Lifting logged on a phone in the gym, in the manner of StrongLifts 5x5. This part is the plan only: what the user lifts and in what order. Workouts reads no other module's data. An Exercise's kind is made from the **Tracker** field kinds (ADR 0020), so the building blocks are shared, but a set or a plan is never a Tracker reading: nothing here is written to a Goal.
+
+**Exercise**:
+One lift or hold in the user's library, kept once however many Routines use it. Has a name and a **kind** - weight and reps, reps only, or a hold - a number of sets (or left and right sets), a **range** of reps or seconds, a weight in lb (null is asked the first time it is done), an **each** flag for dumbbells (the weight is per hand), a note, and whether it **goes up on its own**. A weight is a number in lb, reps a count, a hold a duration, and one side at a time a pair.
+_Avoid_: Movement, lift (a hold is not a lift), template
+
+**One side at a time**:
+Said of an Exercise done on the left and then the right, each with its own set count; the right may have more ("one extra set on the right"). It is the pair field kind.
+
+**Range**:
+The reps, or the seconds of a hold, an Exercise aims for: "5", or "8-10". The top of the range is what a set must reach for a weight to go up.
+_Avoid_: Target, goal (Goal is its own module)
+
+**Goes up on its own**:
+Said of an Exercise whose weight is raised by the app once every set of a finished workout reached the top of its range. Every other Exercise keeps its weight until the user changes it. The rule that raises it arrives with the workout screen.
+_Avoid_: Progressive overload, auto-progression
+
+**Routine**:
+An ordered list of **Slots** the user does in one workout ("Back and chest"). Routines take turns in an order the user sets and have no weekday, because a session may be skipped or moved.
+_Avoid_: Workout (that is one performed session), day, program, split
+
+**Slot**:
+A place in a Routine. It points at one Exercise, or takes turns among several - the pull-up one session, the pulldown the next.
+
+**Plan**:
+Every Exercise and Routine the user has. Edited on the plan page, which adds, removes, renames and orders Routines and Slots, edits an Exercise's sets, range, weight, note and whether it goes up on its own, and adds Exercises. A **plan file** (JSON, a list of Routines whose Slots hold Exercises) can be loaded once into an empty Plan; it is read in the browser and never kept in the repository.

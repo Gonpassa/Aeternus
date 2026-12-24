@@ -18,6 +18,7 @@ import linksRouter from './modules/notes/linksRoutes';
 import topicsRouter from './modules/notes/topicsRoutes';
 import reviewRouter from './modules/notes/reviewRoutes';
 import goalsRouter from './modules/goals/routes';
+import workoutsRouter from './modules/workouts/routes';
 import config from './config/default';
 
 const defaultClientDistPath = path.resolve(__dirname, '../../client/dist');
@@ -53,6 +54,7 @@ export const createApp = (options: { clientDistPath?: string } = {}): Express =>
   app.use('/api/topics', topicsRouter);
   app.use('/api/review', reviewRouter);
   app.use('/api/goals', goalsRouter);
+  app.use('/api/workouts', workoutsRouter);
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });

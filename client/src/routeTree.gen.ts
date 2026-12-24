@@ -23,6 +23,8 @@ import { Route as GoalsNewRouteImport } from './routes/goals/new'
 import { Route as JournalIndexRouteImport } from './routes/journal/index'
 import { Route as JournalEntryIdRouteImport } from './routes/journal/$entryId'
 import { Route as JournalNewRouteImport } from './routes/journal/new'
+import { Route as WorkoutsIndexRouteImport } from './routes/workouts/index'
+import { Route as WorkoutsPlanRouteImport } from './routes/workouts/plan'
 import { Route as DreamsDreamIdEditRouteImport } from './routes/dreams/$dreamId_.edit'
 import { Route as JournalEntryIdEditRouteImport } from './routes/journal/$entryId_.edit'
 import { Route as NotesReadIndexRouteImport } from './routes/notes/read/index'
@@ -102,6 +104,16 @@ const JournalNewRoute = JournalNewRouteImport.update({
   path: '/journal/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkoutsIndexRoute = WorkoutsIndexRouteImport.update({
+  id: '/workouts/',
+  path: '/workouts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkoutsPlanRoute = WorkoutsPlanRouteImport.update({
+  id: '/workouts/plan',
+  path: '/workouts/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DreamsDreamIdEditRoute = DreamsDreamIdEditRouteImport.update({
   id: '/dreams/$dreamId_/edit',
   path: '/dreams/$dreamId/edit',
@@ -155,9 +167,11 @@ export interface FileRoutesByFullPath {
   '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
+  '/workouts/plan': typeof WorkoutsPlanRoute
   '/dreams/': typeof DreamsIndexRoute
   '/goals/': typeof GoalsIndexRoute
   '/journal/': typeof JournalIndexRoute
+  '/workouts/': typeof WorkoutsIndexRoute
   '/dreams/$dreamId/edit': typeof DreamsDreamIdEditRoute
   '/journal/$entryId/edit': typeof JournalEntryIdEditRoute
   '/notes/read/$sourceId': typeof NotesReadSourceIdRoute
@@ -179,9 +193,11 @@ export interface FileRoutesByTo {
   '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
+  '/workouts/plan': typeof WorkoutsPlanRoute
   '/dreams': typeof DreamsIndexRoute
   '/goals': typeof GoalsIndexRoute
   '/journal': typeof JournalIndexRoute
+  '/workouts': typeof WorkoutsIndexRoute
   '/dreams/$dreamId/edit': typeof DreamsDreamIdEditRoute
   '/journal/$entryId/edit': typeof JournalEntryIdEditRoute
   '/notes/read/$sourceId': typeof NotesReadSourceIdRoute
@@ -204,9 +220,11 @@ export interface FileRoutesById {
   '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
+  '/workouts/plan': typeof WorkoutsPlanRoute
   '/dreams/': typeof DreamsIndexRoute
   '/goals/': typeof GoalsIndexRoute
   '/journal/': typeof JournalIndexRoute
+  '/workouts/': typeof WorkoutsIndexRoute
   '/dreams/$dreamId_/edit': typeof DreamsDreamIdEditRoute
   '/journal/$entryId_/edit': typeof JournalEntryIdEditRoute
   '/notes/read/$sourceId': typeof NotesReadSourceIdRoute
@@ -230,9 +248,11 @@ export interface FileRouteTypes {
     | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
+    | '/workouts/plan'
     | '/dreams/'
     | '/goals/'
     | '/journal/'
+    | '/workouts/'
     | '/dreams/$dreamId/edit'
     | '/journal/$entryId/edit'
     | '/notes/read/$sourceId'
@@ -254,9 +274,11 @@ export interface FileRouteTypes {
     | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
+    | '/workouts/plan'
     | '/dreams'
     | '/goals'
     | '/journal'
+    | '/workouts'
     | '/dreams/$dreamId/edit'
     | '/journal/$entryId/edit'
     | '/notes/read/$sourceId'
@@ -278,9 +300,11 @@ export interface FileRouteTypes {
     | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
+    | '/workouts/plan'
     | '/dreams/'
     | '/goals/'
     | '/journal/'
+    | '/workouts/'
     | '/dreams/$dreamId_/edit'
     | '/journal/$entryId_/edit'
     | '/notes/read/$sourceId'
@@ -303,9 +327,11 @@ export interface RootRouteChildren {
   GoalsNewRoute: typeof GoalsNewRoute
   JournalEntryIdRoute: typeof JournalEntryIdRoute
   JournalNewRoute: typeof JournalNewRoute
+  WorkoutsPlanRoute: typeof WorkoutsPlanRoute
   DreamsIndexRoute: typeof DreamsIndexRoute
   GoalsIndexRoute: typeof GoalsIndexRoute
   JournalIndexRoute: typeof JournalIndexRoute
+  WorkoutsIndexRoute: typeof WorkoutsIndexRoute
   DreamsDreamIdEditRoute: typeof DreamsDreamIdEditRoute
   JournalEntryIdEditRoute: typeof JournalEntryIdEditRoute
   NotesReadSourceIdRoute: typeof NotesReadSourceIdRoute
@@ -416,6 +442,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workouts/': {
+      id: '/workouts/'
+      path: '/workouts'
+      fullPath: '/workouts/'
+      preLoaderRoute: typeof WorkoutsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workouts/plan': {
+      id: '/workouts/plan'
+      path: '/workouts/plan'
+      fullPath: '/workouts/plan'
+      preLoaderRoute: typeof WorkoutsPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dreams/$dreamId_/edit': {
       id: '/dreams/$dreamId_/edit'
       path: '/dreams/$dreamId/edit'
@@ -487,9 +527,11 @@ const rootRouteChildren: RootRouteChildren = {
   GoalsNewRoute: GoalsNewRoute,
   JournalEntryIdRoute: JournalEntryIdRoute,
   JournalNewRoute: JournalNewRoute,
+  WorkoutsPlanRoute: WorkoutsPlanRoute,
   DreamsIndexRoute: DreamsIndexRoute,
   GoalsIndexRoute: GoalsIndexRoute,
   JournalIndexRoute: JournalIndexRoute,
+  WorkoutsIndexRoute: WorkoutsIndexRoute,
   DreamsDreamIdEditRoute: DreamsDreamIdEditRoute,
   JournalEntryIdEditRoute: JournalEntryIdEditRoute,
   NotesReadSourceIdRoute: NotesReadSourceIdRoute,
