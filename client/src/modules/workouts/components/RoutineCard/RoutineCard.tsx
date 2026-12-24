@@ -95,9 +95,10 @@ export function RoutineCard({
             <Button
               variant="destructive"
               loading={remove.isPending}
+              aria-label={`Delete ${routine.name} with ${routine.slots.length} ${routine.slots.length === 1 ? 'exercise' : 'exercises'}`}
               onClick={() => remove.mutate(routine.id)}
             >
-              Delete {routine.name} with {routine.slots.length}{' '}
+              Delete with {routine.slots.length}{' '}
               {routine.slots.length === 1 ? 'exercise' : 'exercises'}
             </Button>
           ) : (
