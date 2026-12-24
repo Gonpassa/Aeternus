@@ -17,6 +17,7 @@ import {
   orderRoutines,
   orderSlots,
   renameRoutine,
+  setSlotExercise,
   updateExercise as updateExerciseRecord,
 } from '../../db/workouts';
 import type { ExerciseRow } from '../../db/schema';
@@ -171,6 +172,21 @@ const findOwnedSlot = async (req: Request, userId: number) => {
   if (!(await findRoutine(routineId, userId))) return null;
   return findSlot(routineId, slotId);
 };
+
+// A slot keeps its place and takes another exercise, checked like adding one: the routine and
+// slot are the user's and the exercise is in their library. The replaced exercise stays there.
+export const replaceSlotExercise = handle(async (req, res) => {
+  const userId = getUserId(req);
+  const slot = await findOwnedSlot(req, userId);
+  if (!slot) return notFound(res, 'Slot');
+  const exerciseId = parseSlotRequest(req.body);
+  if (!exerciseId.ok) return badRequest(res, exerciseId.error);
+  if (!(await findExercise(exerciseId.value, userId))) {
+    return badRequest(res, 'exerciseId must be an exercise in your library.');
+  }
+  await setSlotExercise(slot.id, exerciseId.value);
+  await sendPlan(res, userId);
+});
 
 export const deleteRoutineSlot = handle(async (req, res) => {
   const userId = getUserId(req);

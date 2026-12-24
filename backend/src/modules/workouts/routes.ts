@@ -8,6 +8,7 @@ import {
   deleteRoutineSlot,
   getPlan,
   loadPlanFile,
+  replaceSlotExercise,
   setRoutineOrder,
   setSlotOrder,
   updateExercise,
@@ -29,6 +30,7 @@ router.patch('/routines/:routineId', updateRoutine);
 router.delete('/routines/:routineId', deleteRoutine);
 router.post('/routines/:routineId/slots', createRoutineSlot);
 router.put('/routines/:routineId/slots/order', setSlotOrder);
+router.patch('/routines/:routineId/slots/:slotId', replaceSlotExercise);
 router.delete('/routines/:routineId/slots/:slotId', deleteRoutineSlot);
 
 export default router;

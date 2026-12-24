@@ -90,6 +90,25 @@ export const useCreateSlot = () =>
     return data;
   });
 
+export const useReplaceSlot = () =>
+  usePlanWrite(
+    async ({
+      routineId,
+      slotId,
+      exerciseId,
+    }: {
+      routineId: number;
+      slotId: number;
+      exerciseId: number;
+    }) => {
+      const { data } = await apiClient.patch<WorkoutPlanResponse>(
+        endpoints.workoutSlot(routineId, slotId),
+        { exerciseId },
+      );
+      return data;
+    },
+  );
+
 export const useDeleteSlot = () =>
   usePlanWrite(async ({ routineId, slotId }: { routineId: number; slotId: number }) => {
     const { data } = await apiClient.delete<WorkoutPlanResponse>(

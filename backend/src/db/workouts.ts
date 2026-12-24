@@ -156,6 +156,10 @@ export const findSlot = async (
   return row ?? null;
 };
 
+export const setSlotExercise = async (slotId: number, exerciseId: number): Promise<void> => {
+  await db.update(routineSlots).set({ exerciseId }).where(eq(routineSlots.id, slotId));
+};
+
 export const deleteSlot = async (slotId: number): Promise<void> => {
   await db.delete(routineSlots).where(eq(routineSlots.id, slotId));
 };
