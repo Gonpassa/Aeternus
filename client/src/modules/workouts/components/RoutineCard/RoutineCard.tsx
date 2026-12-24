@@ -80,7 +80,7 @@ export function RoutineCard({
             Rename
           </Button>
         </Stack>
-        <Stack gap="1">
+        <Stack gap="1" wrap="wrap" align="center">
           <IconButton
             icon={ArrowUp}
             aria-label={`Move ${routine.name} earlier`}
