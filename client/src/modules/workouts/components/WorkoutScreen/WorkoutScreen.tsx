@@ -1,0 +1,157 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { isAxiosError } from 'axios';
+import type { Exercise } from '@nee3/shared-types';
+import { Button } from '../../../../atoms/Button/Button.tsx';
+import { Heading } from '../../../../atoms/Heading/Heading.tsx';
+import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
+import { PageContainer } from '../../../../atoms/PageContainer/PageContainer.tsx';
+import { Stack } from '../../../../atoms/Stack/Stack.tsx';
+import { Text } from '../../../../atoms/Text/Text.tsx';
+import {
+  flushWorkoutSets,
+  useDiscardWorkout,
+  useFinishWorkout,
+  useWorkoutSummary,
+} from '../../api/logHooks.ts';
+import { useUpdateExercise, useWorkoutPlan } from '../../api/workoutHooks.ts';
+import { useNow } from '../../hooks/useNow.ts';
+import { useActiveWorkout, writeActive } from '../../utils/activeWorkoutStore.ts';
+import { dropWorkoutSets, enqueueSet } from '../../utils/outbox.ts';
+import {
+  cancelHold,
+  endRest,
+  swapExercise,
+  tapSet,
+  type ActiveWorkout,
+} from '../../utils/workoutLogic.ts';
+import { ExerciseCard } from '../ExerciseCard/ExerciseCard.tsx';
+import { FinishSheet } from '../FinishSheet/FinishSheet.tsx';
+import { RestBar } from '../RestBar/RestBar.tsx';
+import { SwapSheet } from '../SwapSheet/SwapSheet.tsx';
+
+// The workout screen: the routine's name, then its exercise cards in plan order with no
+// headings. Every logged set is written to the outbox before anything else, then sent.
+export function WorkoutScreen() {
+  const active = useActiveWorkout();
+  const plan = useWorkoutPlan();
+  const navigate = useNavigate();
+  const now = useNow(Boolean(active?.hold ?? active?.rest));
+  const [swapping, setSwapping] = useState<number | null>(null);
+  const [finishing, setFinishing] = useState(false);
+  const finish = useFinishWorkout();
+  const discard = useDiscardWorkout();
+  const summary = useWorkoutSummary(active?.clientId ?? '', finishing && Boolean(active));
+  const updateExercise = useUpdateExercise();
+
+  useEffect(() => {
+    if (!active) navigate({ to: '/workouts' });
+  }, [active, navigate]);
+
+  if (!active) return null;
+  const library = plan.data?.exercises ?? [];
+  const byId = new Map<number, Exercise>(library.map((exercise) => [exercise.id, exercise]));
+
+  const update = (next: ActiveWorkout) => writeActive(next);
+
+  const tap = (exercise: Exercise, setNumber: number, side: 'both' | 'left' | 'right') => {
+    const result = tapSet(active, exercise, setNumber, side, new Date());
+    if (result.request) {
+      enqueueSet(result.request);
+      flushWorkoutSets();
+    }
+    update(result.active);
+  };
+
+  const holdLabel = (() => {
+    if (!active.hold) return '';
+    const id = Number(active.hold.key.split('-')[0]);
+    return byId.get(id)?.name ?? '';
+  })();
+
+  const leave = () => {
+    writeActive(null);
+    navigate({ to: '/workouts' });
+  };
+
+  const swapped =
+    swapping === null ? undefined : active.cards.find((card) => card.slotId === swapping);
+  const swappedExercise = swapped ? byId.get(swapped.exerciseId) : undefined;
+  const offline =
+    finishing && summary.isError && !(isAxiosError(summary.error) && summary.error.response);
+
+  return (
+    <PageContainer maxW="sm" centered>
+      {plan.isPending ? (
+        <LoadingGate />
+      ) : (
+        <>
+          <Stack direction="column" gap="4" pb="28">
+            <Stack justify="space-between" align="center">
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/workouts">‹ Workouts</Link>
+              </Button>
+              <Button size="sm" onClick={() => setFinishing(true)}>
+                Finish
+              </Button>
+            </Stack>
+            <Heading as="h1" variant="page">
+              {active.routineName}
+            </Heading>
+            {active.cards.map((card) => {
+              const exercise = byId.get(card.exerciseId);
+              if (!exercise) return null;
+              return (
+                <ExerciseCard
+                  key={card.slotId}
+                  exercise={exercise}
+                  active={active}
+                  now={now}
+                  onTap={(setNumber, side) => tap(exercise, setNumber, side)}
+                  onSwap={() => setSwapping(card.slotId)}
+                  onSaveWeight={(weight) => updateExercise.mutate({ id: exercise.id, weight })}
+                />
+              );
+            })}
+            {active.cards.length === 0 && (
+              <Text variant="muted">This routine has no exercises.</Text>
+            )}
+          </Stack>
+          <RestBar
+            active={active}
+            now={now}
+            holdLabel={holdLabel}
+            onClose={() => update(active.hold ? cancelHold(active) : endRest(active))}
+          />
+          {swapped && swappedExercise && (
+            <SwapSheet
+              current={swappedExercise}
+              library={library}
+              onClose={() => setSwapping(null)}
+              onPick={(exerciseId) => {
+                update(swapExercise(active, swapped.slotId, exerciseId));
+                setSwapping(null);
+              }}
+            />
+          )}
+          {finishing && (
+            <FinishSheet
+              lines={summary.data?.lines}
+              loading={summary.isPending || summary.isFetching}
+              offline={offline}
+              saving={finish.isPending}
+              onClose={() => setFinishing(false)}
+              onSave={(newWeights) =>
+                finish.mutate({ clientId: active.clientId, newWeights }, { onSuccess: leave })
+              }
+              onDiscard={() => {
+                dropWorkoutSets(active.clientId);
+                discard.mutate(active.clientId, { onSettled: leave });
+              }}
+            />
+          )}
+        </>
+      )}
+    </PageContainer>
+  );
+}

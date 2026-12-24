@@ -1,8 +1,10 @@
 import { PropsWithChildren } from 'react';
 import { Nav } from './navigation/Nav.tsx';
+import { useOutboxSync } from '../modules/workouts/api/logHooks.ts';
 import { Stack } from '../atoms/Stack/Stack.tsx';
 
 export function Layout({ children }: PropsWithChildren) {
+  useOutboxSync();
   return (
     <Stack
       h={{ base: 'auto', md: '100vh' }}

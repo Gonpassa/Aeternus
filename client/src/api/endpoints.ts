@@ -89,6 +89,11 @@ export const endpoints = {
   workoutSlotsOrder: (routineId: number) => `/workouts/routines/${routineId}/slots/order`,
   workoutSlot: (routineId: number, slotId: number) =>
     `/workouts/routines/${routineId}/slots/${slotId}`,
+  workoutState: '/workouts/state',
+  workoutSets: '/workouts/sets',
+  workoutSummary: (clientId: string) => `/workouts/sessions/${clientId}/summary`,
+  workoutFinish: (clientId: string) => `/workouts/sessions/${clientId}/finish`,
+  workoutSession: (clientId: string) => `/workouts/sessions/${clientId}`,
   links: '/links',
   link: (id: number) => `/links/${id}`,
 } as const;

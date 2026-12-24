@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 const mockUseJournalSummary = vi.fn();
+const mockUseWorkoutChoice = vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
@@ -26,6 +27,10 @@ vi.mock('../modules/goals/api/goalHooks.ts', () => ({
   useGoalSummary: () => ({ data: undefined }),
 }));
 
+vi.mock('../modules/workouts/hooks/useWorkoutChoice.ts', () => ({
+  useWorkoutChoice: () => mockUseWorkoutChoice(),
+}));
+
 const { Dashboard } = await import('./Dashboard.tsx');
 
 const emptySummary = {
@@ -41,6 +46,36 @@ describe('Dashboard', () => {
   beforeEach(() => {
     mockUseJournalSummary.mockReset();
     mockUseJournalSummary.mockReturnValue(emptySummary);
+    mockUseWorkoutChoice.mockReset();
+    mockUseWorkoutChoice.mockReturnValue({ loading: false, choice: null });
+  });
+
+  // Intent (AETE-33, question home): a card names the next routine with Start, or Resume
+  // while one is open, and carries no numbers (ADR 0010).
+  it('shows the next routine with Start on the workouts card', () => {
+    mockUseWorkoutChoice.mockReturnValue({
+      loading: false,
+      choice: {
+        routine: { id: 1, name: 'Back and chest', slots: [] },
+        resuming: false,
+        start: vi.fn(),
+      },
+    });
+    render(<Dashboard />);
+
+    expect(screen.getByText('Back and chest')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  });
+
+  it('offers Resume on the workouts card while a workout is open', () => {
+    mockUseWorkoutChoice.mockReturnValue({
+      loading: false,
+      choice: { routine: { id: 1, name: 'Legs', slots: [] }, resuming: true, start: vi.fn() },
+    });
+    render(<Dashboard />);
+
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
   });
 
   it('renders the greeting header with the username', () => {

@@ -214,7 +214,7 @@ _Avoid_: Abandoned, failed, dropped, cancelled
 
 ## Workouts
 
-Lifting logged on a phone in the gym, in the manner of StrongLifts 5x5. This part is the plan only: what the user lifts and in what order. Workouts reads no other module's data. An Exercise's kind is made from the **Tracker** field kinds (ADR 0020), so the building blocks are shared, but a set or a plan is never a Tracker reading: nothing here is written to a Goal.
+Lifting logged on a phone in the gym, in the manner of StrongLifts 5x5. Workouts covers the plan (what the user lifts and in what order) and logging a workout against it. Workouts reads no other module's data. An Exercise's kind is made from the **Tracker** field kinds (ADR 0020), so the building blocks are shared, but a set or a plan is never a Tracker reading: nothing here is written to a Goal.
 
 **Exercise**:
 One lift or hold in the user's library, kept once however many Routines use it. Has a name and a **kind** - weight and reps, reps only, or a hold - a number of sets (or left and right sets), a **range** of reps or seconds, a weight in lb (null is asked the first time it is done), an **each** flag for dumbbells (the weight is per hand), a note, and whether it **goes up on its own**. A weight is a number in lb, reps a count, a hold a duration, and one side at a time a pair.
@@ -228,7 +228,7 @@ The reps, or the seconds of a hold, an Exercise aims for: "5", or "8-10". The to
 _Avoid_: Target, goal (Goal is its own module)
 
 **Goes up on its own**:
-Said of an Exercise whose weight is raised by the app once every set of a finished workout reached the top of its range. Every other Exercise keeps its weight until the user changes it. The rule that raises it arrives with the workout screen.
+Said of an Exercise whose weight is raised by the app once every set of a finished workout reached the top of its range. Every other Exercise keeps its weight until the user changes it. The rule is on **Finish**.
 _Avoid_: Progressive overload, auto-progression
 
 **Routine**:
@@ -240,3 +240,23 @@ A place in a Routine, holding one Exercise. A slot never takes turns among sever
 
 **Plan**:
 Every Exercise and Routine the user has. Edited on the plan page, which adds, removes, renames and orders Routines and Slots, and adds Exercises. Replace changes the Exercise a Slot holds in place and keeps the replaced one in the library. An Exercise's own page edits its sets, range, weight, note and whether it goes up on its own, and says where it is used. A **plan file** (JSON, a list of Routines whose Slots each hold an Exercise) can be loaded once into an empty Plan; it is read in the browser and never kept in the repository.
+
+**Workout**:
+One performed session of a Routine, started with Start and ended with Finish. Left open, it shows Resume on the Workouts page and the home card. It is not a Routine (the plan) and never a Tracker reading.
+_Avoid_: Session, day
+
+**Set**:
+One tap-logged line of a Workout: reps (seconds for a hold) of one Exercise. A one-side Exercise has a left and a right half per set, and the right's extra sets are right only. A set below its Range reads "fewer reps", never failed or missed (ADR 0019).
+_Avoid_: Failed set, miss
+
+**Rest**:
+The count shown after a logged set. It counts up from the set's saved time with no end, turns green at 3:00 for every Exercise, and ends with the next set or its X. It makes no sound, vibration or notification, so it survives a locked phone: the count is always now minus the saved time. After a one-side set it starts once both halves are logged.
+
+**Swap**:
+Replacing an Exercise in a Workout with any other in the library, for today only. Lasting changes are made on the plan page.
+
+**Outbox**:
+The phone's localStorage queue of sets not yet saved. Each set carries an id the phone makes and the server keeps one row per id, so a resend is harmless; the queue is sent on open, when the phone is online and when the app comes back on screen.
+
+**Finish**:
+Ends a Workout after a summary of each Exercise's sets and next weight. A lift that goes up on its own gains 5 lb only when every set reached the top of its Range; one set below the top, or left empty, keeps the weight, and the third such Workout in a row takes 10% off, rounded to 5 lb. Any other lift that reached the top says "Every set reached the top: add load next time" and asks for the new weight. An Exercise with no set logged is not part of the Workout and is left alone.

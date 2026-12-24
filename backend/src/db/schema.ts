@@ -799,6 +799,9 @@ export const exercises = pgTable(
     weightIsEach: boolean('weight_is_each').notNull().default(false),
     note: text('note'),
     goesUpOnItsOwn: boolean('goes_up_on_its_own').notNull().default(false),
+    // Finished workouts in a row where a lift that goes up on its own had a set below the top
+    // of its range; the third takes 10% off the weight and starts the count again.
+    shortWorkoutsInARow: integer('short_workouts_in_a_row').notNull().default(0),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (table) => ({
@@ -859,3 +862,58 @@ export const routineSlots = pgTable(
 );
 
 export type RoutineSlotRow = typeof routineSlots.$inferSelect;
+
+// One performed session of a Routine (CONTEXT.md, Workouts). The phone makes `clientId`, so the
+// first set sent from a workout started with no signal creates it and a resend finds it. The
+// routine id goes null if the Routine is deleted; the workout stays.
+export const workouts = pgTable(
+  'workouts',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    clientId: text('client_id').notNull(),
+    routineId: integer('routine_id').references(() => routines.id, { onDelete: 'set null' }),
+    startedAt: timestamp('started_at').notNull(),
+    finishedAt: timestamp('finished_at'),
+  },
+  (table) => ({
+    clientIdx: uniqueIndex('workouts_user_id_client_id_idx').on(table.userId, table.clientId),
+  }),
+);
+
+export type WorkoutRow = typeof workouts.$inferSelect;
+
+export const workoutSideEnum = pgEnum('workout_set_side', ['both', 'left', 'right']);
+
+// One set, or one half of a one-side set. `clientId` is the phone's id for it, so a resend is
+// one row. `reps` is seconds for a hold, and null once the set is emptied: the row stays as a
+// tombstone so an older resend (`loggedAt` is the phone's time of the change) cannot bring a
+// cleared set back.
+export const workoutSets = pgTable(
+  'workout_sets',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workoutId: integer('workout_id')
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    clientId: text('client_id').notNull(),
+    exerciseId: integer('exercise_id').references(() => exercises.id, { onDelete: 'set null' }),
+    exerciseName: text('exercise_name').notNull(),
+    setNumber: integer('set_number').notNull(),
+    side: workoutSideEnum('side').notNull(),
+    reps: integer('reps'),
+    weight: numeric('weight'),
+    loggedAt: timestamp('logged_at').notNull(),
+  },
+  (table) => ({
+    clientIdx: uniqueIndex('workout_sets_user_id_client_id_idx').on(table.userId, table.clientId),
+    workoutIdx: index('workout_sets_workout_id_idx').on(table.workoutId),
+  }),
+);
+
+export type WorkoutSetRow = typeof workoutSets.$inferSelect;
