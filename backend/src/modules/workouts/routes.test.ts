@@ -180,6 +180,54 @@ describe('workouts routes (integration)', () => {
     expect(res.status).toBe(400);
   });
 
+  // The plan page's Replace: the slot keeps its place, takes another exercise, and the replaced
+  // one stays in the library.
+  it('changes the exercise a slot holds, in place', async () => {
+    const routine = await alice.post('/api/workouts/routines').send({ name: 'Back' });
+    const routineId = routine.body.plan.routines[0].id;
+    await alice.post('/api/workouts/exercises').send({ ...squat, name: 'Pull-up' });
+    await alice.post('/api/workouts/exercises').send({ ...squat, name: 'Lat pulldown' });
+    await alice.post('/api/workouts/exercises').send({ ...squat, name: 'Row' });
+    const library = (await alice.get('/api/workouts/plan')).body.plan.exercises;
+    const id = (name: string) => library.find((e: { name: string }) => e.name === name).id;
+    await alice
+      .post(`/api/workouts/routines/${routineId}/slots`)
+      .send({ exerciseId: id('Pull-up') });
+    await alice.post(`/api/workouts/routines/${routineId}/slots`).send({ exerciseId: id('Row') });
+    const [first, second] = (await alice.get('/api/workouts/plan')).body.plan.routines[0].slots;
+
+    const res = await alice
+      .patch(`/api/workouts/routines/${routineId}/slots/${first.id}`)
+      .send({ exerciseId: id('Lat pulldown') });
+    expect(res.status).toBe(200);
+    expect(res.body.plan.routines[0].slots).toEqual([
+      { id: first.id, exerciseId: id('Lat pulldown') },
+      { id: second.id, exerciseId: id('Row') },
+    ]);
+    expect(res.body.plan.exercises).toHaveLength(3);
+  });
+
+  it('refuses to change a slot to another user’s exercise or in another user’s routine', async () => {
+    const routine = await alice.post('/api/workouts/routines').send({ name: 'A' });
+    const routineId = routine.body.plan.routines[0].id;
+    const mine = await alice.post('/api/workouts/exercises').send(squat);
+    const bobs = await bob.post('/api/workouts/exercises').send({ ...squat, name: 'Bobs' });
+    await alice
+      .post(`/api/workouts/routines/${routineId}/slots`)
+      .send({ exerciseId: mine.body.plan.exercises[0].id });
+    const slot = (await alice.get('/api/workouts/plan')).body.plan.routines[0].slots[0];
+    const url = `/api/workouts/routines/${routineId}/slots/${slot.id}`;
+
+    expect(
+      (await alice.patch(url).send({ exerciseId: bobs.body.plan.exercises[0].id })).status,
+    ).toBe(400);
+    expect((await alice.patch(url).send({ exerciseIds: [1, 2] })).status).toBe(400);
+    expect((await bob.patch(url).send({ exerciseId: bobs.body.plan.exercises[0].id })).status).toBe(
+      404,
+    );
+    expect((await alice.get('/api/workouts/plan')).body.plan.routines[0].slots[0]).toEqual(slot);
+  });
+
   it('loads the StrongLifts plan file, reusing a lift named in two routines', async () => {
     const res = await alice.post('/api/workouts/plan/import').send(strongliftsPlan);
     expect(res.status).toBe(201);

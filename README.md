@@ -152,7 +152,7 @@ Not one of the ten phases: Goals reads no other module's data, so it is built as
 
 ### Workouts (built beside Notes)
 
-Not one of the ten phases. The plan is built (`backend/src/modules/workouts/`, `client/src/modules/workouts/`): the exercise library, routines and slots, the plan page at `/workouts/plan`, and loading a plan file once (`POST /workouts/plan/import`). `npm run seed:test-entries` loads a generic StrongLifts 5x5 plan into the test database. The workout screen, rest timer, progression, history and offline use come after it.
+Not one of the ten phases. The plan is built (`backend/src/modules/workouts/`, `client/src/modules/workouts/`): the exercise library, routines and slots, the plan page at `/workouts/plan` with each exercise on its own page at `/workouts/exercises/$exerciseId` (Replace changes a slot's exercise in place, `PATCH /workouts/routines/:routineId/slots/:slotId`), and loading a plan file once (`POST /workouts/plan/import`). `npm run seed:test-entries` loads a generic StrongLifts 5x5 plan into the test database. The workout screen, rest timer, progression, history and offline use come after it.
 
 ### Phase 8 - Structured writing module
 
