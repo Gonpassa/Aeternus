@@ -107,7 +107,12 @@ export const useDiscardWorkout = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (clientId: string) => {
-      await apiClient.delete(endpoints.workoutSession(clientId));
+      try {
+        await apiClient.delete(endpoints.workoutSession(clientId));
+      } catch (error) {
+        // The server hears of a workout with its first set, so none yet means nothing to delete.
+        if (statusOf(error) !== 404) throw error;
+      }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutLogKeys.state }),
   });

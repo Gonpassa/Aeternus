@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import type { Routine } from '@nee3/shared-types';
 import { Link } from '@tanstack/react-router';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { Card } from '../../../../atoms/Card/Card.tsx';
@@ -6,10 +8,12 @@ import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { PageContainer } from '../../../../atoms/PageContainer/PageContainer.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
+import { DiscardDialog } from '../DiscardDialog/DiscardDialog.tsx';
 import { useWorkoutChoice } from '../../hooks/useWorkoutChoice.ts';
 
 export function WorkoutsHome() {
-  const { loading, plan, choice, startRoutine } = useWorkoutChoice();
+  const { loading, plan, choice, startRoutine, openRoutine, replaceOpen } = useWorkoutChoice();
+  const [replacing, setReplacing] = useState<Routine | null>(null);
   return (
     <PageContainer maxW="sm" centered>
       <Heading as="h1" variant="page" mb="4">
@@ -53,7 +57,7 @@ export function WorkoutsHome() {
                   variant="outline"
                   size="sm"
                   disabled={routine.slots.length === 0}
-                  onClick={() => startRoutine(routine)}
+                  onClick={() => (openRoutine ? setReplacing(routine) : startRoutine(routine))}
                 >
                   Start
                 </Button>
@@ -61,6 +65,20 @@ export function WorkoutsHome() {
             </Card>
           ))}
         </Stack>
+      )}
+      {replacing && openRoutine && (
+        <DiscardDialog
+          title="Start another workout?"
+          message={`Discard the open ${openRoutine.name} workout and start ${replacing.name}? Its logged sets are deleted.`}
+          confirmLabel="Discard and start"
+          loading={replaceOpen.loading}
+          failed={replaceOpen.failed}
+          onClose={() => {
+            replaceOpen.reset();
+            setReplacing(null);
+          }}
+          onConfirm={() => replaceOpen.run(replacing)}
+        />
       )}
       {plan && (
         <Button asChild variant="ghost" mt="6">

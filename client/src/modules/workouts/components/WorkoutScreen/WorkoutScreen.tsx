@@ -26,6 +26,7 @@ import {
   type ActiveWorkout,
 } from '../../utils/workoutLogic.ts';
 import { ExerciseCard } from '../ExerciseCard/ExerciseCard.tsx';
+import { DiscardDialog } from '../DiscardDialog/DiscardDialog.tsx';
 import { FinishSheet } from '../FinishSheet/FinishSheet.tsx';
 import { RestBar } from '../RestBar/RestBar.tsx';
 import { SwapSheet } from '../SwapSheet/SwapSheet.tsx';
@@ -39,6 +40,7 @@ export function WorkoutScreen() {
   const now = useNow(Boolean(active?.hold ?? active?.rest));
   const [swapping, setSwapping] = useState<number | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   const finish = useFinishWorkout();
   const discard = useDiscardWorkout();
   const summary = useWorkoutSummary(active?.clientId ?? '', finishing && Boolean(active));
@@ -135,7 +137,7 @@ export function WorkoutScreen() {
               }}
             />
           )}
-          {finishing && (
+          {finishing && !discarding && (
             <FinishSheet
               lines={summary.data?.lines}
               loading={summary.isPending || summary.isFetching}
@@ -146,10 +148,25 @@ export function WorkoutScreen() {
               onSave={(newWeights) =>
                 finish.mutate({ clientId: active.clientId, newWeights }, { onSuccess: leave })
               }
-              onDiscard={() => {
-                dropWorkoutSets(active.clientId);
-                discard.mutate(active.clientId, { onSettled: leave });
-              }}
+              onDiscard={() => setDiscarding(true)}
+            />
+          )}
+          {discarding && (
+            <DiscardDialog
+              title="Discard this workout?"
+              message="Every set you logged in it is deleted."
+              confirmLabel="Discard workout"
+              loading={discard.isPending}
+              failed={discard.isError}
+              onClose={() => setDiscarding(false)}
+              onConfirm={() =>
+                discard.mutate(active.clientId, {
+                  onSuccess: () => {
+                    dropWorkoutSets(active.clientId);
+                    leave();
+                  },
+                })
+              }
             />
           )}
         </>
