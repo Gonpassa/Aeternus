@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
+import { isAxiosError } from 'axios';
 import type { WorkoutSetRequest } from '@nee3/shared-types';
 import { queryWrapper } from '../../../test/queryWrapper.tsx';
 import { enqueueSet } from '../utils/outbox.ts';
@@ -52,6 +53,8 @@ describe('useWorkoutSummary', () => {
       wrapper: queryWrapper(),
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
+    // The screen reads an error with no answer from the server as no signal.
+    expect(isAxiosError(result.current.error) && result.current.error.response).toBeFalsy();
     expect(quiet.get).not.toHaveBeenCalled();
   });
 
