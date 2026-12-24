@@ -60,7 +60,7 @@ export const startWorkout = (routine: Routine, clientId: string, now: Date): Act
   startedAt: now.toISOString(),
   cards: routine.slots.map((slot) => ({
     slotId: slot.id,
-    exerciseId: slot.exerciseIds[0] as number,
+    exerciseId: slot.exerciseId,
   })),
   sets: {},
   hold: null,

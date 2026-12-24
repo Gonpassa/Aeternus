@@ -37,7 +37,7 @@ describe('workout logging routes (integration)', () => {
     const res = await alice.post('/api/workouts/plan/import').send(strongliftsPlan);
     return res.body.plan as {
       exercises: Exercise[];
-      routines: { id: number; name: string; slots: { id: number; exerciseIds: number[] }[] }[];
+      routines: { id: number; name: string; slots: { id: number; exerciseId: number }[] }[];
     };
   };
 

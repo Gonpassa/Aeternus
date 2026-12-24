@@ -26,7 +26,7 @@ const exercise = (overrides: Partial<Exercise>): Exercise => ({
 
 const fresh = (): ActiveWorkout =>
   startWorkout(
-    { id: 9, name: 'Back and chest', slots: [{ id: 1, exerciseIds: [1] }] },
+    { id: 9, name: 'Back and chest', slots: [{ id: 1, exerciseId: 1 }] },
     'workout-client-id-0001',
     new Date('2026-12-20T10:00:00Z'),
   );
