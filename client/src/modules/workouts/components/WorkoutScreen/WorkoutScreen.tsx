@@ -17,7 +17,7 @@ import {
 import { useUpdateExercise, useWorkoutPlan } from '../../api/workoutHooks.ts';
 import { useNow } from '../../hooks/useNow.ts';
 import { useActiveWorkout, writeActive } from '../../utils/activeWorkoutStore.ts';
-import { dropWorkoutSets, enqueueSet } from '../../utils/outbox.ts';
+import { enqueueSet } from '../../utils/outbox.ts';
 import {
   cancelHold,
   endRest,
@@ -158,13 +158,13 @@ export function WorkoutScreen() {
               confirmLabel="Discard workout"
               loading={discard.isPending}
               failed={discard.isError}
-              onClose={() => setDiscarding(false)}
+              onClose={() => {
+                discard.reset();
+                setDiscarding(false);
+              }}
               onConfirm={() =>
                 discard.mutate(active.clientId, {
-                  onSuccess: () => {
-                    dropWorkoutSets(active.clientId);
-                    leave();
-                  },
+                  onSuccess: leave,
                 })
               }
             />

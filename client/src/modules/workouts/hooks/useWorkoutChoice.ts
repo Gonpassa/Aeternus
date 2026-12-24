@@ -2,7 +2,6 @@ import { useNavigate } from '@tanstack/react-router';
 import type { Routine, WorkoutPlan } from '@nee3/shared-types';
 import { useDiscardWorkout, useWorkoutState } from '../api/logHooks.ts';
 import { useWorkoutPlan } from '../api/workoutHooks.ts';
-import { dropWorkoutSets } from '../utils/outbox.ts';
 import { useActiveWorkout, writeActive } from '../utils/activeWorkoutStore.ts';
 import { makeClientId, resumeWorkout, startWorkout } from '../utils/workoutLogic.ts';
 
@@ -56,10 +55,7 @@ export const useWorkoutChoice = (): {
       const leftClientId = active?.clientId ?? open?.clientId;
       if (!leftClientId) return startRoutine(target);
       return discard.mutate(leftClientId, {
-        onSuccess: () => {
-          dropWorkoutSets(leftClientId);
-          startRoutine(target);
-        },
+        onSuccess: () => startRoutine(target),
       });
     },
     loading: discard.isPending,

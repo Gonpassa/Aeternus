@@ -9,7 +9,13 @@ import type {
 } from '@nee3/shared-types';
 import { apiClient } from '../../../api/client.ts';
 import { endpoints } from '../../../api/endpoints.ts';
-import { flushOutbox, pendingSets } from '../utils/outbox.ts';
+import {
+  flushOutbox,
+  pendingSets,
+  restoreSets,
+  takeWorkoutSets,
+  whenFlushIdle,
+} from '../utils/outbox.ts';
 import { workoutKeys } from './workoutHooks.ts';
 
 export const workoutLogKeys = {
@@ -107,11 +113,18 @@ export const useDiscardWorkout = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (clientId: string) => {
+      // The sets leave the outbox first and any send already out is awaited, or a set landing
+      // after the delete would make the server open the workout again.
+      const taken = takeWorkoutSets(clientId);
+      await whenFlushIdle();
       try {
-        await apiClient.delete(endpoints.workoutSession(clientId));
+        await outboxClient.delete(endpoints.workoutSession(clientId));
       } catch (error) {
         // The server hears of a workout with its first set, so none yet means nothing to delete.
-        if (statusOf(error) !== 404) throw error;
+        if (statusOf(error) !== 404) {
+          restoreSets(taken);
+          throw error;
+        }
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: workoutLogKeys.state }),

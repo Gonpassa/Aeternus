@@ -24,8 +24,20 @@ export const enqueueSet = (item: WorkoutSetRequest): void => {
   write([...items, item]);
 };
 
-export const dropWorkoutSets = (workoutClientId: string): void => {
-  write(read().filter((queued) => queued.workout.clientId !== workoutClientId));
+// Takes a workout's waiting sets out of the outbox and returns them, so a discard can put them
+// back if the delete does not go through.
+export const takeWorkoutSets = (workoutClientId: string): WorkoutSetRequest[] => {
+  const all = read();
+  write(all.filter((queued) => queued.workout.clientId !== workoutClientId));
+  return all.filter((queued) => queued.workout.clientId === workoutClientId);
+};
+
+export const restoreSets = (items: WorkoutSetRequest[]): void => {
+  const queuedNow = read();
+  write([
+    ...items.filter((item) => !queuedNow.some((queued) => queued.clientId === item.clientId)),
+    ...queuedNow,
+  ]);
 };
 
 // Whether a failed send is worth trying again. No answer, a server error, a signed-out session
@@ -58,6 +70,9 @@ const sendNext = async (
   );
   await sendNext(send, statusOf);
 };
+
+// Resolves once the send now in flight, if any, has ended.
+export const whenFlushIdle = (): Promise<void> => flushing ?? Promise.resolve();
 
 export const flushOutbox = (
   send: (item: WorkoutSetRequest) => Promise<void>,

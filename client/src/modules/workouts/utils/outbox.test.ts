@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { WorkoutSetRequest } from '@nee3/shared-types';
-import { dropWorkoutSets, enqueueSet, flushOutbox, pendingSets } from './outbox.ts';
+import { enqueueSet, flushOutbox, pendingSets, takeWorkoutSets } from './outbox.ts';
 
 const item = (clientId: string, reps: number | null, loggedAt: string): WorkoutSetRequest => ({
   clientId,
@@ -73,7 +73,8 @@ describe('workout outbox', () => {
 
   it('drops the waiting sets of a discarded workout', () => {
     enqueueSet(item('set-aaaa-1', 5, '2026-12-20T10:01:00Z'));
-    dropWorkoutSets('workout-client-id-0001');
+    const taken = takeWorkoutSets('workout-client-id-0001');
+    expect(taken.map((queued) => queued.clientId)).toEqual(['set-aaaa-1']);
     expect(pendingSets()).toEqual([]);
   });
 });
