@@ -32,17 +32,17 @@ const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: GOAL_FILE_MAX_BYTES, files: 1 },
+  // Multer reads part file names as latin1 unless told otherwise, which garbles "Evaluación.pdf".
+  defParamCharset: 'utf8',
 }).single('file');
 
 const parseUpload = (req: Request, res: Response, next: NextFunction): void => {
   upload(req, res, (err: unknown) => {
     if (err instanceof multer.MulterError) {
       const tooBig = err.code === 'LIMIT_FILE_SIZE';
-      res
-        .status(tooBig ? 413 : 400)
-        .json({
-          error: tooBig ? 'A file can be at most 20 MB.' : 'That upload could not be read.',
-        });
+      res.status(tooBig ? 413 : 400).json({
+        error: tooBig ? 'A file can be at most 20 MB.' : 'That upload could not be read.',
+      });
       return;
     }
     next(err);

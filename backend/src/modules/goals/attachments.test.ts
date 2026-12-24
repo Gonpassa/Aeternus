@@ -124,6 +124,23 @@ describe('goal attachments (integration)', () => {
     expect(docBack.headers['content-type']).toBe('application/pdf');
   });
 
+  it('keeps a Spanish file name whole and serves it with an encoded save-as name', async () => {
+    const goalId = await newGoal();
+    const res = await alice
+      .post(`/api/goals/${goalId}/files`)
+      .field('title', 'Evaluación de cadera')
+      .attach('file', pdf, {
+        filename: 'Evaluación de cadera.pdf',
+        contentType: 'application/pdf',
+      });
+    expect(res.body.attachment.fileName).toBe('Evaluación de cadera.pdf');
+    const back = await alice.get(`/api/goals/${goalId}/files/${res.body.attachment.id}`);
+    expect(back.status).toBe(200);
+    expect(back.headers['content-disposition']).toContain(
+      "filename*=UTF-8''Evaluaci%C3%B3n%20de%20cadera.pdf",
+    );
+  });
+
   it('never puts bytes in the goal API', async () => {
     const goalId = await newGoal();
     await upload(alice, goalId, pdf, 'application/pdf');
@@ -189,8 +206,7 @@ describe('goal attachments (integration)', () => {
     await upload(alice, goalId, jpeg, 'image/jpeg');
     expect((await alice.delete(`/api/goals/${goalId}/attachments/${first}`)).status).toBe(204);
     expect((await alice.get(`/api/goals/${goalId}/files/${first}`)).status).toBe(404);
-    const bytes = () => db.execute(sql`select count(*)::int as count from goal_attachment_bytes`);
-    expect(bytes().then((r) => (r.rows[0] as { count: number }).count)).resolves.toBe(1);
+    expect(await rowCount('goal_attachment_bytes')).toBe(1);
     await alice.delete(`/api/goals/${goalId}`);
     expect(await rowCount('goal_attachment_bytes')).toBe(0);
   });

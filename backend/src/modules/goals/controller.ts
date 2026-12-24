@@ -90,6 +90,13 @@ import {
   withMilestones,
 } from './serialize';
 
+// Node refuses header characters above U+00FF, so the name goes both as an ASCII fallback and
+// as an RFC 5987 filename* that carries it whole.
+const contentDisposition = (name: string): string => {
+  const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+  return `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+};
+
 const notFound = (res: Response, what: string): void => {
   res.status(404).json({ error: `${what} not found` } satisfies ApiErrorResponse);
 };
@@ -664,7 +671,7 @@ export const downloadGoalFile = async (
       'Content-Type': attachment.contentType,
       'Content-Length': String(data.length),
       'X-Content-Type-Options': 'nosniff',
-      'Content-Disposition': `inline; filename="${attachment.fileName ?? 'file'}"`,
+      'Content-Disposition': contentDisposition(attachment.fileName ?? 'file'),
       'Cache-Control': 'private, no-store',
     });
     res.status(200).send(data);

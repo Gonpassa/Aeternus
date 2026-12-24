@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { GoalAttachment, GoalDetail } from '@nee3/shared-types';
+import { AxiosError } from 'axios';
 import { AttachmentSection } from './AttachmentSection.tsx';
 
 const createLink = vi.fn().mockResolvedValue({});
@@ -66,6 +67,24 @@ describe('AttachmentSection', () => {
         url: 'https://example.com/g',
       }),
     );
+  });
+
+  it("shows the server's own sentence when it refuses a link", async () => {
+    const refusal = new AxiosError('Request failed with status code 400');
+    refusal.response = {
+      status: 400,
+      data: { error: 'A link needs a web address starting with http or https.' },
+    } as AxiosError['response'];
+    createLink.mockRejectedValueOnce(refusal);
+    const user = userEvent.setup();
+    render(<AttachmentSection goal={goalOf([])} />);
+    await user.click(screen.getByRole('button', { name: 'Add link' }));
+    await user.type(screen.getByLabelText('Title'), 'Guide');
+    await user.type(screen.getByLabelText('Web address'), 'ftp://example.com');
+    await user.click(screen.getByRole('button', { name: 'Save link' }));
+    expect(
+      await screen.findByText('A link needs a web address starting with http or https.'),
+    ).toBeInTheDocument();
   });
 
   it('deletes by id', async () => {

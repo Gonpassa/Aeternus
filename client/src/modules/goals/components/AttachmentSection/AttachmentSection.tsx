@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { AxiosError } from 'axios';
 import { FileText, Image as ImageIcon, Link2, X } from 'lucide-react';
 import { GOAL_FILE_MAX_BYTES, type GoalAttachment, type GoalDetail } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
@@ -7,6 +8,7 @@ import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { endpoints } from '../../../../api/endpoints.ts';
+import { serverMessage } from '../../../../utils/serverMessage.ts';
 import { useCreateLink, useDeleteAttachment, useUploadFile } from '../../api/goalHooks.ts';
 import { formatDate } from '../../utils/goalDates.ts';
 import { prepareFile } from '../../utils/shrinkPhoto.ts';
@@ -73,7 +75,13 @@ export function AttachmentSection({ goal }: { goal: GoalDetail }) {
       }
       reset();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'That could not be added.');
+      // A refusal carries the server's own sentence; a photo that could not be read carries ours.
+      const fallback = 'That could not be added.';
+      setError(
+        err instanceof AxiosError
+          ? serverMessage(err, fallback)
+          : ((err as Error)?.message ?? fallback),
+      );
     }
   };
 

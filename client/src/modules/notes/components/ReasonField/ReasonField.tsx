@@ -4,7 +4,7 @@ import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { linkReasonError } from '../../utils/linkReason.ts';
-import { serverMessage } from '../../utils/serverMessage.ts';
+import { serverMessage } from '../../../../utils/serverMessage.ts';
 
 export interface ReasonFieldProps {
   // The line as it stands. Empty when the reason is being written for the first time, and the
