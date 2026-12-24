@@ -33,7 +33,7 @@ const fresh = (): ActiveWorkout =>
 
 const at = (seconds: number) => new Date(Date.UTC(2026, 11, 20, 10, 0, seconds));
 
-// Intent (AETE-33): one tap logs the top of the range, each further tap takes a rep off, then
+// Intent: one tap logs the top of the range, each further tap takes a rep off, then
 // the set is empty; every logged set starts the rest.
 describe('tapSet reps', () => {
   const bench = exercise({});
@@ -81,40 +81,40 @@ describe('tapSet reps', () => {
     const { clientId: one } = tapSet(fresh(), bench, 3, 'both', at(5)).request ?? {};
     const again = tapSet(fresh(), bench, 3, 'both', at(9)).request?.clientId;
     expect(one).toBe(again);
-    expect(one).toBe(`workout-client-id-0001-${setKey(1, 3, 'both')}`);
+    expect(one).toBe('workout-client-id-0001-1-3-both');
   });
 });
 
 describe('tapSet holds', () => {
-  const plank = exercise({
+  const hold = exercise({
     id: 2,
-    name: 'Copenhagen plank',
+    name: 'Side plank',
     kind: 'hold',
     sets: 3,
     oneSideAtATime: true,
     setsRight: 3,
-    range: { min: 20, max: 30 },
+    range: { min: 15, max: 25 },
     weight: null,
   });
 
   it('starts a timer on one tap and logs the seconds held on the next', () => {
-    const started = tapSet(fresh(), plank, 1, 'left', at(0));
+    const started = tapSet(fresh(), hold, 1, 'left', at(0));
     expect(started.request).toBeNull();
     expect(started.active.hold).toEqual({
       key: setKey(2, 1, 'left'),
       startedAt: at(0).toISOString(),
     });
-    const logged = tapSet(started.active, plank, 1, 'left', at(24));
+    const logged = tapSet(started.active, hold, 1, 'left', at(24));
     expect(logged.request?.reps).toBe(24);
     expect(logged.active.hold).toBeNull();
   });
 
   it('starts rest only after the second half of a one-side set', () => {
-    const left = tapSet(tapSet(fresh(), plank, 1, 'left', at(0)).active, plank, 1, 'left', at(25));
+    const left = tapSet(tapSet(fresh(), hold, 1, 'left', at(0)).active, hold, 1, 'left', at(25));
     expect(left.active.rest).toBeNull();
     const right = tapSet(
-      tapSet(left.active, plank, 1, 'right', at(40)).active,
-      plank,
+      tapSet(left.active, hold, 1, 'right', at(40)).active,
+      hold,
       1,
       'right',
       at(66),
@@ -123,20 +123,20 @@ describe('tapSet holds', () => {
   });
 });
 
-// Intent (AETE-33): the single-leg hip thrust has three sets on the left and four on the right,
+// Intent: a one-side exercise can have more sets on the right than on the left, e.g. three and four,
 // the fourth showing R only, and rest starts as soon as that lone half is logged.
 describe('one side at a time', () => {
-  const thrust = exercise({
+  const squat = exercise({
     id: 3,
-    name: 'Single-leg hip thrust',
+    name: 'Split squat',
     sets: 3,
     setsRight: 4,
     oneSideAtATime: true,
-    range: { min: 8, max: 10 },
+    range: { min: 6, max: 8 },
   });
 
   it('draws a left and a right half per set and an R only fourth set', () => {
-    expect(setRows(thrust)).toEqual([
+    expect(setRows(squat)).toEqual([
       { setNumber: 1, sides: ['left', 'right'] },
       { setNumber: 2, sides: ['left', 'right'] },
       { setNumber: 3, sides: ['left', 'right'] },
@@ -145,9 +145,9 @@ describe('one side at a time', () => {
   });
 
   it('starts rest at once for the extra right-side set, which has no left half to wait for', () => {
-    const result = tapSet(fresh(), thrust, 4, 'right', at(50));
+    const result = tapSet(fresh(), squat, 4, 'right', at(50));
     expect(result.active.rest?.since).toBe(at(50).toISOString());
-    expect(result.request?.reps).toBe(10);
+    expect(result.request?.reps).toBe(8);
   });
 });
 

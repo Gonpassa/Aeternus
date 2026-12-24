@@ -50,7 +50,7 @@ describe('Dashboard', () => {
     mockUseWorkoutChoice.mockReturnValue({ loading: false, choice: null });
   });
 
-  // Intent (AETE-33, question home): a card names the next routine with Start, or Resume
+  // Intent: a card names the next routine with Start, or Resume
   // while one is open, and carries no numbers (ADR 0010).
   it('shows the next routine with Start on the workouts card', () => {
     mockUseWorkoutChoice.mockReturnValue({

@@ -192,7 +192,8 @@ const isTime = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(new Date(value).getTime());
 
 // The body of one outbox item. The phone's ids and times are trusted only as far as being
-// well formed; everything else about the set is checked against the user's own rows.
+// well formed; the exercise and routine are checked against the user's own rows, while the set
+// number and side are only range-checked.
 export const parseSetRequest = (raw: unknown): Parsed<WorkoutSetRequest> => {
   if (!isObject(raw) || !isObject(raw.workout)) return fail('A set must name its workout.');
   const { clientId, workout, exerciseId, setNumber, side, reps, weight, loggedAt } = raw;

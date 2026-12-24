@@ -15,7 +15,7 @@ const item = (clientId: string, reps: number | null, loggedAt: string): WorkoutS
 
 const statusOf = (error: unknown) => (error as { status?: number }).status;
 
-// Intent (AETE-33): each set goes to the outbox first and is sent again until it is saved.
+// Intent: each set goes to the outbox first and is sent again until it is saved.
 describe('workout outbox', () => {
   beforeEach(() => localStorage.clear());
 

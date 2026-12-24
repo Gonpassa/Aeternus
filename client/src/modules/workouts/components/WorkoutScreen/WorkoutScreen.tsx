@@ -77,8 +77,9 @@ export function WorkoutScreen() {
   const swapped =
     swapping === null ? undefined : active.cards.find((card) => card.slotId === swapping);
   const swappedExercise = swapped ? byId.get(swapped.exerciseId) : undefined;
-  const offline =
-    finishing && summary.isError && !(isAxiosError(summary.error) && summary.error.response);
+  const answeredError = isAxiosError(summary.error) && Boolean(summary.error.response);
+  const offline = finishing && summary.isError && !answeredError;
+  const failed = finishing && summary.isError && answeredError;
 
   return (
     <PageContainer maxW="sm" centered>
@@ -139,6 +140,7 @@ export function WorkoutScreen() {
               lines={summary.data?.lines}
               loading={summary.isPending || summary.isFetching}
               offline={offline}
+              failed={failed}
               saving={finish.isPending}
               onClose={() => setFinishing(false)}
               onSave={(newWeights) =>

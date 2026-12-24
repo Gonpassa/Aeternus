@@ -46,7 +46,7 @@ const renderCard = (
     />,
   );
 
-// Intent (ADR 0019 and AETE-33): a set below its range reads fewer reps, never failed.
+// Intent (ADR 0019): a set below its range reads fewer reps, never failed.
 describe('ExerciseCard', () => {
   it('reads a short set as fewer reps and never as failed', () => {
     renderCard(bench, { '1-1-both': { reps: 4, loggedAt: '2026-12-20T10:01:00.000Z' } });

@@ -18,7 +18,7 @@ const workout = (overrides: Partial<ActiveWorkout>): ActiveWorkout => ({
 });
 const after = (seconds: number) => Date.parse(since) + seconds * 1000;
 
-// Intent (AETE-33): rest counts up from the saved time with no end, turns green at 3:00 for
+// Intent: rest counts up from the saved time with no end, turns green at 3:00 for
 // every exercise, and the X ends it.
 describe('RestBar', () => {
   it('counts up from the saved time and is not done before 3:00', () => {
@@ -49,12 +49,12 @@ describe('RestBar', () => {
       <RestBar
         active={workout({ rest: null, hold: { key: '2-1-left', startedAt: since } })}
         now={after(12)}
-        holdLabel="Copenhagen plank"
+        holdLabel="Side plank"
         onClose={onClose}
       />,
     );
     expect(screen.getByRole('timer')).toHaveAttribute('data-state', 'hold');
-    expect(screen.getByText('Hold · Copenhagen plank')).toBeInTheDocument();
+    expect(screen.getByText('Hold · Side plank')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel hold' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

@@ -7,7 +7,7 @@ import { createUser } from '../../db/users';
 import { createApp } from '../../app';
 import { strongliftsPlan } from './strongliftsPlan';
 
-// Intent (AETE-33 and the captain's thread): a weight goes up only when every set of the
+// Intent: a weight goes up only when every set of the
 // finished workout reached the top of its range; sets are saved once however often the phone
 // resends them.
 describe('workout logging routes (integration)', () => {

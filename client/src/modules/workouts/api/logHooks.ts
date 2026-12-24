@@ -9,7 +9,7 @@ import type {
 } from '@nee3/shared-types';
 import { apiClient } from '../../../api/client.ts';
 import { endpoints } from '../../../api/endpoints.ts';
-import { flushOutbox } from '../utils/outbox.ts';
+import { flushOutbox, pendingSets } from '../utils/outbox.ts';
 import { workoutKeys } from './workoutHooks.ts';
 
 export const workoutLogKeys = {
@@ -26,8 +26,8 @@ export const useWorkoutState = () =>
     },
   });
 
-// The outbox has its own client: a send with no signal is expected in a gym and is retried, so
-// it must not raise the app's "Something went wrong" toast each time.
+// A request with no signal is expected in a gym, so sets and the summary use a client without
+// the app's "Something went wrong" toast.
 const outboxClient = axios.create({ baseURL: '/api', withCredentials: true });
 
 const sendSet = async (item: WorkoutSetRequest): Promise<void> => {
@@ -64,12 +64,24 @@ export const useWorkoutSummary = (clientId: string, enabled: boolean) =>
     queryKey: workoutLogKeys.summary(clientId),
     enabled,
     gcTime: 0,
+    retry: false,
     queryFn: async () => {
       await flushWorkoutSets();
-      const { data } = await apiClient.get<WorkoutSummaryResponse>(
-        endpoints.workoutSummary(clientId),
-      );
-      return data;
+      // A set still waiting on the phone means the server cannot see every set yet, so the
+      // weight rule must not run: treat it as no signal.
+      if (pendingSets().some((item) => item.workout.clientId === clientId)) {
+        throw new Error('Sets of this workout are still waiting to be sent');
+      }
+      try {
+        const { data } = await outboxClient.get<WorkoutSummaryResponse>(
+          endpoints.workoutSummary(clientId),
+        );
+        return data;
+      } catch (error) {
+        // The server creates a workout with its first set, so none yet means no sets logged.
+        if (statusOf(error) === 404) return { lines: [] };
+        throw error;
+      }
     },
   });
 

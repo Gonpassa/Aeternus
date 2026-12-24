@@ -1,7 +1,7 @@
 import { expectedSets, progress } from './progression';
 
-// Intent: the captain's rule that a weight goes up only when every set of the finished workout
-// reached the top of its range, and three such workouts in a row take 10% off (AETE-33).
+// Intent: a weight goes up only when every set of the finished workout
+// reached the top of its range, and three such workouts in a row take 10% off.
 describe('progress', () => {
   const bench = { weight: 200, goesUpOnItsOwn: true, shortWorkoutsInARow: 0 };
 
@@ -75,7 +75,7 @@ describe('expectedSets', () => {
     ]);
   });
 
-  it('gives the right side its extra set alone, as the hip thrust plan does', () => {
+  it('gives the right side its extra set alone, so a one-side exercise can have an extra set', () => {
     expect(expectedSets({ sets: 3, setsRight: 4, oneSideAtATime: true })).toEqual([
       { setNumber: 1, side: 'left' },
       { setNumber: 1, side: 'right' },

@@ -35,6 +35,7 @@ export function FinishSheet({
   lines,
   loading,
   offline,
+  failed,
   saving,
   onSave,
   onDiscard,
@@ -43,6 +44,7 @@ export function FinishSheet({
   lines: WorkoutSummaryLine[] | undefined;
   loading: boolean;
   offline: boolean;
+  failed: boolean;
   saving: boolean;
   onSave: (newWeights: Record<number, number>) => void;
   onDiscard: () => void;
@@ -61,6 +63,8 @@ export function FinishSheet({
         No signal. Your sets are saved on this phone and are sent when it returns; finish then.
       </Text>
     );
+  } else if (failed) {
+    body = <Text>The summary could not be loaded. Close this and try Finish again.</Text>;
   } else if (loading || !lines) {
     body = <Text variant="muted">Saving your sets…</Text>;
   } else if (lines.length === 0) {
