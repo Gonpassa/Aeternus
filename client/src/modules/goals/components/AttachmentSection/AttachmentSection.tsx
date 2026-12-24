@@ -36,6 +36,7 @@ export function AttachmentSection({ goal }: { goal: GoalDetail }) {
   const [url, setUrl] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const createLink = useCreateLink(goal.id);
   const uploadFile = useUploadFile(goal.id);
   const remove = useDeleteAttachment(goal.id);
@@ -106,13 +107,35 @@ export function AttachmentSection({ goal }: { goal: GoalDetail }) {
                   </Text>
                 )}
               </Stack>
-              {editable && (
+              {editable && confirmingId === attachment.id && (
+                <Stack gap="1">
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    loading={remove.isPending}
+                    onClick={() =>
+                      remove.mutate(attachment.id, { onSettled: () => setConfirmingId(null) })
+                    }
+                  >
+                    Delete file
+                  </Button>
+                  <Button size="xs" variant="ghost" onClick={() => setConfirmingId(null)}>
+                    Keep
+                  </Button>
+                </Stack>
+              )}
+              {editable && confirmingId !== attachment.id && (
                 <IconButton
                   icon={X}
                   size="xs"
                   variant="ghost"
                   aria-label={`Delete ${attachment.title}`}
-                  onClick={() => remove.mutate(attachment.id)}
+                  // A file may be the only copy of an assessment, so it asks once; a link can be pasted again.
+                  onClick={() =>
+                    attachment.kind === 'file'
+                      ? setConfirmingId(attachment.id)
+                      : remove.mutate(attachment.id)
+                  }
                 />
               )}
             </Stack>

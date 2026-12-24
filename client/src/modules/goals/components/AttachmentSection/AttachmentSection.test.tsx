@@ -87,11 +87,25 @@ describe('AttachmentSection', () => {
     ).toBeInTheDocument();
   });
 
-  it('deletes by id', async () => {
+  it('deletes a link at once, by id', async () => {
     const user = userEvent.setup();
+    deleteAttachment.mockClear();
+    render(<AttachmentSection goal={goalOf([link])} />);
+    await user.click(screen.getByRole('button', { name: 'Delete Hip mobility guide' }));
+    expect(deleteAttachment).toHaveBeenCalledWith(4);
+  });
+
+  it('asks once before deleting a file, and keeps it when the person keeps it', async () => {
+    const user = userEvent.setup();
+    deleteAttachment.mockClear();
     render(<AttachmentSection goal={goalOf([pdf])} />);
     await user.click(screen.getByRole('button', { name: 'Delete IR and ER assessment' }));
-    expect(deleteAttachment).toHaveBeenCalledWith(5);
+    expect(deleteAttachment).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(deleteAttachment).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Delete IR and ER assessment' }));
+    await user.click(screen.getByRole('button', { name: 'Delete file' }));
+    expect(deleteAttachment).toHaveBeenCalledWith(5, expect.anything());
   });
 
   it('offers no add or delete on an ended goal', () => {
