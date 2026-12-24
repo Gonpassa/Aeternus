@@ -78,3 +78,24 @@ describe('WorkoutsHome starting another routine', () => {
     expect(screen.queryByText(/Discard the open/)).not.toBeInTheDocument();
   });
 });
+
+// Intent: a plan with no routines says so and points to the plan page, rather than showing an
+// empty page.
+describe('WorkoutsHome with no routines', () => {
+  it('says there are no routines and links to the plan', () => {
+    mockChoice.mockReturnValue({
+      loading: false,
+      plan: {},
+      startRoutine,
+      openRoutine: null,
+      replaceOpen: { run, reset, loading: false, failed: false },
+      choice: null,
+    });
+    render(<WorkoutsHome />);
+    expect(screen.getByText('You have no routines yet. Add them on the plan page.')).toBeVisible();
+    screen
+      .getAllByRole('link', { name: 'Your plan' })
+      .forEach((link) => expect(link).toHaveAttribute('href', '/workouts/plan'));
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
+  });
+});
