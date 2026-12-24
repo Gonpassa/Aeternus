@@ -854,7 +854,8 @@ export const routineSlots = pgTable(
 export type RoutineSlotRow = typeof routineSlots.$inferSelect;
 
 // A slot with one row is that Exercise; with several it takes turns among them in `position`
-// order. An Exercise in a slot cannot be deleted from under it.
+// order. The key cascades so deleting a user clears their slots: a restrict here is checked
+// before the cascade through routines reaches the slot rows, and would refuse the delete.
 export const routineSlotExercises = pgTable(
   'routine_slot_exercises',
   {
@@ -863,7 +864,7 @@ export const routineSlotExercises = pgTable(
       .references(() => routineSlots.id, { onDelete: 'cascade' }),
     exerciseId: integer('exercise_id')
       .notNull()
-      .references(() => exercises.id, { onDelete: 'restrict' }),
+      .references(() => exercises.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
   },
   (table) => ({

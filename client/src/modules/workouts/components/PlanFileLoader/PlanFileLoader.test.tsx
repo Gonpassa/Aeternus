@@ -18,7 +18,7 @@ const plan = {
   ],
 };
 
-// The captain's ask: a Load a plan file button reads a file shaped like the plan file.
+// A Load a plan file button reads a file shaped like a plan file.
 describe('PlanFileLoader', () => {
   it('sends the parsed file as it is', async () => {
     render(<PlanFileLoader />);

@@ -1,7 +1,7 @@
 import { parsePlanFile, parseRangeText, parseExerciseInput } from './validation';
 import { strongliftsPlan } from './strongliftsPlan';
 
-// The plan file writes ranges as text (AETE-33's plan card): "5" is a single target.
+// A plan file writes a range as text: "5" is a single target.
 describe('parseRangeText', () => {
   it.each([
     ['5', { min: 5, max: 5 }],

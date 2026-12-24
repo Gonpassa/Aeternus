@@ -16,7 +16,7 @@ const base: Exercise = {
   goesUpOnItsOwn: true,
 };
 
-// The chip format comes from AETE-33's agreed UX: "5x5 200 lb".
+// The chip an exercise wears on the plan page: sets, reps, then the weight.
 describe('summarizeExercise', () => {
   it('writes sets, reps and weight', () => {
     expect(summarizeExercise(base)).toBe('5 x 5 200 lb');

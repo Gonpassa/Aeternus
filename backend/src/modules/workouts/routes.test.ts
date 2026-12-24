@@ -205,4 +205,16 @@ describe('workouts routes (integration)', () => {
     await alice.post('/api/workouts/plan/import').send(strongliftsPlan);
     expect((await bob.get('/api/workouts/plan')).body.plan.routines).toEqual([]);
   });
+
+  it('lets a user who holds an imported plan be deleted', async () => {
+    const carolUser = await createUser('carol', 'carol@example.com', 'secret123');
+    const carol = request.agent(createApp());
+    await carol.post('/api/auth/login').send({ username: 'carol', password: 'secret123' });
+    await carol.post('/api/workouts/plan/import').send(strongliftsPlan);
+
+    await db.execute(sql`DELETE FROM users WHERE id = ${carolUser.id}`);
+
+    const left = await db.execute(sql`SELECT count(*)::int AS n FROM routine_slot_exercises`);
+    expect(left.rows[0]).toEqual({ n: 0 });
+  });
 });

@@ -3,7 +3,7 @@ import type { Exercise } from '@nee3/shared-types';
 const rangeText = ({ min, max }: Exercise['range']): string =>
   min === max ? `${min}` : `${min}-${max}`;
 
-// "5x5 200 lb", "3x8-10 50 lb each", "L 3 + R 4 x 20-30 s": the chip an exercise wears. A
+// "5 x 5 200 lb", "3 x 8-10 50 lb each", "L 3 + R 4 x 20-30 s": the chip an exercise wears. A
 // weight of null reads "weight asked first time" rather than a zero.
 export const summarizeExercise = (exercise: Exercise): string => {
   const reps = rangeText(exercise.range);

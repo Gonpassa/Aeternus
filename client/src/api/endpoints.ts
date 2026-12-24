@@ -58,18 +58,6 @@ export const endpoints = {
   // Goals: the summary and the home order are read and written apart from any one goal, so they
   // are not addressed as /goals/:id. A check-in has no address of its own - it is appended
   // under its goal and never changed (ADR 0019).
-  // Workouts: every read and write answers with the whole plan, which is small and read as one.
-  workoutPlan: '/workouts/plan',
-  workoutPlanImport: '/workouts/plan/import',
-  workoutExercises: '/workouts/exercises',
-  workoutExercise: (id: number) => `/workouts/exercises/${id}`,
-  workoutRoutines: '/workouts/routines',
-  workoutRoutinesOrder: '/workouts/routines/order',
-  workoutRoutine: (id: number) => `/workouts/routines/${id}`,
-  workoutSlots: (routineId: number) => `/workouts/routines/${routineId}/slots`,
-  workoutSlotsOrder: (routineId: number) => `/workouts/routines/${routineId}/slots/order`,
-  workoutSlot: (routineId: number, slotId: number) =>
-    `/workouts/routines/${routineId}/slots/${slotId}`,
   goals: '/goals',
   goalsSummary: '/goals/summary',
   goalsHome: '/goals/home',
@@ -89,6 +77,18 @@ export const endpoints = {
     `/goals/${goalId}/trackers/${trackerId}/readings`,
   goalReading: (goalId: number, trackerId: number, readingId: number) =>
     `/goals/${goalId}/trackers/${trackerId}/readings/${readingId}`,
+  // Workouts: every read and write answers with the whole plan, which is small and read as one.
+  workoutPlan: '/workouts/plan',
+  workoutPlanImport: '/workouts/plan/import',
+  workoutExercises: '/workouts/exercises',
+  workoutExercise: (id: number) => `/workouts/exercises/${id}`,
+  workoutRoutines: '/workouts/routines',
+  workoutRoutinesOrder: '/workouts/routines/order',
+  workoutRoutine: (id: number) => `/workouts/routines/${id}`,
+  workoutSlots: (routineId: number) => `/workouts/routines/${routineId}/slots`,
+  workoutSlotsOrder: (routineId: number) => `/workouts/routines/${routineId}/slots/order`,
+  workoutSlot: (routineId: number, slotId: number) =>
+    `/workouts/routines/${routineId}/slots/${slotId}`,
   links: '/links',
   link: (id: number) => `/links/${id}`,
 } as const;
