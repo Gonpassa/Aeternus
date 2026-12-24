@@ -71,7 +71,8 @@ const sendNext = async (
   await sendNext(send, statusOf);
 };
 
-// Resolves once the send now in flight, if any, has ended.
+// Resolves once the flush now running, if any, has ended: every waiting set sent or the first
+// retryable failure.
 export const whenFlushIdle = (): Promise<void> => flushing ?? Promise.resolve();
 
 export const flushOutbox = (

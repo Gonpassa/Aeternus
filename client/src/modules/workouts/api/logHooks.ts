@@ -113,8 +113,8 @@ export const useDiscardWorkout = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (clientId: string) => {
-      // The sets leave the outbox first and any send already out is awaited, or a set landing
-      // after the delete would make the server open the workout again.
+      // The sets leave the outbox first and the flush now running is awaited, or a send that is
+      // out when the delete lands would make the server open the workout again.
       const taken = takeWorkoutSets(clientId);
       await whenFlushIdle();
       try {

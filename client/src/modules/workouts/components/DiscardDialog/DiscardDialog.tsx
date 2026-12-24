@@ -3,6 +3,8 @@ import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 
 // Deleting a workout deletes its logged sets, so it asks a second time, as the plan page does.
+// While the delete runs the dialog cannot be closed: closing detaches the caller's follow-up, and
+// a delete that then went through would leave the phone on a workout the server no longer has.
 export function DiscardDialog({
   title,
   message,
@@ -23,12 +25,20 @@ export function DiscardDialog({
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={() => {
+        if (!loading) onClose();
+      }}
       role="alertdialog"
       variant="small"
       header={{ title }}
       footer={{
-        secondary: { label: 'Keep it', variant: 'ghost', onClick: onClose },
+        secondary: {
+          label: 'Keep it',
+          variant: 'ghost',
+          onClick: () => {
+            if (!loading) onClose();
+          },
+        },
         primary: { label: confirmLabel, loading, onClick: onConfirm },
       }}
     >
