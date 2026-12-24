@@ -75,6 +75,16 @@ describe('expectedSets', () => {
     ]);
   });
 
+  it('gives the left side its extra set alone when it has more sets', () => {
+    expect(expectedSets({ sets: 3, setsRight: 2, oneSideAtATime: true })).toEqual([
+      { setNumber: 1, side: 'left' },
+      { setNumber: 1, side: 'right' },
+      { setNumber: 2, side: 'left' },
+      { setNumber: 2, side: 'right' },
+      { setNumber: 3, side: 'left' },
+    ]);
+  });
+
   it('gives the right side its extra set alone, so a one-side exercise can have an extra set', () => {
     expect(expectedSets({ sets: 3, setsRight: 4, oneSideAtATime: true })).toEqual([
       { setNumber: 1, side: 'left' },
