@@ -3,8 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PlanFileLoader } from './PlanFileLoader.tsx';
 
-const mutate = vi.fn();
-const create = vi.fn();
+const { mutate, create } = vi.hoisted(() => ({ mutate: vi.fn(), create: vi.fn() }));
 vi.mock('../../api/workoutHooks.ts', () => ({
   useImportPlanFile: () => ({ mutate, isPending: false }),
 }));
