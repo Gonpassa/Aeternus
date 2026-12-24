@@ -31,6 +31,9 @@ export function RoutineCard({
   exercises: Exercise[];
 }) {
   const [name, setName] = useState(routine.name);
+  // Deleting takes its slots with it and a plan file loads only into an empty plan, so a second
+  // tap confirms.
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const rename = useRenameRoutine();
   const remove = useDeleteRoutine();
   const orderRoutines = useOrderRoutines();
@@ -88,11 +91,22 @@ export function RoutineCard({
             aria-label={`Move ${routine.name} later`}
             onClick={() => moveRoutine(1)}
           />
-          <IconButton
-            icon={Trash2}
-            aria-label={`Delete ${routine.name}`}
-            onClick={() => remove.mutate(routine.id)}
-          />
+          {confirmingDelete ? (
+            <Button
+              variant="destructive"
+              loading={remove.isPending}
+              onClick={() => remove.mutate(routine.id)}
+            >
+              Delete {routine.name} with {routine.slots.length}{' '}
+              {routine.slots.length === 1 ? 'exercise' : 'exercises'}
+            </Button>
+          ) : (
+            <IconButton
+              icon={Trash2}
+              aria-label={`Delete ${routine.name}`}
+              onClick={() => setConfirmingDelete(true)}
+            />
+          )}
         </Stack>
 
         {routine.slots.length === 0 && <Text variant="muted">No exercises in this routine.</Text>}
