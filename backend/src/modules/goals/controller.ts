@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import type {
   ApiErrorResponse,
   CloseGoalRequest,
+  CreateGoalLinkRequest,
+  GoalAttachmentResponse,
   CreateGoalCheckInRequest,
   CreateGoalRequest,
   CreateReadingRequest,
@@ -21,7 +23,13 @@ import {
   closeGoal as closeGoalRecord,
   createCheckIn,
   createGoal as createGoalRecord,
+  createFileAttachment,
+  createLinkAttachment,
   createMilestone,
+  deleteAttachment as deleteAttachmentRecord,
+  findAttachmentOwnedByUser,
+  findFileBytes,
+  listAttachmentsByGoal,
   createReading as createReadingRecord,
   deleteReading as deleteReadingRecord,
   deleteTracker as deleteTrackerRecord,
@@ -54,6 +62,8 @@ import {
   parseAsOf,
   validateCheckInInput,
   validateCloseInput,
+  validateFileInput,
+  validateLinkInput,
   validateGoalInput,
   validateGoalUpdate,
   validateHomeInput,
@@ -64,6 +74,8 @@ import {
 } from './validation';
 import {
   multiline,
+  sanitizeFileName,
+  sanitizeLink,
   sanitizeGoalInput,
   sanitizeGoalUpdate,
   sanitizeMilestoneTitle,
@@ -71,6 +83,7 @@ import {
   sanitizeTrackerUpdate,
 } from './sanitize';
 import {
+  serializeAttachment,
   serializeCheckIn,
   serializeMilestone,
   serializeTrackers,
@@ -107,17 +120,19 @@ const withDetail = async (rows: Goal[]): Promise<GoalWithMilestones[]> => {
 const loadGoalDetail = async (id: number, userId: number): Promise<GoalResponse | null> => {
   const row = await findGoalById({ id, userId });
   if (!row) return null;
-  const [milestones, checkIns, trackerRows, progress] = await Promise.all([
+  const [milestones, checkIns, trackerRows, progress, attachments] = await Promise.all([
     listMilestonesByGoals({ goalIds: [id] }),
     listCheckInsByGoal({ goalId: id }),
     listTrackersByGoal({ goalId: id }),
     listProgressByGoals({ goalIds: [id] }),
+    listAttachmentsByGoal({ goalId: id }),
   ]);
   const [goal] = withMilestones([row], milestones, progress);
   if (!goal) return null;
   return {
     goal: {
       ...goal,
+      attachments: attachments.map(serializeAttachment),
       trackers: serializeTrackers(trackerRows),
       checkIns: checkIns.map(serializeCheckIn),
     },
@@ -553,6 +568,127 @@ export const deleteGoalMilestone = async (
     });
     if (!existing) return notFound(res, 'Milestone');
     await deleteMilestoneRecord({ id: milestoneId });
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const createGoalLink = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  if (goalId === null) return notFound(res, 'Goal');
+  const validation = validateLinkInput(req.body ?? {});
+  if (!validation.valid) {
+    badRequest(res, validation.error);
+    return;
+  }
+  try {
+    if (!(await findGoalById({ id: goalId, userId: getUserId(req) }))) {
+      return notFound(res, 'Goal');
+    }
+    const attachment = await createLinkAttachment({
+      goalId,
+      ...sanitizeLink(req.body as CreateGoalLinkRequest),
+    });
+    res
+      .status(201)
+      .json({ attachment: serializeAttachment(attachment) } satisfies GoalAttachmentResponse);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const createGoalFile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  if (goalId === null) return notFound(res, 'Goal');
+  const body = (req.body ?? {}) as { title?: unknown; localDate?: unknown };
+  const validation = validateFileInput(body, req.file);
+  if (!validation.valid || !req.file) {
+    badRequest(res, validation.valid ? 'Choose a photo or a PDF.' : validation.error);
+    return;
+  }
+  try {
+    if (!(await findGoalById({ id: goalId, userId: getUserId(req) }))) {
+      return notFound(res, 'Goal');
+    }
+    const { title, localDate } = sanitizeLink({
+      title: String(body.title),
+      localDate: body.localDate as string | null,
+    });
+    const attachment = await createFileAttachment({
+      goalId,
+      title,
+      localDate,
+      fileName: sanitizeFileName(req.file.originalname),
+      contentType: req.file.mimetype,
+      data: req.file.buffer,
+    });
+    res
+      .status(201)
+      .json({ attachment: serializeAttachment(attachment) } satisfies GoalAttachmentResponse);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Served with the content type stored at upload and `nosniff`, so the browser opens it as
+// exactly what was checked on the way in, never as something it guesses from the bytes.
+export const downloadGoalFile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  const attachmentId = parseId(req.params.attachmentId);
+  if (goalId === null || attachmentId === null) return notFound(res, 'File');
+  try {
+    const attachment = await findAttachmentOwnedByUser({
+      goalId,
+      attachmentId,
+      userId: getUserId(req),
+    });
+    if (!attachment || attachment.kind !== 'file' || !attachment.contentType) {
+      return notFound(res, 'File');
+    }
+    const data = await findFileBytes({ attachmentId });
+    if (!data) return notFound(res, 'File');
+    res.set({
+      'Content-Type': attachment.contentType,
+      'Content-Length': String(data.length),
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': `inline; filename="${attachment.fileName ?? 'file'}"`,
+      'Cache-Control': 'private, no-store',
+    });
+    res.status(200).send(data);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteGoalAttachment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const goalId = parseGoalId(req);
+  const attachmentId = parseId(req.params.attachmentId);
+  if (goalId === null || attachmentId === null) return notFound(res, 'Attachment');
+  try {
+    const existing = await findAttachmentOwnedByUser({
+      goalId,
+      attachmentId,
+      userId: getUserId(req),
+    });
+    if (!existing) return notFound(res, 'Attachment');
+    await deleteAttachmentRecord({ id: attachmentId });
     res.status(204).send();
   } catch (err) {
     next(err);

@@ -15,6 +15,7 @@ import {
   foreignKey,
   numeric,
   primaryKey,
+  customType,
 } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
@@ -729,3 +730,48 @@ export const goalReadingValues = pgTable(
 );
 
 export type GoalReadingValue = typeof goalReadingValues.$inferSelect;
+
+const bytea = customType<{ data: Buffer }>({
+  dataType: () => 'bytea',
+});
+
+export const goalAttachmentKindEnum = pgEnum('goal_attachment_kind', ['link', 'file']);
+
+// A Link keeps a web address; a File keeps its bytes here in Postgres, never on a disk or another
+// service, so one backup holds everything. The bytes sit in their own table so a query for a
+// goal's attachments never reads them.
+export const goalAttachments = pgTable(
+  'goal_attachments',
+  {
+    id: serial('id').primaryKey(),
+    goalId: integer('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    kind: goalAttachmentKindEnum('kind').notNull(),
+    title: text('title').notNull(),
+    localDate: date('local_date'),
+    url: text('url'),
+    fileName: text('file_name'),
+    contentType: text('content_type'),
+    size: integer('size'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    goalIdx: index('goal_attachments_goal_id_idx').on(table.goalId),
+    kindShape: check(
+      'goal_attachments_kind_shape',
+      sql`(${table.kind} = 'link' and ${table.url} is not null and ${table.contentType} is null)
+        or (${table.kind} = 'file' and ${table.url} is null and ${table.contentType} is not null
+        and ${table.size} is not null)`,
+    ),
+  }),
+);
+
+export const goalAttachmentBytes = pgTable('goal_attachment_bytes', {
+  attachmentId: integer('attachment_id')
+    .primaryKey()
+    .references(() => goalAttachments.id, { onDelete: 'cascade' }),
+  data: bytea('data').notNull(),
+});
+
+export type GoalAttachment = typeof goalAttachments.$inferSelect;

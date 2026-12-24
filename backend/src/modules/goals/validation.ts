@@ -1,5 +1,7 @@
 import {
   GOAL_DIRECTIONS,
+  GOAL_FILE_MAX_BYTES,
+  GOAL_FILE_TYPES,
   GOAL_HOME_LIMIT,
   GOAL_MEASURE_KINDS,
   TRACKER_FIELD_KINDS,
@@ -309,4 +311,52 @@ export const mostRecentSunday = (asOf: string): string => {
   const day = new Date(`${asOf}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() - day.getUTCDay());
   return day.toISOString().slice(0, 10);
+};
+
+// A link is opened from the goal page, so only a web address may be kept: a `javascript:` or
+// `data:` address would run when clicked.
+export const isWebAddress = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try {
+    const { protocol } = new URL(value.trim());
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+export const validateLinkInput = (input: {
+  title?: unknown;
+  localDate?: unknown;
+  url?: unknown;
+}): ValidationResult => {
+  if (!isNonEmptyString(input.title)) return fail('A link needs a title.');
+  if (!isOptionalDate(input.localDate)) return fail('localDate must be a valid date.');
+  if (!isWebAddress(input.url))
+    return fail('A link needs a web address starting with http or https.');
+  return ok;
+};
+
+const hasSignature = (data: Buffer, type: string): boolean =>
+  type === 'application/pdf'
+    ? data.subarray(0, 5).toString('latin1') === '%PDF-'
+    : data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
+
+// The content type a client declares is checked against the bytes, because the type is what the
+// download is served as.
+export const validateFileInput = (
+  input: { title?: unknown; localDate?: unknown },
+  file: { mimetype: string; buffer: Buffer } | undefined,
+): ValidationResult => {
+  if (!isNonEmptyString(input.title)) return fail('A file needs a title.');
+  if (!isOptionalDate(input.localDate)) return fail('localDate must be a valid date.');
+  if (!file) return fail('Choose a photo or a PDF.');
+  if (!(GOAL_FILE_TYPES as readonly string[]).includes(file.mimetype)) {
+    return fail('A file must be a JPEG photo or a PDF.');
+  }
+  if (file.buffer.length === 0) return fail('That file is empty.');
+  if (file.buffer.length > GOAL_FILE_MAX_BYTES) return fail('A file can be at most 20 MB.');
+  if (!hasSignature(file.buffer, file.mimetype))
+    return fail('That file is not what its type says.');
+  return ok;
 };

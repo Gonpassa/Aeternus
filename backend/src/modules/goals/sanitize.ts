@@ -85,3 +85,21 @@ export const sanitizeGoalUpdate = (input: UpdateGoalRequest): Partial<SanitizedG
 };
 
 export const sanitizeMilestoneTitle = (title: string): string => collapse(title);
+
+export const sanitizeLink = (input: {
+  title: string;
+  localDate?: string | null;
+  url?: string;
+}): { title: string; localDate: string | null; url: string } => ({
+  title: collapse(input.title),
+  localDate: oneLine(input.localDate),
+  url: (input.url ?? '').trim(),
+});
+
+// The name only goes into a Content-Disposition header, so path parts, quotes and control
+// characters are dropped rather than escaped.
+export const sanitizeFileName = (name: string): string => {
+  const base = name.split(/[\\/]/).pop() ?? '';
+  const cleaned = base.replace(/[^\p{L}\p{N} ._()-]/gu, '').trim();
+  return cleaned === '' ? 'file' : cleaned.slice(0, 120);
+};

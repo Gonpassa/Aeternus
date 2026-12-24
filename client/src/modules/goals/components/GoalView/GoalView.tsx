@@ -21,6 +21,7 @@ import { GoalForm } from '../GoalForm/GoalForm.tsx';
 import { HomeControl } from '../HomeControl/HomeControl.tsx';
 import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.tsx';
 import { TrackerSection } from '../TrackerSection/TrackerSection.tsx';
+import { AttachmentSection } from '../AttachmentSection/AttachmentSection.tsx';
 import { MilestoneList } from '../MilestoneList/MilestoneList.tsx';
 import { toIsoDate } from '../../../../utils/dateUtils.ts';
 
@@ -184,6 +185,15 @@ export function GoalView({ goalId }: { goalId: number }) {
             Milestones
           </Heading>
           <MilestoneList goal={g} />
+        </Stack>
+      )}
+
+      {(active || g.attachments.length > 0) && (
+        <Stack as="section" direction="column" gap="3" aria-label="Files and links">
+          <Heading as="h2" variant="section">
+            Files and links
+          </Heading>
+          <AttachmentSection goal={g} />
         </Stack>
       )}
 

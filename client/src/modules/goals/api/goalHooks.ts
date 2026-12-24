@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   CloseGoalRequest,
+  CreateGoalLinkRequest,
+  GoalAttachment,
+  GoalAttachmentResponse,
   CreateGoalCheckInRequest,
   CreateGoalRequest,
   CreateReadingRequest,
@@ -146,6 +149,55 @@ export const useDeleteMilestone = (goalId: number) => {
   return useMutation<void, Error, number>({
     mutationFn: async (id) => {
       await apiClient.delete(endpoints.goalMilestone(goalId, id));
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export const useCreateLink = (goalId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<GoalAttachment, Error, CreateGoalLinkRequest>({
+    mutationFn: async (input) => {
+      const { data } = await apiClient.post<GoalAttachmentResponse>(
+        endpoints.goalLinks(goalId),
+        input,
+      );
+      return data.attachment;
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export interface UploadFileInput {
+  title: string;
+  localDate: string | null;
+  file: Blob;
+  fileName: string;
+}
+
+export const useUploadFile = (goalId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<GoalAttachment, Error, UploadFileInput>({
+    mutationFn: async ({ title, localDate, file, fileName }) => {
+      const form = new FormData();
+      form.append('title', title);
+      if (localDate) form.append('localDate', localDate);
+      form.append('file', file, fileName);
+      const { data } = await apiClient.post<GoalAttachmentResponse>(
+        endpoints.goalFiles(goalId),
+        form,
+      );
+      return data.attachment;
+    },
+    onSuccess: invalidate,
+  });
+};
+
+export const useDeleteAttachment = (goalId: number) => {
+  const invalidate = useInvalidateGoals();
+  return useMutation<void, Error, number>({
+    mutationFn: async (id) => {
+      await apiClient.delete(endpoints.goalAttachment(goalId, id));
     },
     onSuccess: invalidate,
   });

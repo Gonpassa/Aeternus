@@ -1,9 +1,15 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
+import multer from 'multer';
+import { GOAL_FILE_MAX_BYTES } from '@nee3/shared-types';
 import { ensureAuth } from '../../middleware/auth';
 import {
   closeGoal,
   createGoal,
   createGoalCheckIn,
+  createGoalFile,
+  createGoalLink,
+  deleteGoalAttachment,
+  downloadGoalFile,
   createGoalMilestone,
   createGoalReading,
   deleteGoal,
@@ -20,6 +26,28 @@ import {
 } from './controller';
 
 const router = Router();
+
+// Held in memory because the bytes go straight into Postgres; the cap keeps that to 20 MB a
+// request, and a larger body is cut off by the parser rather than read in full.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: GOAL_FILE_MAX_BYTES, files: 1 },
+}).single('file');
+
+const parseUpload = (req: Request, res: Response, next: NextFunction): void => {
+  upload(req, res, (err: unknown) => {
+    if (err instanceof multer.MulterError) {
+      const tooBig = err.code === 'LIMIT_FILE_SIZE';
+      res
+        .status(tooBig ? 413 : 400)
+        .json({
+          error: tooBig ? 'A file can be at most 20 MB.' : 'That upload could not be read.',
+        });
+      return;
+    }
+    next(err);
+  });
+};
 
 router.use(ensureAuth);
 
@@ -38,6 +66,12 @@ router.delete('/:goalId/milestones/:milestoneId', deleteGoalMilestone);
 // Appending, and deliberately the only write on check-ins: there is no PATCH and no DELETE on
 // them, because the history is append-only (ADR 0011).
 router.post('/:goalId/check-ins', createGoalCheckIn);
+
+router.post('/:goalId/links', createGoalLink);
+router.post('/:goalId/files', parseUpload, createGoalFile);
+router.get('/:goalId/files/:attachmentId', downloadGoalFile);
+// A link and a file are deleted the same way; neither is edited.
+router.delete('/:goalId/attachments/:attachmentId', deleteGoalAttachment);
 
 router.patch('/:goalId/trackers/:trackerId', updateGoalTracker);
 router.delete('/:goalId/trackers/:trackerId', deleteGoalTracker);
