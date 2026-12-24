@@ -775,3 +775,98 @@ export const goalAttachmentBytes = pgTable('goal_attachment_bytes', {
 });
 
 export type GoalAttachment = typeof goalAttachments.$inferSelect;
+
+export const exerciseKindEnum = pgEnum('exercise_kind', ['weight and reps', 'reps', 'hold']);
+
+// The Exercise library (CONTEXT.md, Workouts). An Exercise keeps its own last weight, so the
+// same lift in two Routines is one row. `setsRight` is set only when `oneSideAtATime`, and the
+// range is reps, or seconds for a hold. A null weight is asked the first time.
+export const exercises = pgTable(
+  'exercises',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    kind: exerciseKindEnum('kind').notNull(),
+    sets: integer('sets').notNull(),
+    setsRight: integer('sets_right'),
+    oneSideAtATime: boolean('one_side_at_a_time').notNull().default(false),
+    rangeMin: integer('range_min').notNull(),
+    rangeMax: integer('range_max').notNull(),
+    weight: numeric('weight'),
+    weightIsEach: boolean('weight_is_each').notNull().default(false),
+    note: text('note'),
+    goesUpOnItsOwn: boolean('goes_up_on_its_own').notNull().default(false),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    userIdx: index('exercises_user_id_idx').on(table.userId),
+    rangeOrdered: check('exercises_range_ordered', sql`${table.rangeMin} <= ${table.rangeMax}`),
+    rightSetsOnlyOneSided: check(
+      'exercises_right_sets_one_sided',
+      sql`(${table.oneSideAtATime} and ${table.setsRight} is not null)
+        or (not ${table.oneSideAtATime} and ${table.setsRight} is null)`,
+    ),
+  }),
+);
+
+export type ExerciseRow = typeof exercises.$inferSelect;
+export type NewExerciseRow = typeof exercises.$inferInsert;
+
+// Routines take turns in `position` order, with no weekday.
+export const routines = pgTable(
+  'routines',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    position: integer('position').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    userPositionIdx: index('routines_user_id_position_idx').on(table.userId, table.position),
+  }),
+);
+
+export type RoutineRow = typeof routines.$inferSelect;
+
+export const routineSlots = pgTable(
+  'routine_slots',
+  {
+    id: serial('id').primaryKey(),
+    routineId: integer('routine_id')
+      .notNull()
+      .references(() => routines.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+  },
+  (table) => ({
+    routinePositionIdx: index('routine_slots_routine_id_position_idx').on(
+      table.routineId,
+      table.position,
+    ),
+  }),
+);
+
+export type RoutineSlotRow = typeof routineSlots.$inferSelect;
+
+// A slot with one row is that Exercise; with several it takes turns among them in `position`
+// order. An Exercise in a slot cannot be deleted from under it.
+export const routineSlotExercises = pgTable(
+  'routine_slot_exercises',
+  {
+    slotId: integer('slot_id')
+      .notNull()
+      .references(() => routineSlots.id, { onDelete: 'cascade' }),
+    exerciseId: integer('exercise_id')
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'restrict' }),
+    position: integer('position').notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.slotId, table.position] }),
+  }),
+);

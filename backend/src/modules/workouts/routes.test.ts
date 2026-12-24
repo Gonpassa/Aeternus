@@ -1,0 +1,208 @@
+import request from 'supertest';
+import { sql } from 'drizzle-orm';
+import { runMigrations } from '../../db/migrate';
+import { db, pool } from '../../db';
+import { createUser } from '../../db/users';
+import { createApp } from '../../app';
+import { strongliftsPlan } from './strongliftsPlan';
+
+describe('workouts routes (integration)', () => {
+  let alice: ReturnType<typeof request.agent>;
+  let bob: ReturnType<typeof request.agent>;
+
+  beforeAll(async () => {
+    await runMigrations();
+    await db.execute(sql`TRUNCATE TABLE users RESTART IDENTITY CASCADE`);
+    await createUser('alice', 'alice@example.com', 'secret123');
+    await createUser('bob', 'bob@example.com', 'secret123');
+    alice = request.agent(createApp());
+    await alice.post('/api/auth/login').send({ username: 'alice', password: 'secret123' });
+    bob = request.agent(createApp());
+    await bob.post('/api/auth/login').send({ username: 'bob', password: 'secret123' });
+  });
+
+  beforeEach(async () => {
+    await db.execute(sql`TRUNCATE TABLE routines, exercises RESTART IDENTITY CASCADE`);
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  const squat = {
+    name: 'Squat',
+    kind: 'weight and reps',
+    sets: 5,
+    range: { min: 5, max: 5 },
+    weight: 45,
+    goesUpOnItsOwn: true,
+  };
+
+  it('requires a session', async () => {
+    expect((await request(createApp()).get('/api/workouts/plan')).status).toBe(401);
+  });
+
+  it('starts with an empty plan', async () => {
+    const res = await alice.get('/api/workouts/plan');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ plan: { exercises: [], routines: [] } });
+  });
+
+  it('adds an exercise and reads back its weight as a number', async () => {
+    const res = await alice.post('/api/workouts/exercises').send(squat);
+    expect(res.status).toBe(201);
+    expect(res.body.plan.exercises[0]).toMatchObject({
+      name: 'Squat',
+      weight: 45,
+      goesUpOnItsOwn: true,
+      oneSideAtATime: false,
+      setsRight: null,
+    });
+  });
+
+  it('keeps a null weight null, to be asked the first time', async () => {
+    const res = await alice.post('/api/workouts/exercises').send({ ...squat, weight: null });
+    expect(res.body.plan.exercises[0].weight).toBeNull();
+  });
+
+  it('edits sets, reps, weight, note and the goes-up flag', async () => {
+    const created = await alice.post('/api/workouts/exercises').send(squat);
+    const id = created.body.plan.exercises[0].id;
+    const res = await alice.patch(`/api/workouts/exercises/${id}`).send({
+      sets: 3,
+      range: { min: 8, max: 10 },
+      weight: 50,
+      note: 'Below parallel',
+      goesUpOnItsOwn: false,
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.plan.exercises[0]).toMatchObject({
+      sets: 3,
+      range: { min: 8, max: 10 },
+      weight: 50,
+      note: 'Below parallel',
+      goesUpOnItsOwn: false,
+    });
+  });
+
+  it('refuses to turn on one side at a time without right-side sets', async () => {
+    const created = await alice.post('/api/workouts/exercises').send(squat);
+    const id = created.body.plan.exercises[0].id;
+    const res = await alice.patch(`/api/workouts/exercises/${id}`).send({ oneSideAtATime: true });
+    expect(res.status).toBe(400);
+  });
+
+  it('does not let another user edit an exercise', async () => {
+    const created = await alice.post('/api/workouts/exercises').send(squat);
+    const id = created.body.plan.exercises[0].id;
+    expect((await bob.patch(`/api/workouts/exercises/${id}`).send({ sets: 1 })).status).toBe(404);
+  });
+
+  it('adds, renames, orders and removes routines', async () => {
+    await alice.post('/api/workouts/routines').send({ name: 'Workout A' });
+    const second = await alice.post('/api/workouts/routines').send({ name: 'Workout B' });
+    const [a, b] = second.body.plan.routines;
+    expect([a.name, b.name]).toEqual(['Workout A', 'Workout B']);
+
+    const reordered = await alice.put('/api/workouts/routines/order').send({ ids: [b.id, a.id] });
+    expect(reordered.body.plan.routines.map((r: { name: string }) => r.name)).toEqual([
+      'Workout B',
+      'Workout A',
+    ]);
+
+    const renamed = await alice.patch(`/api/workouts/routines/${a.id}`).send({ name: 'Back' });
+    expect(renamed.body.plan.routines[1].name).toBe('Back');
+
+    const removed = await alice.delete(`/api/workouts/routines/${b.id}`);
+    expect(removed.body.plan.routines.map((r: { name: string }) => r.name)).toEqual(['Back']);
+  });
+
+  it('refuses an order that leaves out a routine', async () => {
+    const first = await alice.post('/api/workouts/routines').send({ name: 'A' });
+    await alice.post('/api/workouts/routines').send({ name: 'B' });
+    const res = await alice
+      .put('/api/workouts/routines/order')
+      .send({ ids: [first.body.plan.routines[0].id] });
+    expect(res.status).toBe(400);
+  });
+
+  it('builds slots that point at one exercise or take turns, and orders them', async () => {
+    const routine = await alice.post('/api/workouts/routines').send({ name: 'A' });
+    const routineId = routine.body.plan.routines[0].id;
+    await alice.post('/api/workouts/exercises').send(squat);
+    await alice.post('/api/workouts/exercises').send({ ...squat, name: 'Lunge' });
+    const library = (await alice.get('/api/workouts/plan')).body.plan.exercises;
+    const [lunge, sq] = library; // alphabetical
+
+    await alice.post(`/api/workouts/routines/${routineId}/slots`).send({ exerciseIds: [sq.id] });
+    const res = await alice
+      .post(`/api/workouts/routines/${routineId}/slots`)
+      .send({ exerciseIds: [lunge.id, sq.id] });
+    const [first, turns] = res.body.plan.routines[0].slots;
+    expect(first.exerciseIds).toEqual([sq.id]);
+    expect(turns.exerciseIds).toEqual([lunge.id, sq.id]);
+
+    const swapped = await alice
+      .put(`/api/workouts/routines/${routineId}/slots/order`)
+      .send({ ids: [turns.id, first.id] });
+    expect(swapped.body.plan.routines[0].slots.map((s: { id: number }) => s.id)).toEqual([
+      turns.id,
+      first.id,
+    ]);
+
+    const edited = await alice
+      .put(`/api/workouts/routines/${routineId}/slots/${first.id}`)
+      .send({ exerciseIds: [lunge.id] });
+    expect(edited.body.plan.routines[0].slots[1].exerciseIds).toEqual([lunge.id]);
+
+    const removed = await alice.delete(`/api/workouts/routines/${routineId}/slots/${turns.id}`);
+    expect(removed.body.plan.routines[0].slots).toHaveLength(1);
+  });
+
+  it('refuses a slot that names another user’s exercise', async () => {
+    const routine = await alice.post('/api/workouts/routines').send({ name: 'A' });
+    const bobs = await bob.post('/api/workouts/exercises').send(squat);
+    const res = await alice
+      .post(`/api/workouts/routines/${routine.body.plan.routines[0].id}/slots`)
+      .send({ exerciseIds: [bobs.body.plan.exercises[0].id] });
+    expect(res.status).toBe(400);
+  });
+
+  it('loads the StrongLifts plan file, reusing a lift named in two routines', async () => {
+    const res = await alice.post('/api/workouts/plan/import').send(strongliftsPlan);
+    expect(res.status).toBe(201);
+    const { exercises, routines } = res.body.plan;
+    expect(exercises.map((e: { name: string }) => e.name)).toEqual([
+      'Barbell row',
+      'Bench press',
+      'Deadlift',
+      'Overhead press',
+      'Squat',
+    ]);
+    expect(routines.map((r: { name: string }) => r.name)).toEqual(['Workout A', 'Workout B']);
+    const squatId = exercises.find((e: { name: string }) => e.name === 'Squat').id;
+    expect(routines[0].slots[0].exerciseIds).toEqual([squatId]);
+    expect(routines[1].slots[0].exerciseIds).toEqual([squatId]);
+  });
+
+  it('loads nothing when the file has a bad slot', async () => {
+    const res = await alice.post('/api/workouts/plan/import').send({
+      routines: [
+        { name: 'Good', slots: [{ exercise: { name: 'Row', kind: 'reps', sets: 3, reps: '8' } }] },
+        { name: 'Bad', slots: [{ exercise: { name: 'Curl', kind: 'reps', sets: 3 } }] },
+      ],
+    });
+    expect(res.status).toBe(400);
+    expect((await alice.get('/api/workouts/plan')).body.plan.routines).toEqual([]);
+  });
+
+  it('will not load a plan file over a plan that has routines', async () => {
+    await alice.post('/api/workouts/routines').send({ name: 'Mine' });
+    expect((await alice.post('/api/workouts/plan/import').send(strongliftsPlan)).status).toBe(409);
+  });
+
+  it('keeps each user’s plan to themselves', async () => {
+    await alice.post('/api/workouts/plan/import').send(strongliftsPlan);
+    expect((await bob.get('/api/workouts/plan')).body.plan.routines).toEqual([]);
+  });
+});

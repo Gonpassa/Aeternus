@@ -1,0 +1,182 @@
+import {
+  EXERCISE_KINDS,
+  type ExerciseInput,
+  type ExerciseKind,
+  type ExerciseRange,
+  type PlanFile,
+  type PlanFileExercise,
+} from '@nee3/shared-types';
+
+export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
+
+const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
+
+const MAX_SETS = 20;
+const MAX_NAME = 120;
+const MAX_NOTE = 500;
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const collapse = (value: string): string => value.trim().replace(/\s+/g, ' ');
+
+const isWholeCount = (value: unknown, min: number, max: number): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+
+// A plan file writes a range as "5" or "8-10".
+export const parseRangeText = (text: unknown): ExerciseRange | null => {
+  if (typeof text !== 'string') return null;
+  const match = /^\s*(\d{1,4})\s*(?:-\s*(\d{1,4}))?\s*$/.exec(text);
+  if (!match) return null;
+  const min = Number(match[1]);
+  const max = match[2] === undefined ? min : Number(match[2]);
+  return min >= 1 && min <= max ? { min, max } : null;
+};
+
+// Only a lift with a weight keeps one; a bodyweight or timed exercise has none to ask for.
+const hasWeight = (kind: ExerciseKind): boolean => kind === 'weight and reps';
+
+// The whole of an Exercise is validated each time, so a PATCH merges onto the stored row first
+// and a half-edited Exercise (one-sided with no right sets) cannot be stored.
+export const parseExerciseInput = (raw: unknown): Parsed<Required<ExerciseInput>> => {
+  if (!isObject(raw)) return fail('An exercise must be an object.');
+  const { name, kind, sets, setsRight, oneSideAtATime, range, weight, weightIsEach, note } = raw;
+  if (typeof name !== 'string' || collapse(name) === '' || collapse(name).length > MAX_NAME) {
+    return fail('An exercise needs a name of up to 120 characters.');
+  }
+  if (!(EXERCISE_KINDS as readonly unknown[]).includes(kind)) {
+    return fail('An exercise kind must be weight and reps, reps or hold.');
+  }
+  const exerciseKind = kind as ExerciseKind;
+  if (!isWholeCount(sets, 1, MAX_SETS)) return fail('Sets must be a whole number from 1 to 20.');
+  const oneSided = oneSideAtATime === true;
+  if (oneSided) {
+    if (!isWholeCount(setsRight, 1, MAX_SETS)) {
+      return fail('Right-side sets must be a whole number from 1 to 20.');
+    }
+  } else if (setsRight !== undefined && setsRight !== null) {
+    return fail('Right-side sets belong to an exercise done one side at a time.');
+  }
+  if (
+    !isObject(range) ||
+    !isWholeCount(range.min, 1, 9999) ||
+    !isWholeCount(range.max, 1, 9999) ||
+    range.min > range.max
+  ) {
+    return fail('A range needs a minimum and a maximum, the minimum no higher.');
+  }
+  let storedWeight: number | null = null;
+  if (weight !== undefined && weight !== null) {
+    if (!hasWeight(exerciseKind)) return fail('Only a weight and reps exercise has a weight.');
+    if (typeof weight !== 'number' || !Number.isFinite(weight) || weight <= 0 || weight > 2000) {
+      return fail('A weight must be a positive number of pounds.');
+    }
+    storedWeight = weight;
+  }
+  if (note !== undefined && note !== null && (typeof note !== 'string' || note.length > MAX_NOTE)) {
+    return fail('A note must be text of up to 500 characters.');
+  }
+  const noteText = typeof note === 'string' && note.trim() !== '' ? note.trim() : null;
+  return {
+    ok: true,
+    value: {
+      name: collapse(name),
+      kind: exerciseKind,
+      sets,
+      setsRight: oneSided ? (setsRight as number) : null,
+      oneSideAtATime: oneSided,
+      range: { min: range.min, max: range.max },
+      weight: storedWeight,
+      weightIsEach: hasWeight(exerciseKind) && weightIsEach === true,
+      note: noteText,
+      goesUpOnItsOwn: hasWeight(exerciseKind) && raw.goesUpOnItsOwn === true,
+    },
+  };
+};
+
+export const parseName = (raw: unknown): Parsed<string> => {
+  const { name } = isObject(raw) ? raw : {};
+  if (typeof name !== 'string' || collapse(name) === '' || collapse(name).length > MAX_NAME) {
+    return fail('A name of up to 120 characters is required.');
+  }
+  return { ok: true, value: collapse(name) };
+};
+
+// Every id once: a duplicate would name the same row twice in an order or a slot's turns.
+export const parseIdList = (raw: unknown, field: string, minLength: number): Parsed<number[]> => {
+  const list = isObject(raw) ? raw[field] : undefined;
+  if (
+    !Array.isArray(list) ||
+    list.length < minLength ||
+    list.length > 100 ||
+    !list.every((id) => isWholeCount(id, 1, 2147483647)) ||
+    new Set(list).size !== list.length
+  ) {
+    return fail(`${field} must be a list of distinct ids.`);
+  }
+  return { ok: true, value: list as number[] };
+};
+
+const fileExerciseToInput = (raw: unknown, where: string): Parsed<Required<ExerciseInput>> => {
+  if (!isObject(raw)) return fail(`${where}: an exercise must be an object.`);
+  const file = raw as unknown as PlanFileExercise;
+  const timed = file.kind === 'hold';
+  const range = parseRangeText(timed ? file.seconds : file.reps);
+  if (!range) {
+    return fail(`${where}: ${timed ? 'seconds' : 'reps'} must read like 5 or 8-10.`);
+  }
+  const oneSided = file.oneSideAtATime === true;
+  const parsed = parseExerciseInput({
+    name: file.name,
+    kind: file.kind,
+    sets: oneSided ? file.setsLeft : file.sets,
+    setsRight: oneSided ? file.setsRight : null,
+    oneSideAtATime: oneSided,
+    range,
+    weight: file.weight,
+    weightIsEach: file.weightIsEach,
+    note: file.note,
+    goesUpOnItsOwn: file.goesUpOnItsOwn,
+  });
+  return parsed.ok ? parsed : fail(`${where}: ${parsed.error}`);
+};
+
+export interface ParsedPlanFile {
+  routines: { name: string; slots: Required<ExerciseInput>[][] }[];
+}
+
+// A slot is one or more exercises; the whole file is checked before anything is stored.
+export const parsePlanFile = (raw: unknown): Parsed<ParsedPlanFile> => {
+  const file = raw as PlanFile;
+  if (!isObject(raw) || !Array.isArray(file.routines) || file.routines.length === 0) {
+    return fail('A plan file needs a list of routines.');
+  }
+  if (file.routines.length > 50) return fail('A plan file may hold up to 50 routines.');
+  const routines: ParsedPlanFile['routines'] = [];
+  for (const [r, routine] of file.routines.entries()) {
+    const routineName = parseName(routine);
+    if (!routineName.ok) return fail(`Routine ${r + 1}: ${routineName.error}`);
+    if (!Array.isArray(routine.slots) || routine.slots.length > 100) {
+      return fail(`${routineName.value}: slots must be a list.`);
+    }
+    const slots: Required<ExerciseInput>[][] = [];
+    for (const [s, slot] of routine.slots.entries()) {
+      const where = `${routineName.value}, slot ${s + 1}`;
+      const options = isObject(slot)
+        ? (slot.takeTurns ?? (slot.exercise ? [slot.exercise] : null))
+        : null;
+      if (!Array.isArray(options) || options.length === 0) {
+        return fail(`${where}: a slot needs an exercise or takeTurns.`);
+      }
+      const exercises: Required<ExerciseInput>[] = [];
+      for (const option of options) {
+        const exercise = fileExerciseToInput(option, where);
+        if (!exercise.ok) return exercise;
+        exercises.push(exercise.value);
+      }
+      slots.push(exercises);
+    }
+    routines.push({ name: routineName.value, slots });
+  }
+  return { ok: true, value: { routines } };
+};
