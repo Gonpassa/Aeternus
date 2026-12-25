@@ -126,10 +126,10 @@ export function WorkoutScreen() {
             holdLabel={holdLabel}
             onClose={() => update(active.hold ? cancelHold(active) : endRest(active))}
           />
-          {swapped && swappedExercise && (
+          {swapped && swappedExercise && plan.data && (
             <SwapSheet
               current={swappedExercise}
-              library={library}
+              plan={plan.data}
               onClose={() => setSwapping(null)}
               onPick={(exerciseId) => {
                 update(swapExercise(active, swapped.slotId, exerciseId));

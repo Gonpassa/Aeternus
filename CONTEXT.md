@@ -253,7 +253,7 @@ _Avoid_: Failed set, miss
 The count shown after a logged set. It counts up from the set's saved time with no end, turns green at 3:00 for every Exercise, and ends with the next set or its X. It makes no sound, vibration or notification, so it survives a locked phone: the count is always now minus the saved time. After a one-side set it starts once both halves are logged.
 
 **Swap**:
-Replacing an Exercise in a Workout with any other in the library, for today only. Lasting changes are made on the plan page.
+Using another Exercise from the library in place of one in a Workout, for today only. The plan page's Replace is the lasting change to a Slot.
 
 **Outbox**:
 The phone's localStorage queue of sets not yet saved. Each set carries an id the phone makes and the server keeps one row per id, so a resend is harmless; the queue is sent on open, when the phone is online and when the app comes back on screen.
