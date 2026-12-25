@@ -8,7 +8,7 @@ import { IconButton } from '../../../../atoms/IconButton/IconButton.tsx';
 import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
-import { summarizeExercise } from '../../utils/exerciseSummary.ts';
+import { planChip } from '../../utils/planChip.ts';
 import { belowRange, setKey, setRows, type ActiveWorkout } from '../../utils/workoutLogic.ts';
 import { SetCircle, type SetCircleState } from '../SetCircle/SetCircle.tsx';
 
@@ -65,7 +65,7 @@ export function ExerciseCard({
           <IconButton icon={ArrowLeftRight} aria-label={`Swap ${exercise.name}`} onClick={onSwap} />
         </Stack>
         <Stack>
-          <Chip>{summarizeExercise(exercise)}</Chip>
+          <Chip>{planChip(exercise)}</Chip>
         </Stack>
         {exercise.note && <Text variant="muted">{exercise.note}</Text>}
         {needsWeight ? (

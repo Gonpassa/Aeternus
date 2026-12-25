@@ -5,7 +5,7 @@ import { Dialog } from '../../../../atoms/Dialog/Dialog.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useCreateExercise } from '../../api/workoutHooks.ts';
-import { summarizeExercise } from '../../utils/exerciseSummary.ts';
+import { planChip } from '../../utils/planChip.ts';
 import { ExerciseForm } from '../ExerciseForm/ExerciseForm.tsx';
 
 // Every other exercise in the library, each with its own last weight. A swap is for today
@@ -54,7 +54,7 @@ export function SwapSheet({
               >
                 <span>{entry.name}</span>
                 <Text as="span" variant="muted">
-                  {summarizeExercise(entry)}
+                  {planChip(entry)}
                 </Text>
               </Button>
             ))}
