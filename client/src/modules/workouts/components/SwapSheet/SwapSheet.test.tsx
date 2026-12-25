@@ -13,8 +13,8 @@ const { SwapSheet } = await import('./SwapSheet.tsx');
 
 const squat = plan.exercises.find((entry) => entry.name === 'Squat')!;
 
-// Intent: a swap is for today only and picks from the whole library, the same A-to-Z list the
-// plan page's Replace offers; an exercise made here is the one swapped in.
+// Intent: a swap is for today only and picks from the whole library, so the picker lists every
+// other exercise A to Z; an exercise made here is the one swapped in.
 describe('SwapSheet', () => {
   beforeEach(() => createExercise.mockReset());
 

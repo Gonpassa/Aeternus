@@ -6,8 +6,8 @@ import { useCreateExercise } from '../../api/workoutHooks.ts';
 import { addedExercise, sortedExercises } from '../../utils/planUsage.ts';
 import { ExercisePicker } from '../ExercisePicker/ExercisePicker.tsx';
 
-// Every other exercise in the library, the same list the plan page's Replace offers. A swap is
-// for today only; the plan page makes lasting changes.
+// The plan page's picker, listing every other library exercise A to Z, each with its plan chip.
+// A swap is for today only; the plan page makes lasting changes.
 export function SwapSheet({
   current,
   plan,
