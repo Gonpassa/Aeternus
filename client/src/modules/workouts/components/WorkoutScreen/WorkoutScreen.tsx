@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import type { Exercise } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
@@ -10,14 +11,16 @@ import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import {
   flushWorkoutSets,
+  flushWorkoutWeights,
   useDiscardWorkout,
   useFinishWorkout,
   useWorkoutSummary,
 } from '../../api/logHooks.ts';
-import { useUpdateExercise, useWorkoutPlan } from '../../api/workoutHooks.ts';
+import { useWorkoutPlan } from '../../api/workoutHooks.ts';
 import { useNow } from '../../hooks/useNow.ts';
 import { useActiveWorkout, writeActive } from '../../utils/activeWorkoutStore.ts';
 import { enqueueSet } from '../../utils/outbox.ts';
+import { enqueueWeight, usePendingWeights } from '../../utils/weightOutbox.ts';
 import {
   cancelHold,
   endRest,
@@ -44,14 +47,19 @@ export function WorkoutScreen() {
   const finish = useFinishWorkout();
   const discard = useDiscardWorkout();
   const summary = useWorkoutSummary(active?.clientId ?? '', finishing && Boolean(active));
-  const updateExercise = useUpdateExercise();
+  const queryClient = useQueryClient();
+  const typedWeights = usePendingWeights();
 
   useEffect(() => {
     if (!active) navigate({ to: '/workouts' });
   }, [active, navigate]);
 
   if (!active) return null;
-  const library = plan.data?.exercises ?? [];
+  // A first weight typed with no signal shows and is logged with at once; it is sent later.
+  const library = (plan.data?.exercises ?? []).map((exercise) => {
+    const typed = typedWeights[exercise.id];
+    return exercise.weight === null && typed ? { ...exercise, weight: typed } : exercise;
+  });
   const byId = new Map<number, Exercise>(library.map((exercise) => [exercise.id, exercise]));
 
   const update = (next: ActiveWorkout) => writeActive(next);
@@ -112,7 +120,10 @@ export function WorkoutScreen() {
                   now={now}
                   onTap={(setNumber, side) => tap(exercise, setNumber, side)}
                   onSwap={() => setSwapping(card.slotId)}
-                  onSaveWeight={(weight) => updateExercise.mutate({ id: exercise.id, weight })}
+                  onSaveWeight={(weight) => {
+                    enqueueWeight(exercise.id, weight);
+                    flushWorkoutWeights(queryClient);
+                  }}
                 />
               );
             })}
