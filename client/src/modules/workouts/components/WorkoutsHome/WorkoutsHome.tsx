@@ -81,9 +81,14 @@ export function WorkoutsHome() {
         />
       )}
       {plan && (
-        <Button asChild variant="ghost" mt="6">
-          <Link to="/workouts/plan">Your plan</Link>
-        </Button>
+        <Stack direction="row" gap="2" mt="6">
+          <Button asChild variant="ghost">
+            <Link to="/workouts/plan">Your plan</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link to="/workouts/history">Past workouts</Link>
+          </Button>
+        </Stack>
       )}
     </PageContainer>
   );

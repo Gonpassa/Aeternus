@@ -14,7 +14,15 @@ import {
   updateExercise,
   updateRoutine,
 } from './controller';
-import { discard, finish, getState, getSummary, putSet } from './logController';
+import {
+  discard,
+  finish,
+  getExerciseWeights,
+  getHistory,
+  getState,
+  getSummary,
+  putSet,
+} from './logController';
 
 const router = Router();
 
@@ -35,6 +43,8 @@ router.patch('/routines/:routineId/slots/:slotId', replaceSlotExercise);
 router.delete('/routines/:routineId/slots/:slotId', deleteRoutineSlot);
 
 router.get('/state', getState);
+router.get('/history', getHistory);
+router.get('/exercises/:exerciseId/weights', getExerciseWeights);
 router.put('/sets', putSet);
 router.get('/sessions/:clientId/summary', getSummary);
 router.post('/sessions/:clientId/finish', finish);

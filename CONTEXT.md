@@ -260,3 +260,6 @@ The phone's localStorage queue of sets not yet saved. Each set carries an id the
 
 **Finish**:
 Ends a Workout after a summary of each Exercise's sets and next weight. A lift that goes up on its own gains 5 lb only when every set reached the top of its Range; one set below the top, or left empty, keeps the weight, and the third such Workout in a row takes 10% off, rounded to 5 lb. Any other lift that reached the top says "Every set reached the top: add load next time" and asks for the new weight. An Exercise with no set logged is not part of the Workout and is left alone.
+
+**Past workouts**:
+The page of finished Workouts, newest first, one card each headed by its Routine's name and the date the Workout began, so one left open and finished later keeps the day it was done. Each line is an Exercise with the weight it was done at ("70 lb each" for dumbbells, "bodyweight" for a reps-only line) and the reps of each set done, such as "Bench press, 200 lb, 5 5 5 5 5"; a one-side Exercise shows L and R. An Exercise's own page lists its weight by date. Progress only (ADR 0019): no streaks, missed days or lateness.

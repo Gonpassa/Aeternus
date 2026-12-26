@@ -24,6 +24,7 @@ import { Route as JournalIndexRouteImport } from './routes/journal/index'
 import { Route as JournalEntryIdRouteImport } from './routes/journal/$entryId'
 import { Route as JournalNewRouteImport } from './routes/journal/new'
 import { Route as WorkoutsIndexRouteImport } from './routes/workouts/index'
+import { Route as WorkoutsHistoryRouteImport } from './routes/workouts/history'
 import { Route as WorkoutsPlanRouteImport } from './routes/workouts/plan'
 import { Route as WorkoutsWorkoutRouteImport } from './routes/workouts/workout'
 import { Route as DreamsDreamIdEditRouteImport } from './routes/dreams/$dreamId_.edit'
@@ -111,6 +112,11 @@ const WorkoutsIndexRoute = WorkoutsIndexRouteImport.update({
   path: '/workouts/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkoutsHistoryRoute = WorkoutsHistoryRouteImport.update({
+  id: '/workouts/history',
+  path: '/workouts/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkoutsPlanRoute = WorkoutsPlanRouteImport.update({
   id: '/workouts/plan',
   path: '/workouts/plan',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
+  '/workouts/history': typeof WorkoutsHistoryRoute
   '/workouts/plan': typeof WorkoutsPlanRoute
   '/workouts/workout': typeof WorkoutsWorkoutRoute
   '/dreams/': typeof DreamsIndexRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
+  '/workouts/history': typeof WorkoutsHistoryRoute
   '/workouts/plan': typeof WorkoutsPlanRoute
   '/workouts/workout': typeof WorkoutsWorkoutRoute
   '/dreams': typeof DreamsIndexRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/goals/new': typeof GoalsNewRoute
   '/journal/$entryId': typeof JournalEntryIdRoute
   '/journal/new': typeof JournalNewRoute
+  '/workouts/history': typeof WorkoutsHistoryRoute
   '/workouts/plan': typeof WorkoutsPlanRoute
   '/workouts/workout': typeof WorkoutsWorkoutRoute
   '/dreams/': typeof DreamsIndexRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
+    | '/workouts/history'
     | '/workouts/plan'
     | '/workouts/workout'
     | '/dreams/'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
+    | '/workouts/history'
     | '/workouts/plan'
     | '/workouts/workout'
     | '/dreams'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/goals/new'
     | '/journal/$entryId'
     | '/journal/new'
+    | '/workouts/history'
     | '/workouts/plan'
     | '/workouts/workout'
     | '/dreams/'
@@ -352,6 +364,7 @@ export interface RootRouteChildren {
   GoalsNewRoute: typeof GoalsNewRoute
   JournalEntryIdRoute: typeof JournalEntryIdRoute
   JournalNewRoute: typeof JournalNewRoute
+  WorkoutsHistoryRoute: typeof WorkoutsHistoryRoute
   WorkoutsPlanRoute: typeof WorkoutsPlanRoute
   WorkoutsWorkoutRoute: typeof WorkoutsWorkoutRoute
   DreamsIndexRoute: typeof DreamsIndexRoute
@@ -476,6 +489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkoutsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workouts/history': {
+      id: '/workouts/history'
+      path: '/workouts/history'
+      fullPath: '/workouts/history'
+      preLoaderRoute: typeof WorkoutsHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/workouts/plan': {
       id: '/workouts/plan'
       path: '/workouts/plan'
@@ -568,6 +588,7 @@ const rootRouteChildren: RootRouteChildren = {
   GoalsNewRoute: GoalsNewRoute,
   JournalEntryIdRoute: JournalEntryIdRoute,
   JournalNewRoute: JournalNewRoute,
+  WorkoutsHistoryRoute: WorkoutsHistoryRoute,
   WorkoutsPlanRoute: WorkoutsPlanRoute,
   WorkoutsWorkoutRoute: WorkoutsWorkoutRoute,
   DreamsIndexRoute: DreamsIndexRoute,

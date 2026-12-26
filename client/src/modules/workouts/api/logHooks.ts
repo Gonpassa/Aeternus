@@ -21,6 +21,7 @@ import {
 } from '../utils/outbox.ts';
 import { pendingWeights, settleWeight } from '../utils/weightOutbox.ts';
 import { workoutKeys } from './workoutHooks.ts';
+import { workoutHistoryKeys } from './historyHooks.ts';
 
 export const workoutLogKeys = {
   state: ['workouts', 'state'] as const,
@@ -152,6 +153,7 @@ export const useFinishWorkout = () => {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: workoutLogKeys.state }),
         queryClient.invalidateQueries({ queryKey: workoutKeys.plan }),
+        queryClient.invalidateQueries({ queryKey: workoutHistoryKeys.all }),
       ]),
   });
 };
