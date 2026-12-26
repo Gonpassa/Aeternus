@@ -1003,3 +1003,68 @@ export interface PlanFileSlot {
 export interface PlanFile {
   routines: { name: string; slots: PlanFileSlot[] }[];
 }
+
+// Workouts: logging (CONTEXT.md, Workouts). A Workout is one performed session of a Routine.
+export type WorkoutSide = 'both' | 'left' | 'right';
+
+export const WORKOUT_SIDES: readonly WorkoutSide[] = ['both', 'left', 'right'];
+
+// What the phone sends for one set, or one half of a one-side set, and again whenever the set
+// changes. `clientId` is made on the phone; the server keeps one row per id. `reps` is seconds
+// for a hold and null once the set is emptied. Times are ISO strings from the phone's clock.
+export interface WorkoutSetRequest {
+  clientId: string;
+  workout: { clientId: string; routineId: number | null; startedAt: string };
+  exerciseId: number;
+  setNumber: number;
+  side: WorkoutSide;
+  reps: number | null;
+  weight: number | null;
+  loggedAt: string;
+}
+
+export interface SavedWorkoutSet {
+  clientId: string;
+  exerciseId: number;
+  setNumber: number;
+  side: WorkoutSide;
+  reps: number;
+  weight: number | null;
+  loggedAt: string;
+}
+
+export interface OpenWorkout {
+  clientId: string;
+  routineId: number | null;
+  startedAt: string;
+  sets: SavedWorkoutSet[];
+}
+
+export interface WorkoutStateResponse {
+  // The Routine whose turn it is, null with no Routines.
+  nextRoutineId: number | null;
+  open: OpenWorkout | null;
+}
+
+// What a finished workout did to an Exercise's weight. `add-load` is a lift that does not go up
+// on its own reaching the top of its range, where the user sets the next weight.
+export type WeightOutcome = 'up' | 'kept' | 'lighter' | 'add-load' | 'none';
+
+export interface WorkoutSummaryLine {
+  exerciseId: number;
+  name: string;
+  // Every set the Exercise has, in order, with null for one left empty.
+  sets: { side: WorkoutSide; reps: number | null }[];
+  outcome: WeightOutcome;
+  weight: number | null;
+  nextWeight: number | null;
+}
+
+export interface WorkoutSummaryResponse {
+  lines: WorkoutSummaryLine[];
+}
+
+export interface FinishWorkoutRequest {
+  // The new weight the user chose for a lift that said add-load, by Exercise id.
+  newWeights?: Record<number, number>;
+}

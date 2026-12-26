@@ -30,11 +30,11 @@ import {
   parseSlotRequest,
 } from './validation';
 
-const badRequest = (res: Response, error: string): void => {
+export const badRequest = (res: Response, error: string): void => {
   res.status(400).json({ error } satisfies ApiErrorResponse);
 };
 
-const notFound = (res: Response, what: string): void => {
+export const notFound = (res: Response, what: string): void => {
   res.status(404).json({ error: `${what} not found` } satisfies ApiErrorResponse);
 };
 
@@ -79,7 +79,7 @@ const sendPlan = async (res: Response, userId: number, status = 200): Promise<vo
 
 type Handler = (req: Request, res: Response) => Promise<void>;
 
-const handle =
+export const handle =
   (handler: Handler) =>
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

@@ -134,6 +134,13 @@
       "when": 1798122909506,
       "tag": "0018_one_exercise_per_slot",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798123824548,
+      "tag": "0019_workouts_log",
+      "breakpoints": true
     }
   ]
 }

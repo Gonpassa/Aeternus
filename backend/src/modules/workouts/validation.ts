@@ -1,10 +1,13 @@
 import {
   EXERCISE_KINDS,
+  WORKOUT_SIDES,
   type ExerciseInput,
   type ExerciseKind,
   type ExerciseRange,
   type PlanFile,
   type PlanFileExercise,
+  type WorkoutSetRequest,
+  type WorkoutSide,
 } from '@nee3/shared-types';
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -178,4 +181,68 @@ export const parsePlanFile = (raw: unknown): Parsed<ParsedPlanFile> => {
     routines.push({ name: routineName.value, slots });
   }
   return { ok: true, value: { routines } };
+};
+
+const MAX_CLIENT_ID = 64;
+
+const isClientId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(value) && value.length <= MAX_CLIENT_ID;
+
+const isTime = (value: unknown): value is string =>
+  typeof value === 'string' && !Number.isNaN(new Date(value).getTime());
+
+// The body of one outbox item. The phone's ids and times are trusted only as far as being
+// well formed; the exercise and routine are checked against the user's own rows, while the set
+// number and side are only range-checked.
+export const parseSetRequest = (raw: unknown): Parsed<WorkoutSetRequest> => {
+  if (!isObject(raw) || !isObject(raw.workout)) return fail('A set must name its workout.');
+  const { clientId, workout, exerciseId, setNumber, side, reps, weight, loggedAt } = raw;
+  if (!isClientId(clientId) || !isClientId(workout.clientId)) {
+    return fail(
+      'A set and its workout need ids of 8 to 64 letters, digits, dashes or underscores.',
+    );
+  }
+  const { routineId, startedAt } = workout;
+  if (routineId !== null && !isWholeCount(routineId, 1, 2147483647)) {
+    return fail('A workout routine must be an id or null.');
+  }
+  if (!isTime(startedAt) || !isTime(loggedAt)) return fail('Times must be ISO dates.');
+  if (!isWholeCount(exerciseId, 1, 2147483647)) return fail('A set needs an exercise id.');
+  if (!isWholeCount(setNumber, 1, MAX_SETS)) return fail('A set number is from 1 to 20.');
+  if (!(WORKOUT_SIDES as readonly unknown[]).includes(side)) {
+    return fail('A side is both, left or right.');
+  }
+  if (reps !== null && !isWholeCount(reps, 1, 9999)) {
+    return fail('Reps must be a whole number from 1 to 9999, or null to empty the set.');
+  }
+  if (weight !== null && (typeof weight !== 'number' || !(weight > 0) || weight > 2000)) {
+    return fail('A weight must be a positive number of pounds, or null.');
+  }
+  return {
+    ok: true,
+    value: {
+      clientId,
+      workout: { clientId: workout.clientId, routineId, startedAt },
+      exerciseId,
+      setNumber,
+      side: side as WorkoutSide,
+      reps,
+      weight,
+      loggedAt,
+    },
+  };
+};
+
+export const parseNewWeights = (raw: unknown): Parsed<Record<number, number>> => {
+  const weights = isObject(raw) ? raw.newWeights : undefined;
+  if (weights === undefined) return { ok: true, value: {} };
+  if (!isObject(weights)) return fail('newWeights must map exercise ids to pounds.');
+  const parsed: Record<number, number> = {};
+  for (const [id, pounds] of Object.entries(weights)) {
+    if (!/^\d+$/.test(id) || typeof pounds !== 'number' || !(pounds > 0) || pounds > 2000) {
+      return fail('newWeights must map exercise ids to positive pounds.');
+    }
+    parsed[Number(id)] = pounds;
+  }
+  return { ok: true, value: parsed };
 };
