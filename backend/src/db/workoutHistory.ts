@@ -6,7 +6,7 @@ import type {
   WorkoutSide,
 } from '@nee3/shared-types';
 import { db } from './index';
-import { routines, workoutSets, workouts } from './schema';
+import { exercises, routines, workoutSets, workouts } from './schema';
 
 // An emptied set stays as a null-reps tombstone row (see saveSet), so only reps-bearing rows
 // are sets that were done.
@@ -22,17 +22,18 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
     .select({
       id: workouts.id,
       clientId: workouts.clientId,
-      finishedAt: workouts.finishedAt,
+      startedAt: workouts.startedAt,
       routineName: routines.name,
     })
     .from(workouts)
     .leftJoin(routines, eq(routines.id, workouts.routineId))
     .where(and(eq(workouts.userId, userId), isNotNull(workouts.finishedAt)))
-    .orderBy(desc(workouts.finishedAt), desc(workouts.id));
+    .orderBy(desc(workouts.startedAt), desc(workouts.id));
   if (finished.length === 0) return [];
   const sets = await db
-    .select()
+    .select({ set: workoutSets, weightIsEach: exercises.weightIsEach, kind: exercises.kind })
     .from(workoutSets)
+    .leftJoin(exercises, eq(exercises.id, workoutSets.exerciseId))
     .where(
       and(
         inArray(
@@ -47,7 +48,9 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
   const cards: WorkoutHistoryCard[] = [];
   for (const workout of finished) {
     const lines: (WorkoutHistoryLine & { numbers: number[] })[] = [];
-    for (const set of sets.filter((one) => one.workoutId === workout.id)) {
+    for (const { set, weightIsEach, kind } of sets.filter(
+      (one) => one.set.workoutId === workout.id,
+    )) {
       let line = lines.find((one) =>
         set.exerciseId === null ? one.name === set.exerciseName : one.exerciseId === set.exerciseId,
       );
@@ -56,6 +59,8 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
           exerciseId: set.exerciseId,
           name: set.exerciseName,
           weight: null,
+          weightIsEach: weightIsEach ?? false,
+          kind: kind ?? null,
           sets: [],
           numbers: [],
         };
@@ -69,7 +74,7 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
     cards.push({
       clientId: workout.clientId,
       routineName: workout.routineName,
-      finishedAt: (workout.finishedAt as Date).toISOString(),
+      startedAt: workout.startedAt.toISOString(),
       lines: lines.map(({ numbers, ...line }) => ({
         ...line,
         sets: line.sets
@@ -90,7 +95,7 @@ export const listExerciseWeights = async (
   const rows = await db
     .select({
       clientId: workouts.clientId,
-      finishedAt: workouts.finishedAt,
+      startedAt: workouts.startedAt,
       weight: workoutSets.weight,
     })
     .from(workoutSets)
@@ -104,13 +109,13 @@ export const listExerciseWeights = async (
         doneSet,
       ),
     )
-    .orderBy(desc(workouts.finishedAt), desc(workouts.id), asc(workoutSets.loggedAt));
+    .orderBy(desc(workouts.startedAt), desc(workouts.id), asc(workoutSets.loggedAt));
   const entries: ExerciseWeightEntry[] = [];
   for (const row of rows) {
     if (entries.some((entry) => entry.clientId === row.clientId)) continue;
     entries.push({
       clientId: row.clientId,
-      finishedAt: (row.finishedAt as Date).toISOString(),
+      startedAt: row.startedAt.toISOString(),
       weight: Number(row.weight),
     });
   }

@@ -2,11 +2,17 @@ import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useExerciseWeights } from '../../api/historyHooks.ts';
-import { dateText } from '../../utils/historyText.ts';
+import { dateText, weightText } from '../../utils/historyText.ts';
 
 // The weight an exercise was done at in each finished workout, newest first. It shows nothing
 // until the exercise has been done once.
-export function WeightsByDate({ exerciseId }: { exerciseId: number }) {
+export function WeightsByDate({
+  exerciseId,
+  weightIsEach,
+}: {
+  exerciseId: number;
+  weightIsEach: boolean;
+}) {
   const weights = useExerciseWeights(exerciseId);
   if (!weights.data || weights.data.length === 0) return null;
   return (
@@ -18,9 +24,9 @@ export function WeightsByDate({ exerciseId }: { exerciseId: number }) {
         {weights.data.map((entry) => (
           <Stack as="li" key={entry.clientId} justify="space-between" gap="3">
             <Text as="span" variant="muted">
-              {dateText(entry.finishedAt)}
+              {dateText(entry.startedAt)}
             </Text>
-            <Text as="span">{entry.weight} lb</Text>
+            <Text as="span">{weightText(entry.weight, weightIsEach)}</Text>
           </Stack>
         ))}
       </Stack>

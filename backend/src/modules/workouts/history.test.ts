@@ -41,10 +41,11 @@ describe('workout history routes (integration)', () => {
     setNumber: number,
     reps: number | null,
     side: WorkoutSide = 'both',
+    startedAt = '2026-12-20T10:00:00.000Z',
   ) =>
     alice.put('/api/workouts/sets').send({
       clientId: `set-${workoutId}-${exercise.id}-${setNumber}-${side}`,
-      workout: { clientId: workoutId, routineId, startedAt: '2026-12-20T10:00:00.000Z' },
+      workout: { clientId: workoutId, routineId, startedAt },
       exerciseId: exercise.id,
       setNumber,
       side,
@@ -170,6 +171,53 @@ describe('workout history routes (integration)', () => {
     expect(res.body.entries.map((e: { weight: number }) => e.weight)).toEqual([50, 45]);
     const other = await bob.get(`/api/workouts/exercises/${bench.id}/weights`);
     expect(other.body.entries).toEqual([]);
+  });
+
+  it('carries each-hand dumbbells and bodyweight reps lines', async () => {
+    const plan = await loadPlan();
+    const routine = plan.routines[0] as { id: number };
+    const made = async (input: Record<string, unknown>) => {
+      const res = await alice.post('/api/workouts/exercises').send({ sets: 3, ...input });
+      return (res.body.plan.exercises as Exercise[]).find((e) => e.name === input.name) as Exercise;
+    };
+    const dumbbell = await made({
+      name: 'Incline dumbbell press',
+      kind: 'weight and reps',
+      range: { min: 8, max: 8 },
+      weight: 50,
+      weightIsEach: true,
+    });
+    const pullUp = await made({ name: 'Pull-up', kind: 'reps', range: { min: 5, max: 5 } });
+    await logSet('workout-each-1', routine.id, dumbbell, 1, 8);
+    await logSet('workout-each-1', routine.id, pullUp, 1, 6);
+    await alice.post('/api/workouts/sessions/workout-each-1/finish').send({});
+
+    const lines = (await alice.get('/api/workouts/history')).body.workouts[0].lines;
+    expect(lines[0]).toMatchObject({ weight: 50, weightIsEach: true, kind: 'weight and reps' });
+    expect(lines[1]).toMatchObject({ weight: null, weightIsEach: false, kind: 'reps' });
+  });
+
+  it('dates and orders a workout by when it began, not when it was finished', async () => {
+    const plan = await loadPlan();
+    const routine = plan.routines[0] as { id: number };
+    const bench = named(plan, 'Bench press');
+    // Began on the 20th but left open; finished after the workout that began on the 21st.
+    await logSet('workout-late-1', routine.id, bench, 1, 5, 'both', '2026-12-20T10:00:00.000Z');
+    await logSet('workout-early-1', routine.id, bench, 1, 5, 'both', '2026-12-21T10:00:00.000Z');
+    await alice.post('/api/workouts/sessions/workout-early-1/finish').send({});
+    await alice.post('/api/workouts/sessions/workout-late-1/finish').send({});
+
+    const cards = (await alice.get('/api/workouts/history')).body.workouts;
+    expect(cards.map((w: { clientId: string }) => w.clientId)).toEqual([
+      'workout-early-1',
+      'workout-late-1',
+    ]);
+    expect(cards[1].startedAt).toBe('2026-12-20T10:00:00.000Z');
+    const weights = (await alice.get(`/api/workouts/exercises/${bench.id}/weights`)).body.entries;
+    expect(weights.map((e: { startedAt: string }) => e.startedAt)).toEqual([
+      '2026-12-21T10:00:00.000Z',
+      '2026-12-20T10:00:00.000Z',
+    ]);
   });
 
   it('refuses history without a login', async () => {

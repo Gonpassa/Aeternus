@@ -16,18 +16,22 @@ const cards: WorkoutHistoryCard[] = [
   {
     clientId: 'workout-0002',
     routineName: 'Back and chest',
-    finishedAt: '2026-12-22T15:00:00.000Z',
+    startedAt: '2026-12-22T15:00:00.000Z',
     lines: [
       {
         exerciseId: 1,
         name: 'Bench press',
         weight: 200,
+        weightIsEach: false,
+        kind: 'weight and reps',
         sets: [5, 5, 5, 5, 5].map((reps) => ({ side: 'both', reps })),
       },
       {
         exerciseId: 2,
         name: 'Copenhagen plank',
         weight: null,
+        weightIsEach: false,
+        kind: 'hold',
         sets: [
           { side: 'left', reps: 30 },
           { side: 'right', reps: 31 },
@@ -38,8 +42,17 @@ const cards: WorkoutHistoryCard[] = [
   {
     clientId: 'workout-0001',
     routineName: null,
-    finishedAt: '2026-12-19T15:00:00.000Z',
-    lines: [{ exerciseId: 1, name: 'Bench press', weight: 195, sets: [{ side: 'both', reps: 5 }] }],
+    startedAt: '2026-12-19T15:00:00.000Z',
+    lines: [
+      {
+        exerciseId: 1,
+        name: 'Bench press',
+        weight: 195,
+        weightIsEach: false,
+        kind: 'weight and reps',
+        sets: [{ side: 'both', reps: 5 }],
+      },
+    ],
   },
 ];
 
@@ -57,6 +70,42 @@ describe('HistoryPage', () => {
     expect(within(first).getByText('5 5 5 5 5')).toBeTruthy();
     expect(screen.getByText('Copenhagen plank')).toBeTruthy();
     expect(screen.getByText('L 30 · R 31')).toBeTruthy();
+  });
+
+  it('writes dumbbells as each and a reps-only line as bodyweight', () => {
+    const sets = [{ side: 'both' as const, reps: 8 }];
+    mockHistory.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: [
+        {
+          clientId: 'workout-0003',
+          routineName: 'Back and chest',
+          startedAt: '2026-12-21T15:00:00.000Z',
+          lines: [
+            {
+              exerciseId: 3,
+              name: 'Incline dumbbell press',
+              weight: 70,
+              weightIsEach: true,
+              kind: 'weight and reps',
+              sets,
+            },
+            {
+              exerciseId: 4,
+              name: 'Pull-up',
+              weight: null,
+              weightIsEach: false,
+              kind: 'reps',
+              sets,
+            },
+          ],
+        },
+      ],
+    });
+    render(<HistoryPage />);
+    expect(screen.getByText('Incline dumbbell press, 70 lb each')).toBeTruthy();
+    expect(screen.getByText('Pull-up, bodyweight')).toBeTruthy();
   });
 
   it('with no finished workout says only that they will show here', () => {

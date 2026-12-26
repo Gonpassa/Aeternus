@@ -110,7 +110,7 @@ export function ExerciseDetailBody({
         }}
         onCancel={back}
       />
-      <WeightsByDate exerciseId={exercise.id} />
+      <WeightsByDate exerciseId={exercise.id} weightIsEach={exercise.weightIsEach} />
     </Stack>
   );
 }

@@ -23,8 +23,13 @@ describe('repsText', () => {
 });
 
 describe('weightText', () => {
-  it('writes pounds, and nothing for an exercise with no weight', () => {
+  it('writes pounds, each for dumbbells, and bodyweight for a reps-only line', () => {
     expect(weightText(200)).toBe('200 lb');
-    expect(weightText(null)).toBeNull();
+    expect(weightText(70, true, 'weight and reps')).toBe('70 lb each');
+    expect(weightText(null, false, 'reps')).toBe('bodyweight');
+  });
+
+  it('writes nothing for a hold', () => {
+    expect(weightText(null, false, 'hold')).toBeNull();
   });
 });

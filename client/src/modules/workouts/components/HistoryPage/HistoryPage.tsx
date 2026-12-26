@@ -32,7 +32,7 @@ export function HistoryPage() {
                   {workout.routineName ?? 'Workout'}
                 </Heading>
                 <Text as="span" variant="muted">
-                  {dateText(workout.finishedAt)}
+                  {dateText(workout.startedAt)}
                 </Text>
               </Stack>
               <Stack as="ul" direction="column" gap="2" m="0" p="0" listStyleType="none">
@@ -40,7 +40,8 @@ export function HistoryPage() {
                   <Stack as="li" key={`${line.exerciseId}-${line.name}`} direction="column" gap="0">
                     <Text as="span" fontWeight="semibold">
                       {line.name}
-                      {weightText(line.weight) && `, ${weightText(line.weight)}`}
+                      {weightText(line.weight, line.weightIsEach, line.kind) &&
+                        `, ${weightText(line.weight, line.weightIsEach, line.kind)}`}
                     </Text>
                     <Text as="span" variant="muted">
                       {repsText(line.sets)}

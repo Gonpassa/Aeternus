@@ -1076,6 +1076,10 @@ export interface WorkoutHistoryLine {
   name: string;
   // The weight the sets were done at, null for a hold or an Exercise with no weight.
   weight: number | null;
+  // Dumbbells: the weight is per hand. False once the Exercise is deleted.
+  weightIsEach: boolean;
+  // Null once the Exercise is deleted; a `reps` line with no weight reads "bodyweight".
+  kind: ExerciseKind | null;
   // Only the sets done, in order; a set left empty is not listed.
   sets: { side: WorkoutSide; reps: number }[];
 }
@@ -1084,7 +1088,9 @@ export interface WorkoutHistoryCard {
   clientId: string;
   // Null once the Routine is deleted.
   routineName: string | null;
-  finishedAt: string;
+  // When the Workout began on the phone, so one left open and finished on a later day still
+  // reads as the day it was done.
+  startedAt: string;
   lines: WorkoutHistoryLine[];
 }
 
@@ -1094,7 +1100,7 @@ export interface WorkoutHistoryResponse {
 
 export interface ExerciseWeightEntry {
   clientId: string;
-  finishedAt: string;
+  startedAt: string;
   weight: number;
 }
 
