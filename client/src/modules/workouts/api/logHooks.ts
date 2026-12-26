@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import axios, { isAxiosError } from 'axios';
 import type {
   FinishWorkoutRequest,
+  WorkoutPlan,
+  WorkoutPlanResponse,
   WorkoutSetRequest,
   WorkoutStateResponse,
   WorkoutSummaryResponse,
@@ -11,11 +13,13 @@ import { apiClient } from '../../../api/client.ts';
 import { endpoints } from '../../../api/endpoints.ts';
 import {
   flushOutbox,
+  isRetryable,
   pendingSets,
   restoreSets,
   takeWorkoutSets,
   whenFlushIdle,
 } from '../utils/outbox.ts';
+import { pendingWeights, settleWeight } from '../utils/weightOutbox.ts';
 import { workoutKeys } from './workoutHooks.ts';
 
 export const workoutLogKeys = {
@@ -45,11 +49,49 @@ const statusOf = (error: unknown): number | undefined =>
 
 export const flushWorkoutSets = (): Promise<void> => flushOutbox(sendSet, statusOf);
 
-// Waiting sets are sent when the page opens, when the phone gets signal back and when the app
-// comes back on screen.
+let sendingWeights: Promise<void> | null = null;
+
+const sendWeights = async (queryClient: QueryClient): Promise<void> => {
+  const [first] = Object.entries(pendingWeights());
+  if (!first) return;
+  const exerciseId = Number(first[0]);
+  const weight = first[1];
+  const plan = queryClient.getQueryData<WorkoutPlan>(workoutKeys.plan);
+  // A weight already saved from another place wins: the typed one was only a first weight.
+  const saved = plan?.exercises.find((exercise) => exercise.id === exerciseId)?.weight ?? null;
+  if (saved === null) {
+    try {
+      const { data } = await outboxClient.patch<WorkoutPlanResponse>(
+        endpoints.workoutExercise(exerciseId),
+        { weight },
+      );
+      queryClient.setQueryData(workoutKeys.plan, data.plan);
+    } catch (error) {
+      if (isRetryable(statusOf(error))) return;
+    }
+  }
+  settleWeight(exerciseId, weight);
+  await sendWeights(queryClient);
+};
+
+// Sends the first weights typed with no signal, one at a time. A refusal that would be repeated
+// forever (the exercise was deleted) drops the weight; no answer keeps it for the next try.
+export const flushWorkoutWeights = (queryClient: QueryClient): Promise<void> => {
+  if (!sendingWeights) {
+    sendingWeights = sendWeights(queryClient).finally(() => {
+      sendingWeights = null;
+    });
+  }
+  return sendingWeights;
+};
+
+// Waiting sets and weights are sent when the page opens, when the phone gets signal back and
+// when the app comes back on screen.
 export const useOutboxSync = (): void => {
+  const queryClient = useQueryClient();
   useEffect(() => {
     const flush = () => {
+      flushWorkoutWeights(queryClient);
       flushWorkoutSets();
     };
     const onVisible = () => {
@@ -62,20 +104,24 @@ export const useOutboxSync = (): void => {
       window.removeEventListener('online', flush);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, []);
+  }, [queryClient]);
 };
 
-export const useWorkoutSummary = (clientId: string, enabled: boolean) =>
-  useQuery<WorkoutSummaryResponse>({
+export const useWorkoutSummary = (clientId: string, enabled: boolean) => {
+  const queryClient = useQueryClient();
+  return useQuery<WorkoutSummaryResponse>({
     queryKey: workoutLogKeys.summary(clientId),
     enabled,
     gcTime: 0,
     retry: false,
     queryFn: async () => {
-      await flushWorkoutSets();
-      // A set still waiting on the phone means the server cannot see every set yet, so the
-      // weight rule must not run: treat it as no signal.
-      if (pendingSets().some((item) => item.workout.clientId === clientId)) {
+      await Promise.all([flushWorkoutSets(), flushWorkoutWeights(queryClient)]);
+      // A set or first weight still waiting on the phone means the server cannot see everything
+      // yet, so the weight rule must not run: treat it as no signal.
+      if (
+        Object.keys(pendingWeights()).length ||
+        pendingSets().some((item) => item.workout.clientId === clientId)
+      ) {
         throw new Error('Sets of this workout are still waiting to be sent');
       }
       try {
@@ -90,6 +136,7 @@ export const useWorkoutSummary = (clientId: string, enabled: boolean) =>
       }
     },
   });
+};
 
 export const useFinishWorkout = () => {
   const queryClient = useQueryClient();

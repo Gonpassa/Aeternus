@@ -3,6 +3,7 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 import viteReact from '@vitejs/plugin-react';
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
+import { precachePlugin } from './sw/precachePlugin';
 
 export default defineConfig(({ command }) => ({
   plugins: [
@@ -12,6 +13,7 @@ export default defineConfig(({ command }) => ({
         plugins: command === 'serve' ? ['@locator/babel-jsx/dist/index.js'] : [],
       },
     }),
+    precachePlugin(),
   ],
   resolve: {
     preserveSymlinks: true,
