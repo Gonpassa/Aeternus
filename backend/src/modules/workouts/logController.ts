@@ -1,5 +1,7 @@
 import type {
+  ExerciseWeightsResponse,
   OpenWorkout,
+  WorkoutHistoryResponse,
   WeightOutcome,
   WorkoutStateResponse,
   WorkoutSummaryLine,
@@ -18,6 +20,7 @@ import {
   type AppliedWeight,
 } from '../../db/workoutLog';
 import type { ExerciseRow, WorkoutRow } from '../../db/schema';
+import { listExerciseWeights, listWorkoutHistory } from '../../db/workoutHistory';
 import { getUserId } from '../../types/request';
 import { badRequest, handle, notFound } from './controller';
 import { expectedSets, progress } from './progression';
@@ -165,4 +168,16 @@ export const discard = handle(async (req, res) => {
     return notFound(res, 'Workout');
   }
   res.status(204).end();
+});
+
+export const getHistory = handle(async (req, res) => {
+  const workoutCards = await listWorkoutHistory(getUserId(req));
+  res.json({ workouts: workoutCards } satisfies WorkoutHistoryResponse);
+});
+
+export const getExerciseWeights = handle(async (req, res) => {
+  const exerciseId = Number(req.params.exerciseId);
+  if (!Number.isInteger(exerciseId) || exerciseId <= 0) return notFound(res, 'Exercise');
+  const entries = await listExerciseWeights(getUserId(req), exerciseId);
+  res.json({ entries } satisfies ExerciseWeightsResponse);
 });

@@ -90,6 +90,8 @@ export const endpoints = {
   workoutSlot: (routineId: number, slotId: number) =>
     `/workouts/routines/${routineId}/slots/${slotId}`,
   workoutState: '/workouts/state',
+  workoutHistory: '/workouts/history',
+  workoutExerciseWeights: (exerciseId: number) => `/workouts/exercises/${exerciseId}/weights`,
   workoutSets: '/workouts/sets',
   workoutSummary: (clientId: string) => `/workouts/sessions/${clientId}/summary`,
   workoutFinish: (clientId: string) => `/workouts/sessions/${clientId}/finish`,

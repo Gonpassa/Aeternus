@@ -1,0 +1,57 @@
+import { Link } from '@tanstack/react-router';
+import { Card } from '../../../../atoms/Card/Card.tsx';
+import { Heading } from '../../../../atoms/Heading/Heading.tsx';
+import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
+import { PageContainer } from '../../../../atoms/PageContainer/PageContainer.tsx';
+import { Stack } from '../../../../atoms/Stack/Stack.tsx';
+import { Text } from '../../../../atoms/Text/Text.tsx';
+import { useWorkoutHistory } from '../../api/historyHooks.ts';
+import { dateText, repsText, weightText } from '../../utils/historyText.ts';
+
+// The finished workouts, newest first. Progress only (ADR 0019): no streaks, gaps or counts of
+// days since.
+export function HistoryPage() {
+  const history = useWorkoutHistory();
+  return (
+    <PageContainer maxW="sm" centered>
+      <Stack direction="column" gap="4">
+        <Link to="/workouts">‹ Workouts</Link>
+        <Heading as="h1" variant="page">
+          Past workouts
+        </Heading>
+        {history.isPending && <LoadingGate />}
+        {history.isError && <Text variant="muted">Your past workouts could not be loaded.</Text>}
+        {history.data?.length === 0 && (
+          <Text variant="muted">Finished workouts will show here.</Text>
+        )}
+        {history.data?.map((workout) => (
+          <Card key={workout.clientId}>
+            <Stack direction="column" gap="3">
+              <Stack justify="space-between" align="baseline" gap="3">
+                <Heading as="h2" variant="card">
+                  {workout.routineName ?? 'Workout'}
+                </Heading>
+                <Text as="span" variant="muted">
+                  {dateText(workout.finishedAt)}
+                </Text>
+              </Stack>
+              <Stack as="ul" direction="column" gap="2" m="0" p="0" listStyleType="none">
+                {workout.lines.map((line) => (
+                  <Stack as="li" key={`${line.exerciseId}-${line.name}`} direction="column" gap="0">
+                    <Text as="span" fontWeight="semibold">
+                      {line.name}
+                      {weightText(line.weight) && `, ${weightText(line.weight)}`}
+                    </Text>
+                    <Text as="span" variant="muted">
+                      {repsText(line.sets)}
+                    </Text>
+                  </Stack>
+                ))}
+              </Stack>
+            </Stack>
+          </Card>
+        ))}
+      </Stack>
+    </PageContainer>
+  );
+}

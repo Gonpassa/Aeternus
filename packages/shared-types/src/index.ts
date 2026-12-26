@@ -1068,3 +1068,36 @@ export interface FinishWorkoutRequest {
   // The new weight the user chose for a lift that said add-load, by Exercise id.
   newWeights?: Record<number, number>;
 }
+
+// Workouts: history. Progress only (ADR 0019): a finished Workout and what was done in it, with
+// no streaks, gaps or lateness.
+export interface WorkoutHistoryLine {
+  exerciseId: number | null;
+  name: string;
+  // The weight the sets were done at, null for a hold or an Exercise with no weight.
+  weight: number | null;
+  // Only the sets done, in order; a set left empty is not listed.
+  sets: { side: WorkoutSide; reps: number }[];
+}
+
+export interface WorkoutHistoryCard {
+  clientId: string;
+  // Null once the Routine is deleted.
+  routineName: string | null;
+  finishedAt: string;
+  lines: WorkoutHistoryLine[];
+}
+
+export interface WorkoutHistoryResponse {
+  workouts: WorkoutHistoryCard[];
+}
+
+export interface ExerciseWeightEntry {
+  clientId: string;
+  finishedAt: string;
+  weight: number;
+}
+
+export interface ExerciseWeightsResponse {
+  entries: ExerciseWeightEntry[];
+}

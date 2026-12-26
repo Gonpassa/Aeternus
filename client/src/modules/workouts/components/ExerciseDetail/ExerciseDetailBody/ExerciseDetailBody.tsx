@@ -8,6 +8,7 @@ import { Text } from '../../../../../atoms/Text/Text.tsx';
 import { useCreateExercise, useReplaceSlot, useUpdateExercise } from '../../../api/workoutHooks.ts';
 import { addedExercise, exercisesNotIn, routinesUsing } from '../../../utils/planUsage.ts';
 import { ExerciseForm } from '../../ExerciseForm/ExerciseForm.tsx';
+import { WeightsByDate } from '../../WeightsByDate/WeightsByDate.tsx';
 import { ExercisePicker } from '../../ExercisePicker/ExercisePicker.tsx';
 
 const usageLine = (routines: Routine[]): string => {
@@ -109,6 +110,7 @@ export function ExerciseDetailBody({
         }}
         onCancel={back}
       />
+      <WeightsByDate exerciseId={exercise.id} />
     </Stack>
   );
 }
