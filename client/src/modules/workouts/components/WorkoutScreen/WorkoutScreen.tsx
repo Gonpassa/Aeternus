@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import type { Exercise } from '@nee3/shared-types';
+import type { Exercise, WorkoutSide } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
@@ -23,16 +23,22 @@ import { enqueueSet } from '../../utils/outbox.ts';
 import { enqueueWeight, usePendingWeights } from '../../utils/weightOutbox.ts';
 import {
   cancelHold,
+  editSet,
   endRest,
+  setKey,
+  setTodayWeight,
   swapExercise,
   tapSet,
+  todayWeight,
   type ActiveWorkout,
 } from '../../utils/workoutLogic.ts';
 import { ExerciseCard } from '../ExerciseCard/ExerciseCard.tsx';
 import { DiscardDialog } from '../DiscardDialog/DiscardDialog.tsx';
 import { FinishSheet } from '../FinishSheet/FinishSheet.tsx';
 import { RestBar } from '../RestBar/RestBar.tsx';
+import { SetSheet } from '../SetSheet/SetSheet.tsx';
 import { SwapSheet } from '../SwapSheet/SwapSheet.tsx';
+import { WeightSheet } from '../WeightSheet/WeightSheet.tsx';
 
 // The workout screen: the routine's name, then its exercise cards in plan order with no
 // headings. Every logged set is written to the outbox before anything else, then sent.
@@ -42,6 +48,12 @@ export function WorkoutScreen() {
   const navigate = useNavigate();
   const now = useNow(Boolean(active?.hold ?? active?.rest));
   const [swapping, setSwapping] = useState<number | null>(null);
+  const [weighing, setWeighing] = useState<number | null>(null);
+  const [editingSet, setEditingSet] = useState<{
+    exerciseId: number;
+    setNumber: number;
+    side: WorkoutSide;
+  } | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const finish = useFinishWorkout();
@@ -64,13 +76,16 @@ export function WorkoutScreen() {
 
   const update = (next: ActiveWorkout) => writeActive(next);
 
-  const tap = (exercise: Exercise, setNumber: number, side: 'both' | 'left' | 'right') => {
-    const result = tapSet(active, exercise, setNumber, side, new Date());
+  const send = (result: ReturnType<typeof tapSet>) => {
     if (result.request) {
       enqueueSet(result.request);
       flushWorkoutSets();
     }
     update(result.active);
+  };
+
+  const tap = (exercise: Exercise, setNumber: number, side: 'both' | 'left' | 'right') => {
+    send(tapSet(active, exercise, setNumber, side, new Date()));
   };
 
   const holdLabel = (() => {
@@ -87,6 +102,12 @@ export function WorkoutScreen() {
   const swapped =
     swapping === null ? undefined : active.cards.find((card) => card.slotId === swapping);
   const swappedExercise = swapped ? byId.get(swapped.exerciseId) : undefined;
+  const weighedExercise = weighing === null ? undefined : byId.get(weighing);
+  const editedExercise = editingSet ? byId.get(editingSet.exerciseId) : undefined;
+  const editedLogged =
+    editingSet && editedExercise
+      ? active.sets[setKey(editedExercise.id, editingSet.setNumber, editingSet.side)]
+      : undefined;
   const answeredError = isAxiosError(summary.error) && Boolean(summary.error.response);
   const offline = finishing && summary.isError && !answeredError;
   const failed = finishing && summary.isError && answeredError;
@@ -119,6 +140,10 @@ export function WorkoutScreen() {
                   active={active}
                   now={now}
                   onTap={(setNumber, side) => tap(exercise, setNumber, side)}
+                  onEditSet={(setNumber, side) =>
+                    setEditingSet({ exerciseId: exercise.id, setNumber, side })
+                  }
+                  onEditWeight={() => setWeighing(exercise.id)}
                   onSwap={() => setSwapping(card.slotId)}
                   onSaveWeight={(weight) => {
                     enqueueWeight(exercise.id, weight);
@@ -145,6 +170,57 @@ export function WorkoutScreen() {
               onPick={(exerciseId) => {
                 update(swapExercise(active, swapped.slotId, exerciseId));
                 setSwapping(null);
+              }}
+            />
+          )}
+          {weighedExercise && (
+            <WeightSheet
+              exercise={weighedExercise}
+              weight={todayWeight(active, weighedExercise) ?? 0}
+              onClose={() => setWeighing(null)}
+              onSave={(weight) => {
+                update(setTodayWeight(active, weighedExercise.id, weight));
+                setWeighing(null);
+              }}
+            />
+          )}
+          {editedExercise && editingSet && (
+            <SetSheet
+              exercise={editedExercise}
+              title={`${editedExercise.name} set ${editingSet.setNumber}${
+                editingSet.side === 'both' ? '' : ` ${editingSet.side}`
+              }`}
+              reps={editedLogged?.reps ?? editedExercise.range.max}
+              weight={editedLogged?.weight ?? todayWeight(active, editedExercise)}
+              logged={Boolean(editedLogged)}
+              onClose={() => setEditingSet(null)}
+              onClear={() => {
+                send(
+                  editSet(
+                    active,
+                    editedExercise,
+                    editingSet.setNumber,
+                    editingSet.side,
+                    null,
+                    editedLogged?.weight ?? todayWeight(active, editedExercise),
+                    new Date(),
+                  ),
+                );
+                setEditingSet(null);
+              }}
+              onSave={(reps, weight) => {
+                send(
+                  editSet(
+                    active,
+                    editedExercise,
+                    editingSet.setNumber,
+                    editingSet.side,
+                    reps,
+                    weight,
+                    new Date(),
+                  ),
+                );
+                setEditingSet(null);
               }}
             />
           )}

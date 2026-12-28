@@ -33,14 +33,22 @@ const active = (sets: ActiveWorkout['sets']): ActiveWorkout => ({
 const renderCard = (
   exercise: Exercise,
   sets: ActiveWorkout['sets'],
-  handlers: { onTap?: () => void; onSaveWeight?: (weight: number) => void } = {},
+  handlers: {
+    onTap?: () => void;
+    onEditSet?: () => void;
+    onEditWeight?: () => void;
+    onSaveWeight?: (weight: number) => void;
+    weights?: Record<number, number>;
+  } = {},
 ) =>
   render(
     <ExerciseCard
       exercise={exercise}
-      active={active(sets)}
+      active={{ ...active(sets), weights: handlers.weights }}
       now={0}
       onTap={handlers.onTap ?? vi.fn()}
+      onEditSet={handlers.onEditSet ?? vi.fn()}
+      onEditWeight={handlers.onEditWeight ?? vi.fn()}
       onSwap={vi.fn()}
       onSaveWeight={handlers.onSaveWeight ?? vi.fn()}
     />,
@@ -70,5 +78,50 @@ describe('ExerciseCard', () => {
     await userEvent.type(screen.getByLabelText('Weight in lb'), '135');
     await userEvent.click(screen.getByRole('button', { name: 'Save weight' }));
     expect(onSaveWeight).toHaveBeenCalledWith(135);
+  });
+
+  // Intent (AETE-60): the chip leaves the weight to a button, which shows today's weight with
+  // the plan's beside it when they differ.
+  it('shows the weight on a button, with the plan weight when today differs', async () => {
+    const onEditWeight = vi.fn();
+    renderCard(bench, {}, { onEditWeight, weights: { 1: 185 } });
+    expect(screen.getByText('5×5')).toBeInTheDocument();
+    expect(screen.getByText('plan 200 lb')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Bench press weight 185 lb' }));
+    expect(onEditWeight).toHaveBeenCalled();
+  });
+
+  it('writes dumbbells as each and shows no plan weight when it matches', () => {
+    renderCard({ ...bench, weight: 50, weightIsEach: true }, {});
+    expect(screen.getByRole('button', { name: 'Bench press weight 50 lb each' })).toBeVisible();
+    expect(screen.queryByText(/^plan /)).not.toBeInTheDocument();
+  });
+
+  it('shows a set done at another weight than the plan’s under its circle', () => {
+    renderCard(bench, {
+      '1-1-both': { reps: 5, weight: 185, loggedAt: '2026-12-20T10:01:00.000Z' },
+      '1-2-both': { reps: 5, weight: 200, loggedAt: '2026-12-20T10:02:00.000Z' },
+    });
+    expect(screen.getAllByText('185')).toHaveLength(1);
+    expect(
+      screen.getByRole('button', { name: 'Bench press set 1: 5 reps at 185 lb' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bench press set 2: 5 reps' })).toBeInTheDocument();
+    expect(screen.queryByText('200')).not.toBeInTheDocument();
+  });
+
+  // Intent (AETE-60, open-set answer pencil): the pencil turns taps into opening sets until Done.
+  it('opens a set instead of logging it between the pencil and Done', async () => {
+    const onTap = vi.fn();
+    const onEditSet = vi.fn();
+    renderCard(bench, {}, { onTap, onEditSet });
+    await userEvent.click(screen.getByRole('button', { name: 'Change sets of Bench press' }));
+    expect(screen.getByText('Tap a set to change it.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Bench press set 2: empty' }));
+    expect(onEditSet).toHaveBeenCalledWith(2, 'both');
+    expect(onTap).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Bench press set 2: empty' }));
+    expect(onTap).toHaveBeenCalledWith(2, 'both');
   });
 });

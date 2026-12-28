@@ -4,7 +4,7 @@ import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useExerciseWeights } from '../../api/historyHooks.ts';
 import { dateText, weightText } from '../../utils/historyText.ts';
 
-// The weight an exercise was done at in each finished workout, newest first. It shows nothing
+// Each weight an exercise was done at in each finished workout, newest first. It shows nothing
 // until the exercise has been done once.
 export function WeightsByDate({
   exerciseId,
@@ -26,7 +26,9 @@ export function WeightsByDate({
             <Text as="span" variant="muted">
               {dateText(entry.startedAt)}
             </Text>
-            <Text as="span">{weightText(entry.weight, weightIsEach)}</Text>
+            <Text as="span">
+              {entry.weights.map((weight) => weightText(weight, weightIsEach)).join(', ')}
+            </Text>
           </Stack>
         ))}
       </Stack>

@@ -95,19 +95,26 @@ const summarize = async (userId: number, workout: WorkoutRow): Promise<PlannedLi
       sets: exercise.sets,
       setsRight: exercise.setsRight,
       oneSideAtATime: exercise.oneSideAtATime,
-    }).map(({ setNumber, side }) => ({
-      side,
-      reps:
-        logged.find(
-          (set) =>
-            set.exerciseId === exerciseId && set.setNumber === setNumber && set.side === side,
-        )?.reps ?? null,
-    }));
-    const weight = exercise.weight === null ? null : Number(exercise.weight);
+    }).map(({ setNumber, side }) => {
+      const set = logged.find(
+        (one) => one.exerciseId === exerciseId && one.setNumber === setNumber && one.side === side,
+      );
+      return {
+        side,
+        reps: set?.reps ?? null,
+        weight: set?.weight == null ? null : Number(set.weight),
+      };
+    });
+    const planWeight = exercise.weight === null ? null : Number(exercise.weight);
+    // Today's weight is the lift's last set in set order; a lift changed mid-workout starts the
+    // next one from it, and a one-off day does not count toward the three short workouts.
+    const weight =
+      slots.flatMap((slot) => (slot.weight === null ? [] : [slot.weight])).at(-1) ?? planWeight;
+    const changed = weight !== planWeight;
     const result = progress({
       weight,
       goesUpOnItsOwn: exercise.goesUpOnItsOwn,
-      shortWorkoutsInARow: exercise.shortWorkoutsInARow,
+      shortWorkoutsInARow: changed ? 0 : exercise.shortWorkoutsInARow,
       everySetReachedTheTop: slots.every(
         (slot) => slot.reps !== null && slot.reps >= exercise.rangeMax,
       ),
@@ -120,12 +127,13 @@ const summarize = async (userId: number, workout: WorkoutRow): Promise<PlannedLi
         sets: slots,
         outcome,
         weight,
+        planWeight,
         nextWeight: result.weight,
       },
       applied: {
         exerciseId,
         weight: result.weight,
-        shortWorkoutsInARow: result.shortWorkoutsInARow,
+        shortWorkoutsInARow: changed ? 0 : result.shortWorkoutsInARow,
       },
     };
   });

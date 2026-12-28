@@ -10,12 +10,15 @@ export function SetCircle({
   state,
   text,
   side,
+  weight,
   label,
   onTap,
 }: {
   state: SetCircleState;
   text: string;
   side?: 'L' | 'R';
+  // Shown under the circle for a set done at a weight other than the plan's.
+  weight?: number;
   label: string;
   onTap: () => void;
 }) {
@@ -42,9 +45,9 @@ export function SetCircle({
       >
         {text}
       </Button>
-      {side && (
-        <Text as="span" aria-hidden="true" textStyle="label" color="muted" fontSize="xs">
-          {side}
+      {(side || weight !== undefined) && (
+        <Text as="span" aria-hidden="true" textStyle="label" color="muted" fontSize="11px">
+          {[side, weight].filter((part) => part !== undefined).join(' · ')}
         </Text>
       )}
     </Stack>

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '@nee3/shared-types';
 import {
+  editSet,
   formatClock,
+  resumeWorkout,
+  setTodayWeight,
   setKey,
   setRows,
   startWorkout,
@@ -157,5 +160,93 @@ describe('formatClock', () => {
     expect(formatClock(179_999)).toBe('2:59');
     expect(formatClock(180_000)).toBe('3:00');
     expect(formatClock(75 * 60_000)).toBe('75:00');
+  });
+});
+
+// Intent (AETE-60): the weight button changes the sets logged after it, and a logged set keeps
+// the weight it was done at, a re-tap included.
+describe('today’s weight', () => {
+  const bench = exercise({});
+
+  it('stamps later sets with today’s weight and leaves logged sets as they were', () => {
+    const first = tapSet(fresh(), bench, 1, 'both', at(1));
+    const changed = setTodayWeight(first.active, 1, 185);
+    const second = tapSet(changed, bench, 2, 'both', at(2));
+    expect(first.request?.weight).toBe(200);
+    expect(second.request?.weight).toBe(185);
+    expect(second.active.sets['1-1-both']?.weight).toBe(200);
+    expect(second.active.sets['1-2-both']?.weight).toBe(185);
+  });
+
+  it('keeps a set’s own weight when it is tapped again', () => {
+    const first = tapSet(fresh(), bench, 1, 'both', at(1));
+    const changed = setTodayWeight(first.active, 1, 185);
+    const again = tapSet(changed, bench, 1, 'both', at(2));
+    expect(again.request).toMatchObject({ reps: 4, weight: 200 });
+  });
+
+  it('reads a workout stored before weights were kept as the plan’s weight', () => {
+    const old = { ...fresh(), sets: { '1-1-both': { reps: 5, loggedAt: at(1).toISOString() } } };
+    delete old.weights;
+    const again = tapSet(old, bench, 1, 'both', at(2));
+    expect(again.request?.weight).toBe(200);
+    expect(tapSet(old, bench, 2, 'both', at(3)).request?.weight).toBe(200);
+  });
+
+  it('resumes each set’s weight and today’s weight from the server’s sets', () => {
+    const routine = { id: 9, name: 'Back and chest', slots: [{ id: 1, exerciseId: 1 }] };
+    const saved = (setNumber: number, weight: number) => ({
+      clientId: `s${setNumber}`,
+      exerciseId: 1,
+      setNumber,
+      side: 'both' as const,
+      reps: 5,
+      weight,
+      loggedAt: at(setNumber).toISOString(),
+    });
+    const resumed = resumeWorkout(
+      {
+        clientId: 'workout-client-id-0001',
+        routineId: 9,
+        startedAt: at(0).toISOString(),
+        sets: [saved(3, 185), saved(1, 200), saved(2, 200)],
+      },
+      routine,
+    );
+    expect(resumed.weights).toEqual({ 1: 185 });
+    expect(resumed.sets['1-1-both']?.weight).toBe(200);
+  });
+});
+
+// Intent (AETE-60): the set editor corrects any set's reps and weight with the same stamping
+// and outbox request as a tap, without moving the rest of another set.
+describe('editSet', () => {
+  const bench = exercise({});
+
+  it('writes reps above the top and this set’s own weight only', () => {
+    const edited = editSet(fresh(), bench, 2, 'both', 8, 190, at(5));
+    expect(edited.request).toMatchObject({ setNumber: 2, reps: 8, weight: 190 });
+    expect(edited.active.weights).toEqual({});
+  });
+
+  it('starts the rest for a set that was empty and keeps it when a logged set is corrected', () => {
+    const logged = editSet(fresh(), bench, 1, 'both', 5, 200, at(5));
+    expect(logged.active.rest?.label).toBe('Bench press · set 1 · 5 reps');
+    const other = tapSet(logged.active, bench, 2, 'both', at(60));
+    const corrected = editSet(other.active, bench, 1, 'both', 6, 200, at(90));
+    expect(corrected.active.rest).toEqual(other.active.rest);
+    const fixed = editSet(logged.active, bench, 1, 'both', 6, 200, at(90));
+    expect(fixed.active.rest).toEqual({
+      since: at(5).toISOString(),
+      label: 'Bench press · set 1 · 6 reps',
+    });
+  });
+
+  it('empties a set when the reps are null', () => {
+    const logged = editSet(fresh(), bench, 1, 'both', 5, 200, at(5));
+    const cleared = editSet(logged.active, bench, 1, 'both', null, 200, at(6));
+    expect(cleared.request?.reps).toBeNull();
+    expect(cleared.active.sets).toEqual({});
+    expect(cleared.active.rest).toBeNull();
   });
 });

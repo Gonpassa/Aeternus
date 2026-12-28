@@ -5,14 +5,29 @@ import { Dialog } from '../../../../atoms/Dialog/Dialog.tsx';
 import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
+import { weightGroups } from '../../utils/historyText.ts';
 
-const repsText = (line: WorkoutSummaryLine): string =>
-  line.sets
+const repsOf = (sets: WorkoutSummaryLine['sets']): string =>
+  sets
     .map(({ side, reps }) => {
       const letter = { both: '', left: 'L ', right: 'R ' }[side];
       return `${letter}${reps ?? '-'}`;
     })
     .join('  ');
+
+// Reps as they were done; with more than one weight in the day, each weight's sets together:
+// "200 lb: 5 5 3 · 185 lb: 5 5". A set left empty has no weight and takes the previous set's, or
+// the first weighted set's when it leads.
+const repsText = (line: WorkoutSummaryLine): string => {
+  const first = line.sets.find(({ weight }) => weight !== null)?.weight ?? null;
+  const filled = line.sets.reduce<WorkoutSummaryLine['sets']>((out, set) => {
+    const previous = out[out.length - 1]?.weight;
+    return [...out, { ...set, weight: set.weight ?? previous ?? first }];
+  }, []);
+  const groups = weightGroups(filled);
+  if (groups.length < 2) return repsOf(line.sets);
+  return groups.map((group) => `${group.weight} lb: ${repsOf(group.sets)}`).join(' · ');
+};
 
 const outcomeText = (line: WorkoutSummaryLine): string | null => {
   switch (line.outcome) {
@@ -82,6 +97,11 @@ export function FinishSheet({
                 {repsText(line)}
               </Text>
             </Stack>
+            {line.planWeight !== null && line.weight !== line.planWeight && (
+              <Text variant="muted">
+                Today {line.weight} lb, plan {line.planWeight} lb
+              </Text>
+            )}
             {outcomeText(line) && <Text variant="muted">{outcomeText(line)}</Text>}
             {line.outcome === 'add-load' && (
               <Input

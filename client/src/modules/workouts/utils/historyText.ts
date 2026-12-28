@@ -13,6 +13,18 @@ export const repsText = (sets: WorkoutHistoryLine['sets']): string => {
   return [both.join(' '), ...halves].filter((part) => part !== '').join(' · ');
 };
 
+// A line's sets split by the weight each was done at, in the order the weights first appear. A
+// workout that kept one weight is one group.
+export const weightGroups = <T extends { weight: number | null }>(
+  sets: T[],
+): { weight: number | null; sets: T[] }[] =>
+  sets.reduce<{ weight: number | null; sets: T[] }[]>((groups, set) => {
+    const group = groups.find((one) => one.weight === set.weight);
+    if (group) group.sets.push(set);
+    else groups.push({ weight: set.weight, sets: [set] });
+    return groups;
+  }, []);
+
 // "200 lb", "70 lb each" for dumbbells and "bodyweight" for a reps-only line. A hold, or a
 // deleted exercise with no weight, has none.
 export const weightText = (

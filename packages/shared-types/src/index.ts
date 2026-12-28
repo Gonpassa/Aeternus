@@ -1053,10 +1053,14 @@ export type WeightOutcome = 'up' | 'kept' | 'lighter' | 'add-load' | 'none';
 export interface WorkoutSummaryLine {
   exerciseId: number;
   name: string;
-  // Every set the Exercise has, in order, with null for one left empty.
-  sets: { side: WorkoutSide; reps: number | null }[];
+  // Every set the Exercise has, in order, with null reps for one left empty; the weight is the
+  // one the set was done at.
+  sets: { side: WorkoutSide; reps: number | null; weight: number | null }[];
   outcome: WeightOutcome;
+  // Today's weight: the lift's last set in set order, or the plan's when no set has one.
   weight: number | null;
+  // The plan's weight when it differs from today's, else the same number.
+  planWeight: number | null;
   nextWeight: number | null;
 }
 
@@ -1074,14 +1078,13 @@ export interface FinishWorkoutRequest {
 export interface WorkoutHistoryLine {
   exerciseId: number | null;
   name: string;
-  // The weight the sets were done at, null for a hold or an Exercise with no weight.
-  weight: number | null;
   // Dumbbells: the weight is per hand. False once the Exercise is deleted.
   weightIsEach: boolean;
   // Null once the Exercise is deleted; a `reps` line with no weight reads "bodyweight".
   kind: ExerciseKind | null;
   // Only the sets done, in order; a set left empty is not listed.
-  sets: { side: WorkoutSide; reps: number }[];
+  // Each set carries the weight it was done at, null for a hold or an Exercise with no weight.
+  sets: { side: WorkoutSide; reps: number; weight: number | null }[];
 }
 
 export interface WorkoutHistoryCard {
@@ -1101,7 +1104,8 @@ export interface WorkoutHistoryResponse {
 export interface ExerciseWeightEntry {
   clientId: string;
   startedAt: string;
-  weight: number;
+  // Every weight of the day, in the order done.
+  weights: number[];
 }
 
 export interface ExerciseWeightsResponse {
