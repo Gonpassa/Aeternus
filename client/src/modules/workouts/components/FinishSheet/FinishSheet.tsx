@@ -5,6 +5,7 @@ import { Dialog } from '../../../../atoms/Dialog/Dialog.tsx';
 import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
+import { weightGroups } from '../../utils/historyText.ts';
 
 const repsOf = (sets: WorkoutSummaryLine['sets']): string =>
   sets
@@ -15,20 +16,16 @@ const repsOf = (sets: WorkoutSummaryLine['sets']): string =>
     .join('  ');
 
 // Reps as they were done; with more than one weight in the day, each weight's sets together:
-// "200 lb: 5 5 3 · 185 lb: 5 5". A set left empty has no weight and goes with the one before.
+// "200 lb: 5 5 3 · 185 lb: 5 5". A set left empty has no weight and takes the previous set's, or
+// the first weighted set's when it leads.
 const repsText = (line: WorkoutSummaryLine): string => {
-  const weights = new Set(line.sets.flatMap(({ weight }) => (weight === null ? [] : [weight])));
-  if (weights.size < 2) return repsOf(line.sets);
-  const groups = line.sets.reduce<{ weight: number | null; sets: WorkoutSummaryLine['sets'] }[]>(
-    (found, set) => {
-      const weight = set.weight ?? found[found.length - 1]?.weight ?? null;
-      const group = found.find((one) => one.weight === weight);
-      if (group) group.sets.push(set);
-      else found.push({ weight, sets: [set] });
-      return found;
-    },
-    [],
-  );
+  const first = line.sets.find(({ weight }) => weight !== null)?.weight ?? null;
+  const filled = line.sets.reduce<WorkoutSummaryLine['sets']>((out, set) => {
+    const previous = out[out.length - 1]?.weight;
+    return [...out, { ...set, weight: set.weight ?? previous ?? first }];
+  }, []);
+  const groups = weightGroups(filled);
+  if (groups.length < 2) return repsOf(line.sets);
   return groups.map((group) => `${group.weight} lb: ${repsOf(group.sets)}`).join(' · ');
 };
 

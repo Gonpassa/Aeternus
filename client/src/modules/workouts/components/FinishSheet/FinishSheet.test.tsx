@@ -57,4 +57,38 @@ describe('FinishSheet with a changed weight', () => {
     expect(screen.getByText('200 lb: 5 5 3 · 185 lb: 5 5')).toBeVisible();
     expect(screen.getByText('Next time: 185 lb')).toBeVisible();
   });
+
+  // A set left empty has no weight; it must not read "null lb".
+  it('puts a leading empty set with the first weighted set and never writes null', () => {
+    const sets = [
+      { side: 'both' as const, reps: null, weight: null },
+      { side: 'both' as const, reps: 5, weight: 200 },
+      { side: 'both' as const, reps: null, weight: null },
+      { side: 'both' as const, reps: 5, weight: 185 },
+    ];
+    render(
+      <FinishSheet
+        lines={[
+          {
+            exerciseId: 1,
+            name: 'Bench press',
+            sets,
+            outcome: 'kept',
+            weight: 185,
+            planWeight: 200,
+            nextWeight: 185,
+          },
+        ]}
+        loading={false}
+        offline={false}
+        failed={false}
+        saving={false}
+        onSave={vi.fn()}
+        onDiscard={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('200 lb: - 5 - · 185 lb: 5')).toBeVisible();
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument();
+  });
 });

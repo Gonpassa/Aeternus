@@ -103,6 +103,10 @@ describe('ExerciseCard', () => {
       '1-2-both': { reps: 5, weight: 200, loggedAt: '2026-12-20T10:02:00.000Z' },
     });
     expect(screen.getAllByText('185')).toHaveLength(1);
+    expect(
+      screen.getByRole('button', { name: 'Bench press set 1: 5 reps at 185 lb' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bench press set 2: 5 reps' })).toBeInTheDocument();
     expect(screen.queryByText('200')).not.toBeInTheDocument();
   });
 

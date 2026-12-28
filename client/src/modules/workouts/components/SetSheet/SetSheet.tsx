@@ -5,6 +5,7 @@ import { Dialog } from '../../../../atoms/Dialog/Dialog.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Stepper } from '../../../../atoms/Stepper/Stepper.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
+import { rangeText } from '../../utils/planChip.ts';
 import { WEIGHT_MAX, WEIGHT_STEP } from '../WeightSheet/WeightSheet.tsx';
 
 // One set's reps (seconds for a hold) and, on a weight and reps lift, the weight for this set
@@ -51,7 +52,13 @@ export function SetSheet({
     >
       <Stack direction="column" gap="4">
         <Stack direction="column" gap="1.5">
-          <Text textStyle="label">{hold ? 'Seconds' : 'Reps'}</Text>
+          <Text textStyle="label">
+            {hold ? 'Seconds' : 'Reps'}
+            <Text as="span" variant="muted">
+              {' '}
+              · range {rangeText(exercise.range)}
+            </Text>
+          </Text>
           <Stepper
             aria-label={hold ? 'Seconds' : 'Reps'}
             value={repsValue}

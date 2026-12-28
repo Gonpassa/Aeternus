@@ -9,7 +9,7 @@ export const WEIGHT_STEP = 5;
 export const WEIGHT_MAX = 2000;
 
 // Today's weight for one lift. It applies to the sets logged after it; sets already logged keep
-// theirs, and the plan changes on the exercise's own page.
+// theirs. The plan keeps its weight until Finish, which saves the weight lifted last.
 export function WeightSheet({
   exercise,
   weight,
@@ -52,6 +52,9 @@ export function WeightSheet({
           unit={exercise.weightIsEach ? 'lb each' : 'lb'}
           onChange={setValue}
         />
+        <Text variant="muted">
+          Your plan: {exercise.weight} lb{exercise.weightIsEach ? ' each' : ''}.
+        </Text>
       </Stack>
     </Dialog>
   );

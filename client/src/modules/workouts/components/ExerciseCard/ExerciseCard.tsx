@@ -84,6 +84,7 @@ export function ExerciseCard({
             ) : (
               <IconButton
                 icon={Pencil}
+                variant="outline"
                 aria-label={`Change sets of ${exercise.name}`}
                 onClick={() => setEditing(true)}
               />
@@ -147,11 +148,15 @@ export function ExerciseCard({
                   }
                   const letter = exercise.oneSideAtATime ? SIDE_LETTER[side] : undefined;
                   const unit = exercise.kind === 'hold' ? ' seconds' : ' reps';
+                  const ownWeight =
+                    lifts && logged?.weight != null && logged.weight !== exercise.weight
+                      ? logged.weight
+                      : undefined;
                   let status = 'empty';
                   if (state === 'holding') status = `holding, ${text} seconds`;
                   else if (logged) {
                     const note = exercise.kind === 'hold' ? ', below the range' : ', fewer reps';
-                    status = `${text}${unit}${state === 'fewer' ? note : ''}`;
+                    status = `${text}${unit}${state === 'fewer' ? note : ''}${ownWeight === undefined ? '' : ` at ${ownWeight} lb`}`;
                   }
                   return (
                     <SetCircle
@@ -160,11 +165,7 @@ export function ExerciseCard({
                       text={text}
                       side={letter}
                       label={`${exercise.name} set ${row.setNumber}${letter ? ` ${letter === 'L' ? 'left' : 'right'}` : ''}: ${status}`}
-                      weight={
-                        lifts && logged?.weight != null && logged.weight !== exercise.weight
-                          ? logged.weight
-                          : undefined
-                      }
+                      weight={ownWeight}
                       onTap={() =>
                         editing ? onEditSet(row.setNumber, side) : onTap(row.setNumber, side)
                       }

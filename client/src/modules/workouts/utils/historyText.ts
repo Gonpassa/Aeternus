@@ -15,10 +15,10 @@ export const repsText = (sets: WorkoutHistoryLine['sets']): string => {
 
 // A line's sets split by the weight each was done at, in the order the weights first appear. A
 // workout that kept one weight is one group.
-export const weightGroups = (
-  sets: WorkoutHistoryLine['sets'],
-): { weight: number | null; sets: WorkoutHistoryLine['sets'] }[] =>
-  sets.reduce<{ weight: number | null; sets: WorkoutHistoryLine['sets'] }[]>((groups, set) => {
+export const weightGroups = <T extends { weight: number | null }>(
+  sets: T[],
+): { weight: number | null; sets: T[] }[] =>
+  sets.reduce<{ weight: number | null; sets: T[] }[]>((groups, set) => {
     const group = groups.find((one) => one.weight === set.weight);
     if (group) group.sets.push(set);
     else groups.push({ weight: set.weight, sets: [set] });
