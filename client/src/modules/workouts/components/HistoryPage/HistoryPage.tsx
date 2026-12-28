@@ -6,7 +6,7 @@ import { PageContainer } from '../../../../atoms/PageContainer/PageContainer.tsx
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useWorkoutHistory } from '../../api/historyHooks.ts';
-import { dateText, repsText, weightText } from '../../utils/historyText.ts';
+import { dateText, repsText, weightGroups, weightText } from '../../utils/historyText.ts';
 
 // The finished workouts, newest first. Progress only (ADR 0019): no streaks, gaps or counts of
 // days since.
@@ -36,18 +36,36 @@ export function HistoryPage() {
                 </Text>
               </Stack>
               <Stack as="ul" direction="column" gap="2" m="0" p="0" listStyleType="none">
-                {workout.lines.map((line) => (
-                  <Stack as="li" key={`${line.exerciseId}-${line.name}`} direction="column" gap="0">
-                    <Text as="span" fontWeight="semibold">
-                      {line.name}
-                      {weightText(line.weight, line.weightIsEach, line.kind) &&
-                        `, ${weightText(line.weight, line.weightIsEach, line.kind)}`}
-                    </Text>
-                    <Text as="span" variant="muted">
-                      {repsText(line.sets)}
-                    </Text>
-                  </Stack>
-                ))}
+                {workout.lines.map((line) => {
+                  const groups = weightGroups(line.sets);
+                  const single = groups.length === 1 ? groups[0] : undefined;
+                  const singleWeight = single
+                    ? weightText(single.weight, line.weightIsEach, line.kind)
+                    : null;
+                  return (
+                    <Stack
+                      as="li"
+                      key={`${line.exerciseId}-${line.name}`}
+                      direction="column"
+                      gap="0"
+                    >
+                      <Text as="span" fontWeight="semibold">
+                        {line.name}
+                        {singleWeight && `, ${singleWeight}`}
+                      </Text>
+                      <Text as="span" variant="muted">
+                        {single
+                          ? repsText(line.sets)
+                          : groups
+                              .map(
+                                (group) =>
+                                  `${weightText(group.weight, line.weightIsEach, line.kind)} ${repsText(group.sets)}`,
+                              )
+                              .join(', ')}
+                      </Text>
+                    </Stack>
+                  );
+                })}
               </Stack>
             </Stack>
           </Card>

@@ -246,8 +246,11 @@ One performed session of a Routine, started with Start and ended with Finish. Le
 _Avoid_: Session, day
 
 **Set**:
-One tap-logged line of a Workout: reps (seconds for a hold) of one Exercise. A one-side Exercise has a left and a right half per set, and the right's extra sets are right only. A set below its Range reads "fewer reps", never failed or missed (ADR 0019).
+One line of a Workout: reps (seconds for a hold) of one Exercise, logged by a tap at the top of the Range, each further tap taking a rep off. A set also keeps the weight it was done at. The pencil on an Exercise's card turns taps into opening sets until Done; a set's sheet takes reps from 1 to 999 (above the top included), the weight for that set only on a weight and reps lift, and Clear set. A set done at a weight other than the plan's shows it under its circle. A one-side Exercise has a left and a right half per set, and the right's extra sets are right only. A set below its Range reads "fewer reps", never failed or missed (ADR 0019).
 _Avoid_: Failed set, miss
+
+**Today's weight**:
+The weight a weight and reps lift is done at in this Workout, set from the weight button on its card; the plan's weight until then. It applies to the sets logged after it, and logged sets keep theirs. The plan is unchanged until Finish, which takes the lift's last set in set order as today's weight.
 
 **Rest**:
 The count shown after a logged set. It counts up from the set's saved time with no end, turns green at 3:00 for every Exercise, and ends with the next set or its X. It makes no sound, vibration or notification, so it survives a locked phone: the count is always now minus the saved time. After a one-side set it starts once both halves are logged.
@@ -259,7 +262,7 @@ Using another Exercise from the library in place of one in a Workout, for today 
 The phone's localStorage queue of sets not yet saved. Each set carries an id the phone makes and the server keeps one row per id, so a resend is harmless; the queue is sent on open, when the phone is online and when the app comes back on screen.
 
 **Finish**:
-Ends a Workout after a summary of each Exercise's sets and next weight. A lift that goes up on its own gains 5 lb only when every set reached the top of its Range; one set below the top, or left empty, keeps the weight, and the third such Workout in a row takes 10% off, rounded to 5 lb. Any other lift that reached the top says "Every set reached the top: add load next time" and asks for the new weight. An Exercise with no set logged is not part of the Workout and is left alone.
+Ends a Workout after a summary of each Exercise's sets and next weight. A lift that goes up on its own gains 5 lb only when every set reached the top of its Range; one set below the top, or left empty, keeps the weight, and the third such Workout in a row takes 10% off, rounded to 5 lb. A lift done at a weight other than the plan's runs that rule on today's weight, saves it as the Exercise's weight, restarts its count of short Workouts at 0, and the summary reads "Today 185 lb, plan 200 lb". Any other lift that reached the top says "Every set reached the top: add load next time" and asks for the new weight. An Exercise with no set logged is not part of the Workout and is left alone.
 
 **Past workouts**:
-The page of finished Workouts, newest first, one card each headed by its Routine's name and the date the Workout began, so one left open and finished later keeps the day it was done. Each line is an Exercise with the weight it was done at ("70 lb each" for dumbbells, "bodyweight" for a reps-only line) and the reps of each set done, such as "Bench press, 200 lb, 5 5 5 5 5"; a one-side Exercise shows L and R. An Exercise's own page lists its weight by date. Progress only (ADR 0019): no streaks, missed days or lateness.
+The page of finished Workouts, newest first, one card each headed by its Routine's name and the date the Workout began, so one left open and finished later keeps the day it was done. Each line is an Exercise with the weight it was done at ("70 lb each" for dumbbells, "bodyweight" for a reps-only line) and the reps of each set done, such as "Bench press, 200 lb, 5 5 5 5 5"; one done at more than one weight groups its sets by weight, such as "200 lb 5 5 3, 185 lb 5 5"; a one-side Exercise shows L and R. An Exercise's own page lists its weight by date, with each weight of a day. Progress only (ADR 0019): no streaks, missed days or lateness.

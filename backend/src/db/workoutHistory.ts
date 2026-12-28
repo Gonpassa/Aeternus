@@ -58,7 +58,6 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
         line = {
           exerciseId: set.exerciseId,
           name: set.exerciseName,
-          weight: null,
           weightIsEach: weightIsEach ?? false,
           kind: kind ?? null,
           sets: [],
@@ -66,8 +65,11 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
         };
         lines.push(line);
       }
-      if (line.weight === null && set.weight !== null) line.weight = Number(set.weight);
-      line.sets.push({ side: set.side, reps: set.reps as number });
+      line.sets.push({
+        side: set.side,
+        reps: set.reps as number,
+        weight: set.weight === null ? null : Number(set.weight),
+      });
       line.numbers.push(set.setNumber);
     }
     if (lines.length === 0) continue;
@@ -80,14 +82,15 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
         sets: line.sets
           .map((one, i) => ({ ...one, number: numbers[i] as number }))
           .sort((a, b) => SIDE_ORDER[a.side] - SIDE_ORDER[b.side] || a.number - b.number)
-          .map(({ side, reps }) => ({ side, reps })),
+          .map(({ side, reps, weight }) => ({ side, reps, weight })),
       })),
     });
   }
   return cards;
 };
 
-// The weight an Exercise was done at in each finished workout, newest first.
+// Every weight an Exercise was done at in each finished workout, newest first, each day's
+// weights in the order done.
 export const listExerciseWeights = async (
   userId: number,
   exerciseId: number,
@@ -112,12 +115,17 @@ export const listExerciseWeights = async (
     .orderBy(desc(workouts.startedAt), desc(workouts.id), asc(workoutSets.loggedAt));
   const entries: ExerciseWeightEntry[] = [];
   for (const row of rows) {
-    if (entries.some((entry) => entry.clientId === row.clientId)) continue;
-    entries.push({
-      clientId: row.clientId,
-      startedAt: row.startedAt.toISOString(),
-      weight: Number(row.weight),
-    });
+    const weight = Number(row.weight);
+    const entry = entries.find((one) => one.clientId === row.clientId);
+    if (!entry) {
+      entries.push({
+        clientId: row.clientId,
+        startedAt: row.startedAt.toISOString(),
+        weights: [weight],
+      });
+    } else if (!entry.weights.includes(weight)) {
+      entry.weights.push(weight);
+    }
   }
   return entries;
 };

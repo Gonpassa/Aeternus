@@ -21,20 +21,18 @@ const cards: WorkoutHistoryCard[] = [
       {
         exerciseId: 1,
         name: 'Bench press',
-        weight: 200,
         weightIsEach: false,
         kind: 'weight and reps',
-        sets: [5, 5, 5, 5, 5].map((reps) => ({ side: 'both', reps })),
+        sets: [5, 5, 5, 5, 5].map((reps) => ({ side: 'both', reps, weight: 200 })),
       },
       {
         exerciseId: 2,
         name: 'Copenhagen plank',
-        weight: null,
         weightIsEach: false,
         kind: 'hold',
         sets: [
-          { side: 'left', reps: 30 },
-          { side: 'right', reps: 31 },
+          { side: 'left', reps: 30, weight: null },
+          { side: 'right', reps: 31, weight: null },
         ],
       },
     ],
@@ -47,10 +45,9 @@ const cards: WorkoutHistoryCard[] = [
       {
         exerciseId: 1,
         name: 'Bench press',
-        weight: 195,
         weightIsEach: false,
         kind: 'weight and reps',
-        sets: [{ side: 'both', reps: 5 }],
+        sets: [{ side: 'both', reps: 5, weight: 195 }],
       },
     ],
   },
@@ -73,7 +70,7 @@ describe('HistoryPage', () => {
   });
 
   it('writes dumbbells as each and a reps-only line as bodyweight', () => {
-    const sets = [{ side: 'both' as const, reps: 8 }];
+    const sets = [{ side: 'both' as const, reps: 8, weight: 70 }];
     mockHistory.mockReturnValue({
       isPending: false,
       isError: false,
@@ -86,7 +83,6 @@ describe('HistoryPage', () => {
             {
               exerciseId: 3,
               name: 'Incline dumbbell press',
-              weight: 70,
               weightIsEach: true,
               kind: 'weight and reps',
               sets,
@@ -94,10 +90,9 @@ describe('HistoryPage', () => {
             {
               exerciseId: 4,
               name: 'Pull-up',
-              weight: null,
               weightIsEach: false,
               kind: 'reps',
-              sets,
+              sets: [{ side: 'both' as const, reps: 8, weight: null }],
             },
           ],
         },
@@ -106,6 +101,38 @@ describe('HistoryPage', () => {
     render(<HistoryPage />);
     expect(screen.getByText('Incline dumbbell press, 70 lb each')).toBeTruthy();
     expect(screen.getByText('Pull-up, bodyweight')).toBeTruthy();
+  });
+
+  // Intent (AETE-60): a lift done at two weights lists each weight before its sets.
+  it('groups a line’s sets by weight when the weight changed during the workout', () => {
+    const mixed = [200, 200, 200, 185, 185].map((weight, i) => ({
+      side: 'both' as const,
+      reps: i === 2 ? 3 : 5,
+      weight,
+    }));
+    mockHistory.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: [
+        {
+          clientId: 'workout-0004',
+          routineName: 'Back and chest',
+          startedAt: '2026-12-22T15:00:00.000Z',
+          lines: [
+            {
+              exerciseId: 1,
+              name: 'Bench press',
+              weightIsEach: false,
+              kind: 'weight and reps',
+              sets: mixed,
+            },
+          ],
+        },
+      ],
+    });
+    render(<HistoryPage />);
+    expect(screen.getByText('Bench press')).toBeTruthy();
+    expect(screen.getByText('200 lb 5 5 3, 185 lb 5 5')).toBeTruthy();
   });
 
   it('with no finished workout says only that they will show here', () => {

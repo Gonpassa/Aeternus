@@ -5,8 +5,8 @@ const rangeText = ({ min, max }: Exercise['range']): string =>
 
 // The plan chip as the workout screen writes it: "5×5 · 200 lb", "3×8 · 50 lb each",
 // "L 3, R 4 × 8–10", "3×20–30 s a side". A weight of null reads "weight asked first time"
-// rather than a zero.
-export const planChip = (exercise: Exercise): string => {
+// rather than a zero. The workout screen leaves the weight off the chip: its button shows it.
+export const planChip = (exercise: Exercise, withWeight = true): string => {
   const reps =
     exercise.kind === 'hold' ? `${rangeText(exercise.range)} s` : rangeText(exercise.range);
   const uneven = exercise.oneSideAtATime && exercise.setsRight !== exercise.sets;
@@ -15,5 +15,6 @@ export const planChip = (exercise: Exercise): string => {
     : `${exercise.sets}×${reps}${exercise.oneSideAtATime ? ' a side' : ''}`;
   if (exercise.kind !== 'weight and reps') return base;
   if (exercise.weight === null) return `${base} · weight asked first time`;
+  if (!withWeight) return base;
   return `${base} · ${exercise.weight} lb${exercise.weightIsEach ? ' each' : ''}`;
 };

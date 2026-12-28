@@ -91,23 +91,33 @@ const summarize = async (userId: number, workout: WorkoutRow): Promise<PlannedLi
   }
   return order.map((exerciseId) => {
     const exercise = library.get(exerciseId) as ExerciseRow;
-    const slots = expectedSets({
+    const found = expectedSets({
       sets: exercise.sets,
       setsRight: exercise.setsRight,
       oneSideAtATime: exercise.oneSideAtATime,
     }).map(({ setNumber, side }) => ({
       side,
-      reps:
-        logged.find(
-          (set) =>
-            set.exerciseId === exerciseId && set.setNumber === setNumber && set.side === side,
-        )?.reps ?? null,
+      set: logged.find(
+        (set) => set.exerciseId === exerciseId && set.setNumber === setNumber && set.side === side,
+      ),
     }));
-    const weight = exercise.weight === null ? null : Number(exercise.weight);
+    const slots = found.map(({ side, set }) => ({
+      side,
+      reps: set?.reps ?? null,
+      weight: set?.reps != null && set.weight !== null ? Number(set.weight) : null,
+    }));
+    const planWeight = exercise.weight === null ? null : Number(exercise.weight);
+    // Today's weight is the lift's last set in set order; a lift changed mid-workout starts the
+    // next one from it, and a one-off day does not count toward the three short workouts.
+    const weighted = found.flatMap(({ set }) =>
+      set && set.reps !== null && set.weight !== null ? [Number(set.weight)] : [],
+    );
+    const weight = weighted.at(-1) ?? planWeight;
+    const changed = weight !== planWeight;
     const result = progress({
       weight,
       goesUpOnItsOwn: exercise.goesUpOnItsOwn,
-      shortWorkoutsInARow: exercise.shortWorkoutsInARow,
+      shortWorkoutsInARow: changed ? 0 : exercise.shortWorkoutsInARow,
       everySetReachedTheTop: slots.every(
         (slot) => slot.reps !== null && slot.reps >= exercise.rangeMax,
       ),
@@ -120,12 +130,13 @@ const summarize = async (userId: number, workout: WorkoutRow): Promise<PlannedLi
         sets: slots,
         outcome,
         weight,
+        planWeight,
         nextWeight: result.weight,
       },
       applied: {
         exerciseId,
         weight: result.weight,
-        shortWorkoutsInARow: result.shortWorkoutsInARow,
+        shortWorkoutsInARow: changed ? 0 : result.shortWorkoutsInARow,
       },
     };
   });

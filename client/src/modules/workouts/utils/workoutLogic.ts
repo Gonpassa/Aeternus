@@ -8,6 +8,8 @@ import type {
 
 export interface LoggedSet {
   reps: number;
+  // The weight this set was done at; a workout stored before weights were kept reads as null.
+  weight?: number | null;
   loggedAt: string;
 }
 
@@ -22,6 +24,9 @@ export interface ActiveWorkout {
   startedAt: string;
   cards: { slotId: number; exerciseId: number }[];
   sets: Record<string, LoggedSet>;
+  // Today's weight by exercise id, set from the weight button; a lift not in it is done at the
+  // plan's weight. A workout stored before weights were kept has none.
+  weights?: Record<number, number>;
   hold: { key: string; startedAt: string } | null;
   rest: { since: string; label: string } | null;
 }
@@ -53,6 +58,21 @@ export const setRows = (exercise: Exercise): SetRow[] => {
   });
 };
 
+const SIDE_ORDER: Record<WorkoutSide, number> = { both: 0, left: 1, right: 2 };
+
+// The weight a lift is done at now: the one picked today, else the plan's. Only a weight and
+// reps lift has one.
+export const todayWeight = (active: ActiveWorkout, exercise: Exercise): number | null =>
+  exercise.kind === 'weight and reps'
+    ? (active.weights?.[exercise.id] ?? exercise.weight)
+    : exercise.weight;
+
+export const setTodayWeight = (
+  active: ActiveWorkout,
+  exerciseId: number,
+  weight: number,
+): ActiveWorkout => ({ ...active, weights: { ...active.weights, [exerciseId]: weight } });
+
 export const startWorkout = (routine: Routine, clientId: string, now: Date): ActiveWorkout => ({
   clientId,
   routineId: routine.id,
@@ -63,6 +83,7 @@ export const startWorkout = (routine: Routine, clientId: string, now: Date): Act
     exerciseId: slot.exerciseId,
   })),
   sets: {},
+  weights: {},
   hold: null,
   rest: null,
 });
@@ -74,10 +95,17 @@ export const resumeWorkout = (open: OpenWorkout, routine: Routine): ActiveWorkou
   const sets: Record<string, LoggedSet> = Object.fromEntries(
     open.sets.map((set) => [
       setKey(set.exerciseId, set.setNumber, set.side),
-      { reps: set.reps, loggedAt: set.loggedAt },
+      { reps: set.reps, weight: set.weight, loggedAt: set.loggedAt },
     ]),
   );
-  return { ...base, sets };
+  // Today's weight is the lift's last set in set order, as Finish reads it.
+  const weights: Record<number, number> = {};
+  [...open.sets]
+    .sort((a, b) => a.setNumber - b.setNumber || SIDE_ORDER[a.side] - SIDE_ORDER[b.side])
+    .forEach((set) => {
+      if (set.weight !== null) weights[set.exerciseId] = set.weight;
+    });
+  return { ...base, sets, weights };
 };
 
 export const swapExercise = (
@@ -108,6 +136,64 @@ const otherSide = (side: WorkoutSide): WorkoutSide | null => {
 const sidesHas = (exercise: Exercise, setNumber: number, side: WorkoutSide): boolean => {
   if (side === 'both') return true;
   return setNumber <= (side === 'left' ? exercise.sets : (exercise.setsRight ?? 0));
+};
+
+// Writes one set, or one half, as a tap or an edit would. A change is stamped after the last one
+// to the same set, so the server keeps the newest even when two changes land in the same
+// millisecond. A tap starts the rest again; an edit of a set already logged leaves the rest
+// running and only corrects its label when the rest is that set's.
+const writeSet = (
+  active: ActiveWorkout,
+  exercise: Exercise,
+  setNumber: number,
+  side: WorkoutSide,
+  reps: number | null,
+  weight: number | null,
+  now: Date,
+  isTap: boolean,
+): TapResult => {
+  const key = setKey(exercise.id, setNumber, side);
+  const existing = active.sets[key];
+  const at = new Date(Math.max(now.getTime(), existing ? Date.parse(existing.loggedAt) + 1 : 0));
+  const loggedAt = at.toISOString();
+  const sets = { ...active.sets };
+  if (reps === null) delete sets[key];
+  else sets[key] = { reps, weight, loggedAt };
+
+  const partner = otherSide(side);
+  const partnerWaiting =
+    partner !== null &&
+    sidesHas(exercise, setNumber, partner) &&
+    !active.sets[setKey(exercise.id, setNumber, partner)];
+  const labelStart = `${exercise.name} · set ${setNumber} · `;
+  const unit = exercise.kind === 'hold' ? 's' : 'reps';
+  let { rest } = active;
+  if (isTap || !existing) {
+    rest =
+      reps === null || partnerWaiting
+        ? null
+        : { since: loggedAt, label: `${labelStart}${reps} ${unit}` };
+  } else if (rest?.label.startsWith(labelStart)) {
+    rest = reps === null ? null : { ...rest, label: `${labelStart}${reps} ${unit}` };
+  }
+
+  return {
+    active: { ...active, sets, hold: isTap || active.hold?.key === key ? null : active.hold, rest },
+    request: {
+      clientId: `${active.clientId}-${key}`.slice(-64),
+      workout: {
+        clientId: active.clientId,
+        routineId: active.routineId,
+        startedAt: active.startedAt,
+      },
+      exerciseId: exercise.id,
+      setNumber,
+      side,
+      reps,
+      weight,
+      loggedAt,
+    },
+  };
 };
 
 // One tap on a set circle. A reps set goes empty to the top of the range, then a rep less each
@@ -142,45 +228,29 @@ export const tapSet = (
     reps = exercise.range.max;
   }
 
-  // A change is stamped after the last one to the same set, so the server keeps the newest even
-  // when two taps land in the same millisecond.
-  const at = new Date(Math.max(now.getTime(), existing ? Date.parse(existing.loggedAt) + 1 : 0));
-  const loggedAt = at.toISOString();
-  const sets = { ...active.sets };
-  if (reps === null) delete sets[key];
-  else sets[key] = { reps, loggedAt };
-
-  const partner = otherSide(side);
-  const partnerWaiting =
-    partner !== null &&
-    sidesHas(exercise, setNumber, partner) &&
-    !active.sets[setKey(exercise.id, setNumber, partner)];
-  const rest =
-    reps === null || partnerWaiting
-      ? null
-      : {
-          since: loggedAt,
-          label: `${exercise.name} · set ${setNumber} · ${reps} ${exercise.kind === 'hold' ? 's' : 'reps'}`,
-        };
-
-  return {
-    active: { ...active, sets, hold: null, rest },
-    request: {
-      clientId: `${active.clientId}-${key}`.slice(-64),
-      workout: {
-        clientId: active.clientId,
-        routineId: active.routineId,
-        startedAt: active.startedAt,
-      },
-      exerciseId: exercise.id,
-      setNumber,
-      side,
-      reps,
-      weight: exercise.weight,
-      loggedAt,
-    },
-  };
+  return writeSet(
+    active,
+    exercise,
+    setNumber,
+    side,
+    reps,
+    existing ? (existing.weight ?? todayWeight(active, exercise)) : todayWeight(active, exercise),
+    now,
+    true,
+  );
 };
+
+// The editor's save: this set's reps (seconds for a hold) and, for a weight and reps lift, its
+// own weight, with null reps emptying it. Today's weight is not changed.
+export const editSet = (
+  active: ActiveWorkout,
+  exercise: Exercise,
+  setNumber: number,
+  side: WorkoutSide,
+  reps: number | null,
+  weight: number | null,
+  now: Date,
+): TapResult => writeSet(active, exercise, setNumber, side, reps, weight, now, false);
 
 export const formatClock = (milliseconds: number): string => {
   const total = Math.max(0, Math.floor(milliseconds / 1000));

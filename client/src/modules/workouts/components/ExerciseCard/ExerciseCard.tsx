@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Exercise, WorkoutSide } from '@nee3/shared-types';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Pencil } from 'lucide-react';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { Card } from '../../../../atoms/Card/Card.tsx';
 import { Chip } from '../../../../atoms/Chip/Chip.tsx';
@@ -9,7 +9,13 @@ import { Input } from '../../../../atoms/Input/Input.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { planChip } from '../../utils/planChip.ts';
-import { belowRange, setKey, setRows, type ActiveWorkout } from '../../utils/workoutLogic.ts';
+import {
+  belowRange,
+  setKey,
+  setRows,
+  todayWeight,
+  type ActiveWorkout,
+} from '../../utils/workoutLogic.ts';
 import { SetCircle, type SetCircleState } from '../SetCircle/SetCircle.tsx';
 
 const SIDE_LETTER: Record<WorkoutSide, 'L' | 'R' | undefined> = {
@@ -44,6 +50,8 @@ export function ExerciseCard({
   active,
   now,
   onTap,
+  onEditSet,
+  onEditWeight,
   onSwap,
   onSaveWeight,
 }: {
@@ -51,10 +59,16 @@ export function ExerciseCard({
   active: ActiveWorkout;
   now: number;
   onTap: (setNumber: number, side: WorkoutSide) => void;
+  onEditSet: (setNumber: number, side: WorkoutSide) => void;
+  onEditWeight: () => void;
   onSwap: () => void;
   onSaveWeight: (weight: number) => void;
 }) {
-  const needsWeight = exercise.kind === 'weight and reps' && exercise.weight === null;
+  const [editing, setEditing] = useState(false);
+  const lifts = exercise.kind === 'weight and reps';
+  const needsWeight = lifts && exercise.weight === null;
+  const today = todayWeight(active, exercise);
+  const each = exercise.weightIsEach ? ' each' : '';
   return (
     <Card as="section" aria-label={exercise.name}>
       <Stack direction="column" gap="3">
@@ -62,11 +76,46 @@ export function ExerciseCard({
           <Text as="h2" textStyle="cardTitle" fontWeight="semibold">
             {exercise.name}
           </Text>
-          <IconButton icon={ArrowLeftRight} aria-label={`Swap ${exercise.name}`} onClick={onSwap} />
+          <Stack align="center" gap="1">
+            {editing ? (
+              <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
+                Done
+              </Button>
+            ) : (
+              <IconButton
+                icon={Pencil}
+                aria-label={`Change sets of ${exercise.name}`}
+                onClick={() => setEditing(true)}
+              />
+            )}
+            <IconButton
+              icon={ArrowLeftRight}
+              aria-label={`Swap ${exercise.name}`}
+              onClick={onSwap}
+            />
+          </Stack>
         </Stack>
-        <Stack>
-          <Chip>{planChip(exercise)}</Chip>
+        <Stack align="center" gap="2" wrap="wrap">
+          <Chip>{planChip(exercise, false)}</Chip>
+          {lifts && !needsWeight && today !== null && (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                aria-label={`${exercise.name} weight ${today} lb${each}`}
+                onClick={onEditWeight}
+              >
+                {`${today} lb${each}`}
+              </Button>
+              {today !== exercise.weight && (
+                <Text as="span" variant="muted">
+                  plan {exercise.weight} lb
+                </Text>
+              )}
+            </>
+          )}
         </Stack>
+        {editing && <Text variant="muted">Tap a set to change it.</Text>}
         {exercise.note && <Text variant="muted">{exercise.note}</Text>}
         {needsWeight ? (
           <WeightPrompt onSave={onSaveWeight} />
@@ -111,7 +160,14 @@ export function ExerciseCard({
                       text={text}
                       side={letter}
                       label={`${exercise.name} set ${row.setNumber}${letter ? ` ${letter === 'L' ? 'left' : 'right'}` : ''}: ${status}`}
-                      onTap={() => onTap(row.setNumber, side)}
+                      weight={
+                        lifts && logged?.weight != null && logged.weight !== exercise.weight
+                          ? logged.weight
+                          : undefined
+                      }
+                      onTap={() =>
+                        editing ? onEditSet(row.setNumber, side) : onTap(row.setNumber, side)
+                      }
                     />
                   );
                 })}

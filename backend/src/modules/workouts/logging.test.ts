@@ -1,8 +1,9 @@
 import request from 'supertest';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Exercise, WorkoutSetRequest } from '@nee3/shared-types';
 import { runMigrations } from '../../db/migrate';
 import { db, pool } from '../../db';
+import { exercises } from '../../db/schema';
 import { createUser } from '../../db/users';
 import { createApp } from '../../app';
 import { strongliftsPlan } from './strongliftsPlan';
@@ -98,7 +99,7 @@ describe('workout logging routes (integration)', () => {
     const plan = await loadPlan();
     await workoutWith('workout-empty-1', bench(plan), [5, 5, 5, 5, null]);
     const summary = await alice.get('/api/workouts/sessions/workout-empty-1/summary');
-    expect(summary.body.lines[0].sets.at(-1)).toEqual({ side: 'both', reps: null });
+    expect(summary.body.lines[0].sets.at(-1)).toEqual({ side: 'both', reps: null, weight: null });
     await alice.post('/api/workouts/sessions/workout-empty-1/finish').send({});
     expect(await weightOf('Bench press')).toBe(45);
   });
@@ -107,11 +108,11 @@ describe('workout logging routes (integration)', () => {
     const plan = await loadPlan();
     await alice.patch(`/api/workouts/exercises/${bench(plan).id}`).send({ weight: 145 });
     for (const id of ['workout-a-1', 'workout-a-2']) {
-      await workoutWith(id, bench(plan), [5, 5, 4]);
+      await workoutWith(id, { ...bench(plan), weight: 145 }, [5, 5, 4]);
       await alice.post(`/api/workouts/sessions/${id}/finish`).send({});
     }
     expect(await weightOf('Bench press')).toBe(145);
-    await workoutWith('workout-a-3', bench(plan), [5, 5, 4]);
+    await workoutWith('workout-a-3', { ...bench(plan), weight: 145 }, [5, 5, 4]);
     await alice.post('/api/workouts/sessions/workout-a-3/finish').send({});
     expect(await weightOf('Bench press')).toBe(130);
   });
@@ -147,6 +148,39 @@ describe('workout logging routes (integration)', () => {
       .post('/api/workouts/sessions/workout-manual-1/finish')
       .send({ newWeights: { [lift.id]: 60 } });
     expect(await weightOf('Bench press')).toBe(60);
+  });
+
+  // Intent (AETE-60): next time starts from the weight lifted today, the last set in set order.
+  it('runs the rule on the weight lifted today and clears the short count', async () => {
+    const plan = await loadPlan();
+    const lift = bench(plan);
+    await alice.patch(`/api/workouts/exercises/${lift.id}`).send({ weight: 200 });
+    // Two sets at the plan's 200 lb, then the last three at 185 lb, one a rep short.
+    for (const [i, reps] of [5, 5, 5, 5, 4].entries()) {
+      await logSet(alice, 'workout-today-1', lift, i + 1, reps, { weight: i < 2 ? 200 : 185 });
+    }
+    const summary = await alice.get('/api/workouts/sessions/workout-today-1/summary');
+    expect(summary.body.lines[0]).toMatchObject({
+      weight: 185,
+      planWeight: 200,
+      outcome: 'kept',
+      nextWeight: 185,
+    });
+    await alice.post('/api/workouts/sessions/workout-today-1/finish').send({});
+    expect(await weightOf('Bench press')).toBe(185);
+    const [saved] = await db.select().from(exercises).where(eq(exercises.id, lift.id));
+    expect(saved?.shortWorkoutsInARow).toBe(0);
+  });
+
+  it('adds 5 lb to today’s weight when every set reached the top at another weight', async () => {
+    const plan = await loadPlan();
+    const lift = bench(plan);
+    await alice.patch(`/api/workouts/exercises/${lift.id}`).send({ weight: 200 });
+    for (let i = 1; i <= 5; i += 1) {
+      await logSet(alice, 'workout-today-2', lift, i, 5, { weight: 185 });
+    }
+    await alice.post('/api/workouts/sessions/workout-today-2/finish').send({});
+    expect(await weightOf('Bench press')).toBe(190);
   });
 
   it('saves a set once however often it is sent, and keeps the newest change', async () => {

@@ -11,8 +11,8 @@ describe('WeightsByDate', () => {
   it('lists the weight of each finished workout in the order given', () => {
     mockWeights.mockReturnValue({
       data: [
-        { clientId: 'workout-0002', startedAt: '2026-12-22T15:00:00.000Z', weight: 205 },
-        { clientId: 'workout-0001', startedAt: '2026-12-19T15:00:00.000Z', weight: 200 },
+        { clientId: 'workout-0002', startedAt: '2026-12-22T15:00:00.000Z', weights: [205] },
+        { clientId: 'workout-0001', startedAt: '2026-12-19T15:00:00.000Z', weights: [200] },
       ],
     });
     render(<WeightsByDate exerciseId={1} weightIsEach={false} />);
@@ -23,9 +23,20 @@ describe('WeightsByDate', () => {
     ]);
   });
 
+  // Intent (AETE-60): a day done at two weights lists both.
+  it('lists each weight of a day done at more than one', () => {
+    mockWeights.mockReturnValue({
+      data: [
+        { clientId: 'workout-0003', startedAt: '2026-12-26T15:00:00.000Z', weights: [200, 185] },
+      ],
+    });
+    render(<WeightsByDate exerciseId={1} weightIsEach={false} />);
+    expect(screen.getByText('200 lb, 185 lb')).toBeTruthy();
+  });
+
   it('writes a dumbbell weight as each', () => {
     mockWeights.mockReturnValue({
-      data: [{ clientId: 'workout-0001', startedAt: '2026-12-19T15:00:00.000Z', weight: 70 }],
+      data: [{ clientId: 'workout-0001', startedAt: '2026-12-19T15:00:00.000Z', weights: [70] }],
     });
     render(<WeightsByDate exerciseId={1} weightIsEach />);
     expect(screen.getByText('70 lb each')).toBeTruthy();

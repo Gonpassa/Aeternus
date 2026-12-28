@@ -93,12 +93,11 @@ describe('workout history routes (integration)', () => {
       lines: [
         {
           name: 'Bench press',
-          weight: 50,
-          sets: [4, 5, 5, 5, 5].reverse().map((reps) => ({ side: 'both', reps })),
+          sets: [5, 5, 5, 5, 4].map((reps) => ({ side: 'both', reps, weight: 50 })),
         },
       ],
     });
-    expect(res.body.workouts[1].lines[0]).toMatchObject({ name: 'Bench press', weight: 45 });
+    expect(res.body.workouts[1].lines[0].sets[0]).toMatchObject({ weight: 45 });
   });
 
   it('leaves out an open workout, an emptied set and another user’s workouts', async () => {
@@ -147,13 +146,12 @@ describe('workout history routes (integration)', () => {
     const res = await alice.get('/api/workouts/history');
     expect(res.body.workouts[0].lines[0]).toMatchObject({
       name: 'Copenhagen plank',
-      weight: null,
       sets: [
-        { side: 'left', reps: 30 },
-        { side: 'left', reps: 32 },
-        { side: 'right', reps: 31 },
-        { side: 'right', reps: 33 },
-        { side: 'right', reps: 34 },
+        { side: 'left', reps: 30, weight: null },
+        { side: 'left', reps: 32, weight: null },
+        { side: 'right', reps: 31, weight: null },
+        { side: 'right', reps: 33, weight: null },
+        { side: 'right', reps: 34, weight: null },
       ],
     });
   });
@@ -168,7 +166,7 @@ describe('workout history routes (integration)', () => {
 
     const res = await alice.get(`/api/workouts/exercises/${bench.id}/weights`);
     expect(res.status).toBe(200);
-    expect(res.body.entries.map((e: { weight: number }) => e.weight)).toEqual([50, 45]);
+    expect(res.body.entries.map((e: { weights: number[] }) => e.weights)).toEqual([[50], [45]]);
     const other = await bob.get(`/api/workouts/exercises/${bench.id}/weights`);
     expect(other.body.entries).toEqual([]);
   });
@@ -193,8 +191,28 @@ describe('workout history routes (integration)', () => {
     await alice.post('/api/workouts/sessions/workout-each-1/finish').send({});
 
     const lines = (await alice.get('/api/workouts/history')).body.workouts[0].lines;
-    expect(lines[0]).toMatchObject({ weight: 50, weightIsEach: true, kind: 'weight and reps' });
-    expect(lines[1]).toMatchObject({ weight: null, weightIsEach: false, kind: 'reps' });
+    expect(lines[0]).toMatchObject({ weightIsEach: true, kind: 'weight and reps' });
+    expect(lines[0].sets[0].weight).toBe(50);
+    expect(lines[1]).toMatchObject({ weightIsEach: false, kind: 'reps' });
+    expect(lines[1].sets[0].weight).toBeNull();
+  });
+
+  // Intent (AETE-60): a workout whose lift was changed part-way lists each weight of the day.
+  it('carries each set’s weight and lists every weight of the day in the order done', async () => {
+    const plan = await loadPlan();
+    const routine = plan.routines[0] as { id: number };
+    const bench = named(plan, 'Bench press');
+    for (const [i, weight] of [200, 200, 185, 185, 200].entries()) {
+      await logSet('workout-mixed-1', routine.id, { ...bench, weight }, i + 1, 5);
+    }
+    await alice.post('/api/workouts/sessions/workout-mixed-1/finish').send({});
+
+    const card = (await alice.get('/api/workouts/history')).body.workouts[0];
+    expect(card.lines[0].sets.map((set: { weight: number }) => set.weight)).toEqual([
+      200, 200, 185, 185, 200,
+    ]);
+    const entries = (await alice.get(`/api/workouts/exercises/${bench.id}/weights`)).body.entries;
+    expect(entries[0].weights).toEqual([200, 185]);
   });
 
   it('dates and orders a workout by when it began, not when it was finished', async () => {
