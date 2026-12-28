@@ -9,7 +9,7 @@ export const WEIGHT_STEP = 5;
 export const WEIGHT_MAX = 2000;
 
 // Today's weight for one lift. It applies to the sets logged after it; sets already logged keep
-// theirs. The plan keeps its weight until Finish, which saves the weight lifted last.
+// theirs. The plan keeps its weight until Finish, which runs the weight rule on the weight lifted last.
 export function WeightSheet({
   exercise,
   weight,

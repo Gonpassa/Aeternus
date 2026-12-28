@@ -91,28 +91,25 @@ const summarize = async (userId: number, workout: WorkoutRow): Promise<PlannedLi
   }
   return order.map((exerciseId) => {
     const exercise = library.get(exerciseId) as ExerciseRow;
-    const found = expectedSets({
+    const slots = expectedSets({
       sets: exercise.sets,
       setsRight: exercise.setsRight,
       oneSideAtATime: exercise.oneSideAtATime,
-    }).map(({ setNumber, side }) => ({
-      side,
-      set: logged.find(
-        (set) => set.exerciseId === exerciseId && set.setNumber === setNumber && set.side === side,
-      ),
-    }));
-    const slots = found.map(({ side, set }) => ({
-      side,
-      reps: set?.reps ?? null,
-      weight: set?.reps != null && set.weight !== null ? Number(set.weight) : null,
-    }));
+    }).map(({ setNumber, side }) => {
+      const set = logged.find(
+        (one) => one.exerciseId === exerciseId && one.setNumber === setNumber && one.side === side,
+      );
+      return {
+        side,
+        reps: set?.reps ?? null,
+        weight: set?.weight == null ? null : Number(set.weight),
+      };
+    });
     const planWeight = exercise.weight === null ? null : Number(exercise.weight);
     // Today's weight is the lift's last set in set order; a lift changed mid-workout starts the
     // next one from it, and a one-off day does not count toward the three short workouts.
-    const weighted = found.flatMap(({ set }) =>
-      set && set.reps !== null && set.weight !== null ? [Number(set.weight)] : [],
-    );
-    const weight = weighted.at(-1) ?? planWeight;
+    const weight =
+      slots.flatMap((slot) => (slot.weight === null ? [] : [slot.weight])).at(-1) ?? planWeight;
     const changed = weight !== planWeight;
     const result = progress({
       weight,

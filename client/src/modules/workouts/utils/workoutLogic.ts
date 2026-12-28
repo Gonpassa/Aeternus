@@ -234,7 +234,7 @@ export const tapSet = (
     setNumber,
     side,
     reps,
-    existing ? (existing.weight ?? todayWeight(active, exercise)) : todayWeight(active, exercise),
+    existing?.weight ?? todayWeight(active, exercise),
     now,
     true,
   );
