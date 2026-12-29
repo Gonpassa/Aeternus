@@ -26,13 +26,14 @@ export const weightGroups = <T extends { weight: number | null }>(
   }, []);
 
 // "200 lb", "70 lb each" for dumbbells and "bodyweight" for a reps-only line. A hold, or a
-// deleted exercise with no weight, has none.
+// deleted exercise with no weight, has none. Undefined is a set from a server older than this
+// client, as after a rollback, which carries no weight at all.
 export const weightText = (
-  weight: number | null,
+  weight: number | null | undefined,
   weightIsEach = false,
   kind: ExerciseKind | null = null,
 ): string | null => {
-  if (weight !== null) return `${weight} lb${weightIsEach ? ' each' : ''}`;
+  if (weight != null) return `${weight} lb${weightIsEach ? ' each' : ''}`;
   return kind === 'reps' ? 'bodyweight' : null;
 };
 

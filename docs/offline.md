@@ -18,6 +18,9 @@ Sign-in, session and every other API request go to the network and are never cac
 
 A new version is downloaded in the background and takes effect the next time the app is closed and opened. The running app never has its files swapped.
 
+Until then the previous client talks to the new server, so an API answer keeps every field the previous client reads.
+A renamed or removed field reads as undefined there, as past workouts did with "undefined lb" when each set got its own weight.
+
 ## How to check it
 
 Check against the seeded test database, never `nee3`.
