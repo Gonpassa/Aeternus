@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { MuscleId, WorkoutPlan } from '@nee3/shared-types';
 import { Card } from '../../../../atoms/Card/Card.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
+import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { planMuscles, planRows, type MuscleState } from '../../utils/muscles.ts';
 import { BodyFigure } from '../BodyFigure/BodyFigure.tsx';
@@ -37,14 +38,16 @@ export function WorkoutMuscles({ plan, figureHeight }: WorkoutMusclesProps) {
       <Heading as="h2" variant="card" mb="3">
         {routine?.name}
       </Heading>
-      <BodyFigure
-        states={
-          Object.fromEntries(muscles.map((m) => [m.id, m.state])) as Record<MuscleId, MuscleState>
-        }
-        height={figureHeight}
-        describe={describe}
-        focusedId={focused}
-      />
+      <Stack direction="column" pb="3">
+        <BodyFigure
+          states={
+            Object.fromEntries(muscles.map((m) => [m.id, m.state])) as Record<MuscleId, MuscleState>
+          }
+          height={figureHeight}
+          describe={describe}
+          focusedId={focused}
+        />
+      </Stack>
       <MuscleLists rows={planRows(muscles).slice(0, 1)} onFocusMuscle={setFocused} />
     </Card>
   );

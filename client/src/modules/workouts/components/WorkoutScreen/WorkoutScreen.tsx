@@ -191,13 +191,7 @@ export function WorkoutScreen() {
         <>
           {wide ? (
             <>
-              <Stack
-                direction="column"
-                gap="4"
-                mx="auto"
-                mb="4"
-                maxW={{ base: '972px', xl: '1012px' }}
-              >
+              <Stack direction="column" gap="4" mb="4">
                 {header}
               </Stack>
               <SideColumnLayout aside={aside}>
