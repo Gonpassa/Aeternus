@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { plan } from '../testPlan.ts';
@@ -64,9 +64,13 @@ describe('PlanPage', () => {
   // Intent: AETE-65 spec 11 - on a phone the muscles card is at the bottom on both tabs.
   it('ends both tabs with the muscles card', () => {
     state.plan = plan;
-    const { rerender } = render(<PlanPage tab="routines" onTabChange={vi.fn()} />);
-    expect(screen.getByRole('heading', { name: 'Muscles in your plan' })).toBeInTheDocument();
+    const { container, rerender } = render(<PlanPage tab="routines" onTabChange={vi.fn()} />);
+    // The page is one column; its last block is the card.
+    const last = () =>
+      container.querySelector('h1')!.parentElement!.parentElement!.lastElementChild;
+    const heading = { name: 'Muscles in your plan' };
+    expect(within(last() as HTMLElement).getByRole('heading', heading)).toBeInTheDocument();
     rerender(<PlanPage tab="exercises" onTabChange={vi.fn()} />);
-    expect(screen.getByRole('heading', { name: 'Muscles in your plan' })).toBeInTheDocument();
+    expect(within(last() as HTMLElement).getByRole('heading', heading)).toBeInTheDocument();
   });
 });

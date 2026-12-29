@@ -21,8 +21,8 @@ const usageLine = (routines: Routine[]): string => {
   return routines.length === 1 ? `In ${names}.` : `In ${names}. A change shows in each.`;
 };
 
-// One exercise's page once it is loaded: where it is used, its fields, and, when opened from a
-// routine row, Replace.
+// One exercise's page once it is loaded: where it is used, its fields, its Muscles card and,
+// when opened from a routine row, Replace.
 export function ExerciseDetailBody({
   plan,
   exercise,

@@ -50,6 +50,8 @@ export function PlanMuscles({ plan, figureHeight, pinFigure = false }: PlanMuscl
               aria-pressed={on}
               bg={on ? 'ink' : 'subtle'}
               color={on ? 'canvas' : 'muted'}
+              // ChipButton's own hover colours would otherwise light the pressed chip.
+              _hover={on ? { bg: 'ink', color: 'canvas' } : { bg: 'line', color: 'ink' }}
               onClick={() => setScope(chip.id)}
             >
               {chip.label}

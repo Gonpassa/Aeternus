@@ -4,7 +4,7 @@ import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { hintOf, nameOf, type MuscleState } from '../../utils/muscles.ts';
 import { BODY_OUTLINE, BODY_VIEWBOX, MUSCLE_PATHS, type BodyView } from './bodyPaths.ts';
-import { VIEW_GAP, anchorOf, viewSize } from './BodyFigure.utils.ts';
+import { VIEW_GAP, anchorOf, fitHeight, viewSize } from './BodyFigure.utils.ts';
 
 const VIEWS: BodyView[] = ['front', 'back'];
 const LABEL_GAP = 12;
@@ -60,7 +60,7 @@ export interface BodyFigureProps {
 // names it.
 export function BodyFigure({
   states,
-  height,
+  height: wanted,
   describe,
   focusedId = null,
   editable = false,
@@ -71,6 +71,9 @@ export function BodyFigure({
   const lastPointer = useRef('mouse');
   const labelRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
+  // The width the card gives the figure; 0 until measured, and always in a test DOM.
+  const [room, setRoom] = useState(0);
   const [labelBox, setLabelBox] = useState({ width: 0, height: 0, below: false });
 
   const focusSpot = (): Spot | null => {
@@ -84,6 +87,8 @@ export function BodyFigure({
     };
   };
   const spot = hover ?? pinned ?? focusSpot();
+  // A card narrower than the two views (a 360 or 375 px phone) shrinks the figure to fit.
+  const height = room > 0 ? fitHeight(room, wanted) : wanted;
   const { width } = viewSize(height);
   const totalWidth = width * 2 + VIEW_GAP;
 
@@ -95,6 +100,14 @@ export function BodyFigure({
     document.addEventListener('pointerdown', clear);
     return () => document.removeEventListener('pointerdown', clear);
   }, [pinned]);
+
+  useLayoutEffect(() => {
+    const box = roomRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return undefined;
+    const watch = new ResizeObserver(() => setRoom(box.clientWidth));
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
 
   // The label flips below the muscle when it would leave the top of the window.
   const spotView = spot?.view;
@@ -120,128 +133,130 @@ export function BodyFigure({
   const second = spot ? describe?.(spot.id) : undefined;
 
   return (
-    <Stack
-      ref={figureRef}
-      direction="column"
-      position="relative"
-      width={`${totalWidth}px`}
-      maxW="100%"
-    >
-      <Stack gap={`${VIEW_GAP}px`}>
-        {VIEWS.map((view) => (
-          <Stack key={view} direction="column">
-            <svg
-              viewBox={BODY_VIEWBOX}
-              width={`${width}px`}
-              height={`${height}px`}
-              style={{ display: 'block' }}
-              role="img"
-              aria-label={ariaLabel(view, states)}
-              data-view={view}
-            >
-              <path
-                d={BODY_OUTLINE[view]}
-                style={{ fill: color('skin'), stroke: color('skinLine') }}
-                strokeLinejoin="round"
-              />
-              {MUSCLE_PATHS[view].map((path, index) => {
-                const state = states[path.id];
-                const hot = spot?.id === path.id;
-                return (
-                  <path
-                    // eslint-disable-next-line react/no-array-index-key -- the drawing is fixed
-                    key={index}
-                    d={path.d}
-                    strokeLinejoin="round"
-                    data-muscle={path.id}
-                    data-state={state}
-                    data-hot={hot ? 'true' : undefined}
-                    style={{
-                      fill: hot ? darker(color(state)) : color(state),
-                      stroke: hot ? darker(color(`${state}Line`)) : color(`${state}Line`),
-                      cursor: editable ? 'pointer' : 'default',
-                    }}
-                    onPointerDown={(event) => {
-                      lastPointer.current = event.pointerType;
-                    }}
-                    onPointerEnter={(event) => {
-                      if (event.pointerType !== 'touch') setHover({ id: path.id, view, index });
-                    }}
-                    onPointerLeave={() => setHover(null)}
-                    onClick={() => {
-                      if (editable) onCycle?.(path.id);
-                      else if (lastPointer.current === 'touch') {
-                        setPinned(pinned?.id === path.id ? null : { id: path.id, view, index });
-                      }
-                    }}
-                  />
-                );
-              })}
-            </svg>
-            <Text variant="muted" textStyle="label" textAlign="center" mt="1">
-              {view === 'front' ? 'Front' : 'Back'}
-            </Text>
-          </Stack>
-        ))}
-      </Stack>
-      {spot && anchor && (
-        <>
-          <Stack
-            position="absolute"
-            left={`${anchor.x - 5}px`}
-            top={`${anchor.y - 5}px`}
-            w="10px"
-            h="10px"
-            borderRadius="full"
-            bg="ink"
-            border="2px solid white"
-            boxSizing="border-box"
-            pointerEvents="none"
-          />
-          <Stack
-            ref={labelRef}
-            direction="column"
-            role="tooltip"
-            position="absolute"
-            left={`${left}px`}
-            top={`${labelBox.below ? anchor.y + LABEL_GAP : anchor.y - LABEL_GAP}px`}
-            transform={labelBox.below ? undefined : 'translateY(-100%)'}
-            bg="ink"
-            color="canvas"
-            borderRadius="controls"
-            px="2.5"
-            py="1.5"
-            fontFamily="ui"
-            fontSize="13px"
-            fontWeight="500"
-            lineHeight="1.3"
-            width="max-content"
-            maxW={`${totalWidth}px`}
-            pointerEvents="none"
-            zIndex="1"
-          >
+    <Stack ref={roomRef} width="100%" align="center">
+      <Stack
+        ref={figureRef}
+        direction="column"
+        position="relative"
+        width={`${totalWidth}px`}
+        maxW="100%"
+      >
+        <Stack gap={`${VIEW_GAP}px`}>
+          {VIEWS.map((view) => (
+            <Stack key={view} direction="column">
+              <svg
+                viewBox={BODY_VIEWBOX}
+                width={`${width}px`}
+                height={`${height}px`}
+                style={{ display: 'block' }}
+                role="img"
+                aria-label={ariaLabel(view, states)}
+                data-view={view}
+              >
+                <path
+                  d={BODY_OUTLINE[view]}
+                  style={{ fill: color('skin'), stroke: color('skinLine') }}
+                  strokeLinejoin="round"
+                />
+                {MUSCLE_PATHS[view].map((path, index) => {
+                  const state = states[path.id];
+                  const hot = spot?.id === path.id;
+                  return (
+                    <path
+                      // eslint-disable-next-line react/no-array-index-key -- the drawing is fixed
+                      key={index}
+                      d={path.d}
+                      strokeLinejoin="round"
+                      data-muscle={path.id}
+                      data-state={state}
+                      data-hot={hot ? 'true' : undefined}
+                      style={{
+                        fill: hot ? darker(color(state)) : color(state),
+                        stroke: hot ? darker(color(`${state}Line`)) : color(`${state}Line`),
+                        cursor: editable ? 'pointer' : 'default',
+                      }}
+                      onPointerDown={(event) => {
+                        lastPointer.current = event.pointerType;
+                      }}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType !== 'touch') setHover({ id: path.id, view, index });
+                      }}
+                      onPointerLeave={() => setHover(null)}
+                      onClick={() => {
+                        if (editable) onCycle?.(path.id);
+                        else if (lastPointer.current === 'touch') {
+                          setPinned(pinned?.id === path.id ? null : { id: path.id, view, index });
+                        }
+                      }}
+                    />
+                  );
+                })}
+              </svg>
+              <Text variant="muted" textStyle="label" textAlign="center" mt="1">
+                {view === 'front' ? 'Front' : 'Back'}
+              </Text>
+            </Stack>
+          ))}
+        </Stack>
+        {spot && anchor && (
+          <>
             <Stack
               position="absolute"
-              left={`${anchor.x - left - 5}px`}
-              top={labelBox.below ? '-4px' : undefined}
-              bottom={labelBox.below ? undefined : '-4px'}
+              left={`${anchor.x - 5}px`}
+              top={`${anchor.y - 5}px`}
               w="10px"
               h="10px"
+              borderRadius="full"
               bg="ink"
-              transform="rotate(45deg)"
+              border="2px solid white"
+              boxSizing="border-box"
+              pointerEvents="none"
             />
-            <Stack position="relative" display="block">
-              {nameOf(spot.id)}
-              {hint ? ` · ${hint}` : ''}
-            </Stack>
-            {second && (
-              <Stack position="relative" display="block" fontWeight="400" opacity={0.8}>
-                {second}
+            <Stack
+              ref={labelRef}
+              direction="column"
+              role="tooltip"
+              position="absolute"
+              left={`${left}px`}
+              top={`${labelBox.below ? anchor.y + LABEL_GAP : anchor.y - LABEL_GAP}px`}
+              transform={labelBox.below ? undefined : 'translateY(-100%)'}
+              bg="ink"
+              color="canvas"
+              borderRadius="controls"
+              px="2.5"
+              py="1.5"
+              fontFamily="ui"
+              fontSize="13px"
+              fontWeight="500"
+              lineHeight="1.3"
+              width="max-content"
+              maxW={`${totalWidth}px`}
+              pointerEvents="none"
+              zIndex="1"
+            >
+              <Stack
+                position="absolute"
+                left={`${anchor.x - left - 5}px`}
+                top={labelBox.below ? '-4px' : undefined}
+                bottom={labelBox.below ? undefined : '-4px'}
+                w="10px"
+                h="10px"
+                bg="ink"
+                transform="rotate(45deg)"
+              />
+              <Stack position="relative" display="block">
+                {nameOf(spot.id)}
+                {hint ? ` · ${hint}` : ''}
               </Stack>
-            )}
-          </Stack>
-        </>
-      )}
+              {second && (
+                <Stack position="relative" display="block" fontWeight="400" opacity={0.8}>
+                  {second}
+                </Stack>
+              )}
+            </Stack>
+          </>
+        )}
+      </Stack>
     </Stack>
   );
 }
