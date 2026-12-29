@@ -1,4 +1,3 @@
-import type { WorkoutHistoryLine } from '@nee3/shared-types';
 import { Link } from '@tanstack/react-router';
 import { Card } from '../../../../atoms/Card/Card.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
@@ -10,41 +9,7 @@ import { breakpoints } from '../../../../styling/breakpoints.ts';
 import { useMediaQuery } from '../../../../styling/useMediaQuery.ts';
 import { useWorkoutHistory } from '../../api/historyHooks.ts';
 import { dateText, repsText, weightGroups, weightText } from '../../utils/historyText.ts';
-
-// From 1024 px each exercise is a row of name, weight and reps in three lined-up columns; a line
-// done at two weights takes a row per weight, the name on the first.
-const ROW_COLUMNS = 'minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.6fr)';
-
-function DesktopLines({ lines }: { lines: WorkoutHistoryLine[] }) {
-  return (
-    <Stack as="ul" direction="column" gap="0" m="0" p="0" listStyleType="none">
-      {lines.flatMap((line) =>
-        weightGroups(line.sets).map((group, index) => (
-          <Stack
-            as="li"
-            key={`${line.exerciseId}-${line.name}-${group.weight}`}
-            display="grid"
-            gridTemplateColumns={ROW_COLUMNS}
-            columnGap="4"
-            alignItems="baseline"
-            py="2"
-            borderTopWidth="1px"
-            borderColor="line"
-            _first={{ borderTopWidth: '0', pt: '0' }}
-          >
-            <Text as="span" fontWeight="semibold">
-              {index === 0 ? line.name : ''}
-            </Text>
-            <Text as="span">{weightText(group.weight, line.weightIsEach, line.kind) ?? ''}</Text>
-            <Text as="span" variant="muted">
-              {repsText(group.sets, line.kind === 'hold' ? ' s' : '')}
-            </Text>
-          </Stack>
-        )),
-      )}
-    </Stack>
-  );
-}
+import { DesktopLines } from './DesktopLines/DesktopLines.tsx';
 
 // The finished workouts, newest first. Progress only (ADR 0019): no streaks, gaps or counts of
 // days since.
@@ -52,7 +17,7 @@ export function HistoryPage() {
   const history = useWorkoutHistory();
   const desktop = useMediaQuery(breakpoints.from('lg'));
   return (
-    <PageContainer maxW="sm" centered style={desktop ? { maxWidth: '760px' } : undefined}>
+    <PageContainer maxW={desktop ? '760px' : 'sm'} centered>
       <Stack direction="column" gap="4">
         <Link to="/workouts">‹ Workouts</Link>
         <Heading as="h1" variant="page">

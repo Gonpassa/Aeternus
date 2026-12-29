@@ -213,7 +213,7 @@ describe('HistoryPage', () => {
       ]);
     });
 
-    it('gives a lift done at two weights a row per weight with the name on the first', () => {
+    it('keeps a lift done at two weights as one item with a row per weight, the name on the first', () => {
       setWindowWidth(true);
       const mixed = [200, 200, 200, 185, 185].map((weight, i) => ({
         side: 'both' as const,
@@ -257,8 +257,7 @@ describe('HistoryPage', () => {
       render(<HistoryPage />);
       const rows = screen.getAllByRole('listitem') as HTMLElement[];
       expect(rows.map(rowCells)).toEqual([
-        ['Bench press', '200 lb', '5 5 3'],
-        ['', '185 lb', '5 5'],
+        ['Bench press', '200 lb', '5 5 3', '', '185 lb', '5 5'],
         ['Incline dumbbell press', '70 lb each', '8'],
         ['Pull-up', 'bodyweight', '8'],
       ]);

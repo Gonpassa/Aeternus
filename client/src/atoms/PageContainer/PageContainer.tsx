@@ -5,7 +5,7 @@
 import { forwardRef } from 'react';
 import { Box, type BoxProps } from '@chakra-ui/react';
 
-export type PageContainerMaxW = 'sm' | '2xl' | '4xl';
+export type PageContainerMaxW = 'sm' | '2xl' | '4xl' | '760px';
 
 export interface PageContainerProps extends Omit<BoxProps, 'maxW' | 'mx' | 'p'> {
   maxW?: PageContainerMaxW;
