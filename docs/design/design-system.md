@@ -41,6 +41,19 @@ Contrast: `ink` on `canvas` is 16.3:1; `muted` is 6.0:1 on `canvas`, 6.4:1 on `s
 - **Moss** (`{colors.moss}` — `#55684A`): a second chip category, links, success.
 - **Rust** (`{colors.rust}` — `#A8532F`): the default locator chip, the mood mark, error and destructive state. A spice, not a base.
 
+### Body figure
+
+The Workouts figure shades each muscle by how hard it works, with a line colour that draws its edge. Rust stays for errors and is not used here.
+
+| Token          | Fill      | Line      | Meaning          |
+| -------------- | --------- | --------- | ---------------- |
+| `muscle.main`  | `#C4473A` | `#A63A2F` | main work        |
+| `muscle.helps` | `#EDB9AF` | `#D79A8F` | helping work     |
+| `muscle.rest`  | `#E6DFD2` | `#CEC4B4` | not worked       |
+| `muscle.skin`  | `#F4F0EA` | `#D8CFC1` | the body outline |
+
+The muscle under the pointer, or on a focused chip, darkens 20% as a whole with no outline, and an ink label with an arrow names it. Colour never carries the state alone: each view has an `aria-label` naming its lit muscles, and the chips beside it are labelled rows.
+
 ### Mood taxonomy
 
 Unchanged from v1: happy moss, calm `#C9743A`, sad ink-blue, anxious `#5C4A72`, angry `#7A2E1E`, steady `#B8860B`.
