@@ -28,26 +28,29 @@ export function MuscleLists({ rows, onFocusMuscle, onPressMuscle }: MuscleListsP
             </Text>
           ) : (
             <Stack wrap="wrap" gap="1.5">
-              {row.ids.map((id) => (
-                <ChipButton
-                  key={id}
-                  gap="1.5"
-                  color="ink"
-                  onFocus={() => onFocusMuscle?.(id)}
-                  onBlur={() => onFocusMuscle?.(null)}
-                  onMouseEnter={() => onFocusMuscle?.(id)}
-                  onMouseLeave={() => onFocusMuscle?.(null)}
-                  onClick={() => onPressMuscle?.(id)}
-                >
-                  <Dot
-                    size="2.5"
-                    color={`muscle.${row.state}`}
-                    border="1px solid"
-                    borderColor={`muscle.${row.state}Line`}
-                  />
-                  {nameOf(id)}
-                </ChipButton>
-              ))}
+              {row.ids.map((id) => {
+                const state = row.stateOf?.(id) ?? row.state;
+                return (
+                  <ChipButton
+                    key={id}
+                    gap="1.5"
+                    color="ink"
+                    onFocus={() => onFocusMuscle?.(id)}
+                    onBlur={() => onFocusMuscle?.(null)}
+                    onMouseEnter={() => onFocusMuscle?.(id)}
+                    onMouseLeave={() => onFocusMuscle?.(null)}
+                    onClick={() => onPressMuscle?.(id)}
+                  >
+                    <Dot
+                      size="2.5"
+                      color={`muscle.${state}`}
+                      border="1px solid"
+                      borderColor={`muscle.${state}Line`}
+                    />
+                    {nameOf(id)}
+                  </ChipButton>
+                );
+              })}
             </Stack>
           )}
         </div>

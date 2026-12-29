@@ -133,6 +133,8 @@ export interface MuscleRow {
   ids: MuscleId[];
   // Said in place of the chips when the row is empty; without it the row reads "None".
   empty?: string;
+  // Gives each chip its own colour, for a row that lists muscles in every state.
+  stateOf?: (id: MuscleId) => MuscleState;
 }
 
 const idsIn = (state: MuscleState, states: Record<MuscleId, MuscleState>): MuscleId[] =>
@@ -164,3 +166,14 @@ export const planRows = (muscles: PlanMuscle[]): MuscleRow[] => {
     },
   ];
 };
+
+export const MUSCLE_IDS: MuscleId[] = MUSCLES.map(({ id }) => id);
+
+// Tapping a muscle while editing: main, then helping, then none.
+export const nextState = (state: MuscleState): MuscleState =>
+  ({ rest: 'main', main: 'helps', helps: 'rest' })[state] as MuscleState;
+
+export const musclesOf = (states: Record<MuscleId, MuscleState>): ExerciseMuscles => ({
+  main: idsIn('main', states),
+  helps: idsIn('helps', states),
+});

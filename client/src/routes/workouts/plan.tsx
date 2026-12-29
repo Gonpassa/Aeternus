@@ -10,7 +10,7 @@ function WorkoutPlanPage() {
   const navigate = routeApi.useNavigate();
 
   return (
-    <PageContainer maxW="2xl" centered>
+    <PageContainer maxW="wide" centered>
       <PlanPage tab={tab} onTabChange={(next: PlanTab) => navigate({ search: { tab: next } })} />
     </PageContainer>
   );

@@ -33,6 +33,7 @@ describe('PlanPage', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Back and chest',
       'Legs',
+      'Muscles in your plan',
     ]);
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(screen.getByRole('textbox', { name: 'Name of Legs' })).toBeInTheDocument();
@@ -58,5 +59,14 @@ describe('PlanPage', () => {
       'Pull-up3×8–10Back and chest',
       'Squat5×5 · 200 lbNot in a routine',
     ]);
+  });
+
+  // Intent: AETE-65 spec 11 - on a phone the muscles card is at the bottom on both tabs.
+  it('ends both tabs with the muscles card', () => {
+    state.plan = plan;
+    const { rerender } = render(<PlanPage tab="routines" onTabChange={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Muscles in your plan' })).toBeInTheDocument();
+    rerender(<PlanPage tab="exercises" onTabChange={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Muscles in your plan' })).toBeInTheDocument();
   });
 });
