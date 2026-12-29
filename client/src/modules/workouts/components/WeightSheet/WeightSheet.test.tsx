@@ -16,6 +16,7 @@ const bench: Exercise = {
   weightIsEach: false,
   note: null,
   goesUpOnItsOwn: true,
+  muscles: null,
 };
 
 // Intent (AETE-60): a 5 lb stepper that takes typing, with the plan's weight beside it; an

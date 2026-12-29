@@ -12,6 +12,7 @@ export const exercise = (id: number, name: string, extra: Partial<Exercise> = {}
   weightIsEach: false,
   note: null,
   goesUpOnItsOwn: false,
+  muscles: null,
   ...extra,
 });
 

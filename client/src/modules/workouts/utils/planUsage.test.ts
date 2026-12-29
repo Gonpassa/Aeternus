@@ -14,6 +14,7 @@ const exercise = (id: number, name: string): Exercise => ({
   weightIsEach: false,
   note: null,
   goesUpOnItsOwn: false,
+  muscles: null,
 });
 
 const plan: WorkoutPlan = {
