@@ -97,6 +97,15 @@ describe('workouts routes (integration)', () => {
     expect(reset.body.plan.exercises[0].muscles).toBeNull();
   });
 
+  it('keeps the saved muscles when an edit leaves them out', async () => {
+    const created = await alice.post('/api/workouts/exercises').send(squat);
+    const id = created.body.plan.exercises[0].id;
+    const muscles = { main: ['quads'], helps: ['glutes'] };
+    await alice.patch(`/api/workouts/exercises/${id}`).send({ muscles });
+    const res = await alice.patch(`/api/workouts/exercises/${id}`).send({ sets: 3 });
+    expect(res.body.plan.exercises[0]).toMatchObject({ sets: 3, muscles });
+  });
+
   it('refuses muscles that are unknown or in both lists, and keeps the saved ones', async () => {
     const created = await alice.post('/api/workouts/exercises').send(squat);
     const id = created.body.plan.exercises[0].id;
