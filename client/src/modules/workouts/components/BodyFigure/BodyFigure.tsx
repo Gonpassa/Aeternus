@@ -133,7 +133,7 @@ export function BodyFigure({
   const second = spot ? describe?.(spot.id) : undefined;
 
   return (
-    <Stack ref={roomRef} width="100%" align="center">
+    <Stack ref={roomRef} width="100%" justify="center">
       <Stack
         ref={figureRef}
         direction="column"

@@ -120,8 +120,7 @@ describe('BodyFigure', () => {
     });
   });
 
-  // Intent: review finding figure-overflows-narrow-phones - on a 360 px phone the card gives
-  // the figure 254 px, which two 300 px views (282 px) would overflow.
+  // A 360 px phone's card gives the figure 254 px, which two 300 px views (282 px) would overflow.
   it('shrinks both views to fit a card narrower than they are', () => {
     const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(254);
     vi.stubGlobal(
