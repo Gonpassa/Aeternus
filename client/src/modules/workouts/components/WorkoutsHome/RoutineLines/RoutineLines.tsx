@@ -36,6 +36,7 @@ export function RoutineLines({ routine, exercises, columns }: RoutineLinesProps)
             py="2"
             borderTopWidth="1px"
             borderColor="line"
+            _first={{ borderTopWidth: '0', pt: '0' }}
           >
             <Text as="span" fontWeight="semibold">
               {exercise.name}

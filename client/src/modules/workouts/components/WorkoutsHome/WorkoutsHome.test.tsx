@@ -125,7 +125,7 @@ const desktopChoice = (resuming: boolean) =>
     choice: { routine: backAndChest, resuming, others: [legs2], start: vi.fn() },
   });
 
-// Intent: AETE-75 - from 1024 px the home page is two columns: the first routine's exercises in
+// Intent: from 1024 px the home page is two columns: the first routine's exercises in
 // rows, the other routines with their exercise names, and the muscles beside them.
 describe('WorkoutsHome on a desktop window', () => {
   it('lists the first routine exercise by exercise in columns from 1280 px', () => {
@@ -176,7 +176,11 @@ describe('WorkoutsHome on a desktop window', () => {
     expect(screen.getByRole('heading', { name: 'Muscles in Back and chest' })).toBeVisible();
     expect(screen.getByText('Main work')).toBeVisible();
     expect(screen.getByText('Helps')).toBeVisible();
-    expect(screen.getAllByRole('link', { name: 'Your plan' })).toHaveLength(1);
+    const links = screen.getAllByRole('link', { name: 'Your plan' });
+    expect(links).toHaveLength(1);
+    const inOrder = [...document.querySelectorAll('a, h2')];
+    const firstCard = screen.getByRole('heading', { name: 'Back and chest' });
+    expect(inOrder.indexOf(links[0] as HTMLElement)).toBeLessThan(inOrder.indexOf(firstCard));
     expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
   });
 

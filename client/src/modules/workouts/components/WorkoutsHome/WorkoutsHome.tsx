@@ -37,14 +37,7 @@ export function WorkoutsHome() {
   const exercises = plan?.exercises ?? [];
   const body = (
     <>
-      {desktop ? (
-        <Stack align="center" justify="space-between" wrap="wrap" gap="3" mb="4">
-          <Heading as="h1" variant="page">
-            Workouts
-          </Heading>
-          {plan && planLinks}
-        </Stack>
-      ) : (
+      {!desktop && (
         <Heading as="h1" variant="page" mb="4">
           Workouts
         </Heading>
@@ -144,6 +137,19 @@ export function WorkoutsHome() {
     );
   return (
     <PageContainer maxW="wide" centered>
+      <Stack
+        align="center"
+        justify="space-between"
+        gap="3"
+        mb="4"
+        maxW={{ lg: '972px', xl: '1012px' }}
+        mx="auto"
+      >
+        <Heading as="h1" variant="page">
+          Workouts
+        </Heading>
+        {plan && planLinks}
+      </Stack>
       <SideColumnLayout
         aside={plan && choice?.routine && <RoutineMuscles plan={plan} routine={choice.routine} />}
       >
