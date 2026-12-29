@@ -137,14 +137,7 @@ export function WorkoutsHome() {
     );
   return (
     <PageContainer maxW="wide" centered>
-      <Stack
-        align="center"
-        justify="space-between"
-        gap="3"
-        mb="4"
-        maxW={{ lg: '972px', xl: '1012px' }}
-        mx="auto"
-      >
+      <Stack align="center" justify="space-between" gap="3" mb="4">
         <Heading as="h1" variant="page">
           Workouts
         </Heading>
