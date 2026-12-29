@@ -215,6 +215,32 @@ describe('workout history routes (integration)', () => {
     expect(entries[0].weights).toEqual([200, 185]);
   });
 
+  // Intent (bug fix): past workouts read "undefined lb" on every line in a client opened before
+  // per-set weights, which the service worker keeps running until the app is closed. That client
+  // reads a weight on each history line and each weight-by-date entry.
+  it('keeps the weight a client from before per-set weights reads', async () => {
+    const plan = await loadPlan();
+    const routine = plan.routines[0] as { id: number };
+    const bench = named(plan, 'Bench press');
+    const created = await alice.post('/api/workouts/exercises').send({
+      name: 'Pull-up',
+      kind: 'reps',
+      sets: 1,
+      range: { min: 5, max: 8 },
+    });
+    const pullUp = (created.body.plan.exercises as Exercise[]).find(
+      (e) => e.name === 'Pull-up',
+    ) as Exercise;
+    await logSet('workout-older-1', routine.id, bench, 1, 5);
+    await logSet('workout-older-1', routine.id, pullUp, 1, 8);
+    await alice.post('/api/workouts/sessions/workout-older-1/finish').send({});
+
+    const lines = (await alice.get('/api/workouts/history')).body.workouts[0].lines;
+    expect(lines.map((line: { weight: number | null }) => line.weight)).toEqual([45, null]);
+    const entries = (await alice.get(`/api/workouts/exercises/${bench.id}/weights`)).body.entries;
+    expect(entries[0].weight).toBe(45);
+  });
+
   it('dates and orders a workout by when it began, not when it was finished', async () => {
     const plan = await loadPlan();
     const routine = plan.routines[0] as { id: number };

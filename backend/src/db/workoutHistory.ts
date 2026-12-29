@@ -58,6 +58,7 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
         line = {
           exerciseId: set.exerciseId,
           name: set.exerciseName,
+          weight: null,
           weightIsEach: weightIsEach ?? false,
           kind: kind ?? null,
           sets: [],
@@ -65,6 +66,7 @@ export const listWorkoutHistory = async (userId: number): Promise<WorkoutHistory
         };
         lines.push(line);
       }
+      if (line.weight === null && set.weight !== null) line.weight = Number(set.weight);
       line.sets.push({
         side: set.side,
         reps: set.reps as number,
@@ -121,6 +123,7 @@ export const listExerciseWeights = async (
       entries.push({
         clientId: row.clientId,
         startedAt: row.startedAt.toISOString(),
+        weight,
         weights: [weight],
       });
     } else if (!entry.weights.includes(weight)) {

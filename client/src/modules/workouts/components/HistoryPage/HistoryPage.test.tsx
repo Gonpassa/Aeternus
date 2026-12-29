@@ -21,6 +21,7 @@ const cards: WorkoutHistoryCard[] = [
       {
         exerciseId: 1,
         name: 'Bench press',
+        weight: 200,
         weightIsEach: false,
         kind: 'weight and reps',
         sets: [5, 5, 5, 5, 5].map((reps) => ({ side: 'both', reps, weight: 200 })),
@@ -28,6 +29,7 @@ const cards: WorkoutHistoryCard[] = [
       {
         exerciseId: 2,
         name: 'Copenhagen plank',
+        weight: null,
         weightIsEach: false,
         kind: 'hold',
         sets: [
@@ -45,6 +47,7 @@ const cards: WorkoutHistoryCard[] = [
       {
         exerciseId: 1,
         name: 'Bench press',
+        weight: 195,
         weightIsEach: false,
         kind: 'weight and reps',
         sets: [{ side: 'both', reps: 5, weight: 195 }],
@@ -133,6 +136,44 @@ describe('HistoryPage', () => {
     render(<HistoryPage />);
     expect(screen.getByText('Bench press')).toBeTruthy();
     expect(screen.getByText('200 lb 5 5 3, 185 lb 5 5')).toBeTruthy();
+  });
+
+  // Intent (bug fix): a line with no weight never reads "undefined". A server from before per-set
+  // weights, as after a rollback, answers with a weight on the line and none on its sets.
+  it('never writes undefined for a line whose sets carry no weight', () => {
+    mockHistory.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: [
+        {
+          clientId: 'workout-0005',
+          routineName: 'Back and chest',
+          startedAt: '2026-12-28T15:00:00.000Z',
+          lines: [
+            {
+              exerciseId: 1,
+              name: 'Bench press',
+              weight: 135,
+              weightIsEach: false,
+              kind: 'weight and reps',
+              sets: [5, 5, 5, 5, 5].map((reps) => ({ side: 'both', reps })),
+            },
+            {
+              exerciseId: 4,
+              name: 'Pull-up',
+              weight: null,
+              weightIsEach: false,
+              kind: 'reps',
+              sets: [8, 6, 5].map((reps) => ({ side: 'both', reps })),
+            },
+          ],
+        },
+      ],
+    });
+    render(<HistoryPage />);
+    expect(screen.queryByText(/undefined/)).toBeNull();
+    expect(screen.getByText('Bench press')).toBeTruthy();
+    expect(screen.getByText('Pull-up, bodyweight')).toBeTruthy();
   });
 
   it('with no finished workout says only that they will show here', () => {

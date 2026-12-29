@@ -1078,6 +1078,10 @@ export interface FinishWorkoutRequest {
 export interface WorkoutHistoryLine {
   exerciseId: number | null;
   name: string;
+  // The first logged set's weight, null for a hold or an Exercise with no weight. This client reads
+  // each set's; a client from before per-set weights reads this one, and the service worker keeps
+  // such a client running until the app is closed (docs/offline.md).
+  weight: number | null;
   // Dumbbells: the weight is per hand. False once the Exercise is deleted.
   weightIsEach: boolean;
   // Null once the Exercise is deleted; a `reps` line with no weight reads "bodyweight".
@@ -1104,6 +1108,8 @@ export interface WorkoutHistoryResponse {
 export interface ExerciseWeightEntry {
   clientId: string;
   startedAt: string;
+  // The day's first weight, for a client from before per-set weights, as on WorkoutHistoryLine.
+  weight: number;
   // Every weight of the day, in the order done.
   weights: number[];
 }
