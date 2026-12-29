@@ -3,11 +3,17 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import type { Routine } from '@nee3/shared-types';
+import { plan as testPlan } from '../testPlan.ts';
+import { breakpoints } from '../../../../styling/breakpoints.ts';
 
 const mockChoice = vi.fn();
+const mockMedia = vi.fn<(query: string) => boolean>();
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+}));
+vi.mock('../../../../styling/useMediaQuery.ts', () => ({
+  useMediaQuery: (query: string) => mockMedia(query),
 }));
 vi.mock('../../hooks/useWorkoutChoice.ts', () => ({ useWorkoutChoice: () => mockChoice() }));
 
@@ -20,6 +26,13 @@ const routine = (id: number, name: string): Routine => ({
 });
 const chest = routine(1, 'Chest day');
 const legs = routine(2, 'Leg day');
+
+const widths = (lg: boolean, xl: boolean) =>
+  mockMedia.mockImplementation((query) =>
+    query === breakpoints.from('xl') ? xl : query === breakpoints.from('lg') && lg,
+  );
+
+beforeEach(() => widths(false, false));
 
 const startRoutine = vi.fn();
 const run = vi.fn();
@@ -97,5 +110,94 @@ describe('WorkoutsHome with no routines', () => {
       .getAllByRole('link', { name: 'Your plan' })
       .forEach((link) => expect(link).toHaveAttribute('href', '/workouts/plan'));
     expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
+  });
+});
+
+const backAndChest = testPlan.routines[0] as Routine;
+const legs2 = testPlan.routines[1] as Routine;
+const desktopChoice = (resuming: boolean) =>
+  mockChoice.mockReturnValue({
+    loading: false,
+    plan: testPlan,
+    startRoutine,
+    openRoutine: resuming ? backAndChest : null,
+    replaceOpen: { run, reset, loading: false, failed: false },
+    choice: { routine: backAndChest, resuming, others: [legs2], start: vi.fn() },
+  });
+
+// Intent: AETE-75 - from 1024 px the home page is two columns: the first routine's exercises in
+// rows, the other routines with their exercise names, and the muscles beside them.
+describe('WorkoutsHome on a desktop window', () => {
+  it('lists the first routine exercise by exercise in columns from 1280 px', () => {
+    widths(true, true);
+    desktopChoice(false);
+    render(<WorkoutsHome />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Bench press200 lb5×5');
+    expect(rows[1]).toHaveTextContent('Pull-upbodyweight3×8–10');
+    expect(screen.queryByRole('link', { name: /Bench press/ })).not.toBeInTheDocument();
+  });
+
+  it('puts weight and sets on a second line from 1024 to 1279 px', () => {
+    widths(true, false);
+    desktopChoice(false);
+    render(<WorkoutsHome />);
+    expect(screen.getByText('200 lb · 5×5')).toBeVisible();
+    expect(screen.getByText('bodyweight · 3×8–10')).toBeVisible();
+  });
+
+  it('names the exercises of every other routine in one muted line, in turn order', () => {
+    widths(true, true);
+    const twoLifts: Routine = {
+      id: 12,
+      name: 'Pull',
+      slots: [
+        { id: 200, exerciseId: 3 },
+        { id: 201, exerciseId: 2 },
+      ],
+    };
+    mockChoice.mockReturnValue({
+      loading: false,
+      plan: { ...testPlan, routines: [backAndChest, twoLifts] },
+      startRoutine,
+      openRoutine: null,
+      replaceOpen: { run, reset, loading: false, failed: false },
+      choice: { routine: backAndChest, resuming: false, others: [twoLifts], start: vi.fn() },
+    });
+    render(<WorkoutsHome />);
+    expect(screen.getByText('Lat pulldown · Pull-up')).toBeVisible();
+  });
+
+  it('shows the muscles of the first routine and moves the plan links to the header', () => {
+    widths(true, true);
+    desktopChoice(true);
+    render(<WorkoutsHome />);
+    expect(screen.getByRole('heading', { name: 'Muscles in Back and chest' })).toBeVisible();
+    expect(screen.getByText('Main work')).toBeVisible();
+    expect(screen.getByText('Helps')).toBeVisible();
+    expect(screen.getAllByRole('link', { name: 'Your plan' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+  });
+
+  it('keeps the phone layout under 1024 px', () => {
+    desktopChoice(false);
+    render(<WorkoutsHome />);
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Muscles in/ })).not.toBeInTheDocument();
+  });
+
+  it('has no muscles column without routines', () => {
+    widths(true, true);
+    mockChoice.mockReturnValue({
+      loading: false,
+      plan: testPlan,
+      startRoutine,
+      openRoutine: null,
+      replaceOpen: { run, reset, loading: false, failed: false },
+      choice: null,
+    });
+    render(<WorkoutsHome />);
+    expect(screen.queryByRole('heading', { name: /Muscles in/ })).not.toBeInTheDocument();
   });
 });
