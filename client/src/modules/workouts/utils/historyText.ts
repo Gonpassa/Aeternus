@@ -1,16 +1,18 @@
 import type { ExerciseKind, WorkoutHistoryLine } from '@nee3/shared-types';
 
 // The reps of each set as a card line reads them: "5 5 5 5 5", or for a one-side exercise
-// "L 30 32 · R 31 33 34". A hold's numbers are seconds.
-export const repsText = (sets: WorkoutHistoryLine['sets']): string => {
+// "L 30 32 · R 31 33 34". A hold's numbers are seconds; the desktop rows pass ' s', which ends each side's seconds.
+export const repsText = (sets: WorkoutHistoryLine['sets'], unit = ''): string => {
   const group = (side: 'left' | 'right') =>
     sets.filter((set) => set.side === side).map((set) => set.reps);
   const both = sets.filter((set) => set.side === 'both').map((set) => set.reps);
   const halves = (['left', 'right'] as const)
     .map((side) => ({ side, reps: group(side) }))
     .filter(({ reps }) => reps.length > 0)
-    .map(({ side, reps }) => `${side === 'left' ? 'L' : 'R'} ${reps.join(' ')}`);
-  return [both.join(' '), ...halves].filter((part) => part !== '').join(' · ');
+    .map(({ side, reps }) => `${side === 'left' ? 'L' : 'R'} ${reps.join(' ')}${unit}`);
+  return [both.length > 0 ? `${both.join(' ')}${unit}` : '', ...halves]
+    .filter((part) => part !== '')
+    .join(' · ');
 };
 
 // A line's sets split by the weight each was done at, in the order the weights first appear. A
