@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import type { Exercise, WorkoutSide } from '@nee3/shared-types';
+import type { Exercise, WorkoutPlan, WorkoutSide } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
 import { LoadingGate } from '../../../../atoms/LoadingGate/LoadingGate.tsx';
 import { PageContainer } from '../../../../atoms/PageContainer/PageContainer.tsx';
+import { SideColumnLayout } from '../../../../atoms/SideColumnLayout/SideColumnLayout.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import {
@@ -16,6 +17,8 @@ import {
   useFinishWorkout,
   useWorkoutSummary,
 } from '../../api/logHooks.ts';
+import { breakpoints } from '../../../../styling/breakpoints.ts';
+import { useMediaQuery } from '../../../../styling/useMediaQuery.ts';
 import { useWorkoutPlan } from '../../api/workoutHooks.ts';
 import { useNow } from '../../hooks/useNow.ts';
 import { useActiveWorkout, writeActive } from '../../utils/activeWorkoutStore.ts';
@@ -39,6 +42,7 @@ import { RestBar } from '../RestBar/RestBar.tsx';
 import { SetSheet } from '../SetSheet/SetSheet.tsx';
 import { SwapSheet } from '../SwapSheet/SwapSheet.tsx';
 import { WeightSheet } from '../WeightSheet/WeightSheet.tsx';
+import { WorkoutMuscles } from '../WorkoutMuscles/WorkoutMuscles.tsx';
 
 // The workout screen: the routine's name, then its exercise cards in plan order with no
 // headings. Every logged set is written to the outbox before anything else, then sent.
@@ -61,6 +65,7 @@ export function WorkoutScreen() {
   const summary = useWorkoutSummary(active?.clientId ?? '', finishing && Boolean(active));
   const queryClient = useQueryClient();
   const typedWeights = usePendingWeights();
+  const wide = useMediaQuery(breakpoints.from('lg'));
 
   useEffect(() => {
     if (!active) navigate({ to: '/workouts' });
@@ -112,56 +117,96 @@ export function WorkoutScreen() {
   const offline = finishing && summary.isError && !answeredError;
   const failed = finishing && summary.isError && answeredError;
 
+  const close = () => update(active.hold ? cancelHold(active) : endRest(active));
+  const timing = Boolean(active.hold ?? active.rest);
+
+  const header = (
+    <>
+      <Stack justify="space-between" align="center">
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/workouts">‹ Workouts</Link>
+        </Button>
+        <Button size="sm" onClick={() => setFinishing(true)}>
+          Finish
+        </Button>
+      </Stack>
+      <Heading as="h1" variant="page">
+        {active.routineName}
+      </Heading>
+    </>
+  );
+
+  const cards = (
+    <>
+      {active.cards.map((card) => {
+        const exercise = byId.get(card.exerciseId);
+        if (!exercise) return null;
+        return (
+          <ExerciseCard
+            key={card.slotId}
+            exercise={exercise}
+            active={active}
+            now={now}
+            onTap={(setNumber, side) => tap(exercise, setNumber, side)}
+            onEditSet={(setNumber, side) =>
+              setEditingSet({ exerciseId: exercise.id, setNumber, side })
+            }
+            onEditWeight={() => setWeighing(exercise.id)}
+            onSwap={() => setSwapping(card.slotId)}
+            onSaveWeight={(weight) => {
+              enqueueWeight(exercise.id, weight);
+              flushWorkoutWeights(queryClient);
+            }}
+          />
+        );
+      })}
+      {active.cards.length === 0 && <Text variant="muted">This routine has no exercises.</Text>}
+    </>
+  );
+
+  // The figure shows the exercises on today's cards, so a swap changes it and a logged set does not.
+  const todaysRoutine: WorkoutPlan = {
+    exercises: library,
+    routines: [
+      {
+        id: active.routineId,
+        name: active.routineName,
+        slots: active.cards.map((card) => ({ id: card.slotId, exerciseId: card.exerciseId })),
+      },
+    ],
+  };
+
+  const aside = (
+    <Stack direction="column" gap="4">
+      <WorkoutMuscles plan={todaysRoutine} figureHeight={280} />
+      {timing && <RestBar active={active} now={now} holdLabel={holdLabel} onClose={close} card />}
+    </Stack>
+  );
+
   return (
-    <PageContainer maxW="sm" centered>
+    <PageContainer maxW={wide ? 'wide' : 'sm'} centered>
       {plan.isPending ? (
         <LoadingGate />
       ) : (
         <>
-          <Stack direction="column" gap="4" pb="28">
-            <Stack justify="space-between" align="center">
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/workouts">‹ Workouts</Link>
-              </Button>
-              <Button size="sm" onClick={() => setFinishing(true)}>
-                Finish
-              </Button>
+          {wide ? (
+            <>
+              <Stack direction="column" gap="4" mb="4">
+                {header}
+              </Stack>
+              <SideColumnLayout aside={aside}>
+                <Stack direction="column" gap="4" pb="8">
+                  {cards}
+                </Stack>
+              </SideColumnLayout>
+            </>
+          ) : (
+            <Stack direction="column" gap="4" pb="28">
+              {header}
+              {cards}
             </Stack>
-            <Heading as="h1" variant="page">
-              {active.routineName}
-            </Heading>
-            {active.cards.map((card) => {
-              const exercise = byId.get(card.exerciseId);
-              if (!exercise) return null;
-              return (
-                <ExerciseCard
-                  key={card.slotId}
-                  exercise={exercise}
-                  active={active}
-                  now={now}
-                  onTap={(setNumber, side) => tap(exercise, setNumber, side)}
-                  onEditSet={(setNumber, side) =>
-                    setEditingSet({ exerciseId: exercise.id, setNumber, side })
-                  }
-                  onEditWeight={() => setWeighing(exercise.id)}
-                  onSwap={() => setSwapping(card.slotId)}
-                  onSaveWeight={(weight) => {
-                    enqueueWeight(exercise.id, weight);
-                    flushWorkoutWeights(queryClient);
-                  }}
-                />
-              );
-            })}
-            {active.cards.length === 0 && (
-              <Text variant="muted">This routine has no exercises.</Text>
-            )}
-          </Stack>
-          <RestBar
-            active={active}
-            now={now}
-            holdLabel={holdLabel}
-            onClose={() => update(active.hold ? cancelHold(active) : endRest(active))}
-          />
+          )}
+          {!wide && <RestBar active={active} now={now} holdLabel={holdLabel} onClose={close} />}
           {swapped && swappedExercise && plan.data && (
             <SwapSheet
               current={swappedExercise}
