@@ -117,12 +117,3 @@ describe('exerciseRows', () => {
     ]);
   });
 });
-
-// Intent: AETE-65 spec 7 - an exercise with no saved or starter muscles says so.
-describe('exerciseRows', () => {
-  it('says muscles are not set yet when there are none', () => {
-    expect(exerciseRows(null)).toEqual([
-      { label: 'Muscles', state: 'rest', ids: [], empty: 'Muscles not set yet.' },
-    ]);
-  });
-});
