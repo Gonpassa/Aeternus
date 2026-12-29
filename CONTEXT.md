@@ -239,7 +239,7 @@ _Avoid_: Workout (that is one performed session), day, program, split
 A place in a Routine, holding one Exercise. A slot never takes turns among several: to do another lift on the day, the user changes it during the workout.
 
 **Plan**:
-Every Exercise and Routine the user has. Edited on the plan page, which adds, removes, renames and orders Routines and Slots, and adds Exercises. Replace changes the Exercise a Slot holds in place and keeps the replaced one in the library. An Exercise's own page edits its sets, range, weight, note and whether it goes up on its own, and says where it is used. A **plan file** (JSON, a list of Routines whose Slots each hold an Exercise) can be loaded once into an empty Plan; it is read in the browser and never kept in the repository.
+Every Exercise and Routine the user has. Edited on the plan page, which adds, removes, renames and orders Routines and Slots, and adds Exercises. Replace changes the Exercise a Slot holds in place and keeps the replaced one in the library. An Exercise's own page edits its sets, range, weight, note and whether it goes up on its own, says where it is used, and shows a Muscles card with the body figure, where Change muscles edits the Exercise's Main and Helping muscles. The plan page shows a Muscles card for the whole Plan or one Routine. A **plan file** (JSON, a list of Routines whose Slots each hold an Exercise) can be loaded once into an empty Plan; it is read in the browser and never kept in the repository.
 
 **Workout**:
 One performed session of a Routine, started with Start and ended with Finish. Left open, it shows Resume on the Workouts page and the home card. It is not a Routine (the plan) and never a Tracker reading.

@@ -119,4 +119,24 @@ describe('BodyFigure', () => {
       unmount();
     });
   });
+
+  // A 360 px phone's card gives the figure 254 px, which two 300 px views (282 px) would overflow.
+  it('shrinks both views to fit a card narrower than they are', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(254);
+    vi.stubGlobal(
+      'ResizeObserver',
+      // `new ResizeObserver()` needs a function; an arrow cannot be constructed.
+      // eslint-disable-next-line prefer-arrow-callback
+      vi.fn(function observer(onResize: () => void) {
+        return { observe: () => onResize(), disconnect: vi.fn() };
+      }),
+    );
+    const { container } = render(<BodyFigure states={bench} height={300} />);
+    // (254 - 4 gap) / 2 = 125 px wide each; 125 / (644 / 1395) rounds down to 270 px tall.
+    container
+      .querySelectorAll('svg')
+      .forEach((svg) => expect(svg).toHaveAttribute('height', '270px'));
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  });
 });

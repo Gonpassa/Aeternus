@@ -30,6 +30,10 @@ export const viewSize = (height: number): { width: number; height: number } => (
   height,
 });
 
+// The tallest view, up to `height`, whose two views and gap fit in `room` pixels.
+export const fitHeight = (room: number, height: number): number =>
+  Math.min(height, Math.floor((room - VIEW_GAP) / 2 / VIEW_ASPECT));
+
 // Where a path's centre sits in the figure, in pixels from its top left, with the front view
 // on the left and the back view beside it.
 export const anchorOf = (

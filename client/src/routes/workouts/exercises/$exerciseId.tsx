@@ -10,7 +10,7 @@ function ExercisePage() {
   const { routine } = routeApi.useSearch();
 
   return (
-    <PageContainer maxW="2xl" centered>
+    <PageContainer maxW="wide" centered>
       <ExerciseDetail exerciseId={Number(exerciseId)} routineId={routine} />
     </PageContainer>
   );

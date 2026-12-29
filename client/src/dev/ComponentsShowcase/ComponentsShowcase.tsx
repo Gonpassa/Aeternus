@@ -24,6 +24,7 @@ import { ChipButtonDemo } from './ChipButtonDemo.tsx';
 import { MenuDemo } from './MenuDemo.tsx';
 import { SubCardDemo } from './SubCardDemo.tsx';
 import { CardDemo } from './CardDemo.tsx';
+import { SideColumnLayoutDemo } from './SideColumnLayoutDemo.tsx';
 import { CalendarDemo } from './CalendarDemo.tsx';
 import { DialogDemo } from './DialogDemo.tsx';
 import { VisuallyHiddenDemo } from './VisuallyHiddenDemo.tsx';
@@ -70,6 +71,7 @@ export function ComponentsShowcase() {
       <MenuDemo />
       <SubCardDemo />
       <CardDemo />
+      <SideColumnLayoutDemo />
       <CalendarDemo />
       <DialogDemo />
       <VisuallyHiddenDemo />

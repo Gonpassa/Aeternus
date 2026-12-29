@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { plan } from '../testPlan.ts';
@@ -33,6 +33,7 @@ describe('PlanPage', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Back and chest',
       'Legs',
+      'Muscles in your plan',
     ]);
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(screen.getByRole('textbox', { name: 'Name of Legs' })).toBeInTheDocument();
@@ -58,5 +59,18 @@ describe('PlanPage', () => {
       'Pull-up3×8–10Back and chest',
       'Squat5×5 · 200 lbNot in a routine',
     ]);
+  });
+
+  // Intent: AETE-65 spec 11 - on a phone the muscles card is at the bottom on both tabs.
+  it('ends both tabs with the muscles card', () => {
+    state.plan = plan;
+    const { container, rerender } = render(<PlanPage tab="routines" onTabChange={vi.fn()} />);
+    // The page is one column; its last block is the card.
+    const last = () =>
+      container.querySelector('h1')!.parentElement!.parentElement!.lastElementChild;
+    const heading = { name: 'Muscles in your plan' };
+    expect(within(last() as HTMLElement).getByRole('heading', heading)).toBeInTheDocument();
+    rerender(<PlanPage tab="exercises" onTabChange={vi.fn()} />);
+    expect(within(last() as HTMLElement).getByRole('heading', heading)).toBeInTheDocument();
   });
 });
