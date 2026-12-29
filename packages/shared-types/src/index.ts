@@ -912,6 +912,37 @@ export interface ExerciseRange {
   max: number;
 }
 
+export const MUSCLES = [
+  { id: 'traps', name: 'Traps' },
+  { id: 'chest', name: 'Chest' },
+  { id: 'front-shoulders', name: 'Front shoulders' },
+  { id: 'side-shoulders', name: 'Side shoulders' },
+  { id: 'rear-shoulders', name: 'Rear shoulders' },
+  { id: 'biceps', name: 'Biceps' },
+  { id: 'triceps', name: 'Triceps' },
+  { id: 'forearms', name: 'Forearms' },
+  { id: 'upper-back', name: 'Upper back' },
+  { id: 'lats', name: 'Lats' },
+  { id: 'abs', name: 'Abs' },
+  { id: 'obliques', name: 'Obliques' },
+  { id: 'lower-back', name: 'Lower back' },
+  { id: 'hip-flexors', name: 'Hip flexors' },
+  { id: 'glutes', name: 'Glutes' },
+  { id: 'abductors', name: 'Abductors', hint: 'outer hip' },
+  { id: 'adductors', name: 'Adductors', hint: 'inner thigh' },
+  { id: 'quads', name: 'Quads' },
+  { id: 'hamstrings', name: 'Hamstrings' },
+  { id: 'calves', name: 'Calves' },
+] as const;
+
+export type MuscleId = (typeof MUSCLES)[number]['id'];
+
+// The muscles an Exercise works hardest, and the ones that only help (CONTEXT.md, Workouts).
+export interface ExerciseMuscles {
+  main: MuscleId[];
+  helps: MuscleId[];
+}
+
 export interface Exercise {
   id: number;
   name: string;
@@ -928,6 +959,8 @@ export interface Exercise {
   weightIsEach: boolean;
   note: string | null;
   goesUpOnItsOwn: boolean;
+  // Null until set; the client then falls back to its starter list by name.
+  muscles: ExerciseMuscles | null;
 }
 
 export interface ExerciseInput {
@@ -941,6 +974,7 @@ export interface ExerciseInput {
   weightIsEach?: boolean;
   note?: string | null;
   goesUpOnItsOwn?: boolean;
+  muscles?: ExerciseMuscles | null;
 }
 
 export type UpdateExerciseRequest = Partial<ExerciseInput>;

@@ -85,6 +85,34 @@ describe('workouts routes (integration)', () => {
     });
   });
 
+  it('saves muscles on an exercise, reads them back and resets them with null', async () => {
+    const created = await alice.post('/api/workouts/exercises').send(squat);
+    expect(created.body.plan.exercises[0].muscles).toBeNull();
+    const id = created.body.plan.exercises[0].id;
+    const muscles = { main: ['quads', 'glutes'], helps: ['adductors'] };
+    const saved = await alice.patch(`/api/workouts/exercises/${id}`).send({ muscles });
+    expect(saved.status).toBe(200);
+    expect(saved.body.plan.exercises[0].muscles).toEqual(muscles);
+    const reset = await alice.patch(`/api/workouts/exercises/${id}`).send({ muscles: null });
+    expect(reset.body.plan.exercises[0].muscles).toBeNull();
+  });
+
+  it('refuses muscles that are unknown or in both lists, and keeps the saved ones', async () => {
+    const created = await alice.post('/api/workouts/exercises').send(squat);
+    const id = created.body.plan.exercises[0].id;
+    const muscles = { main: ['quads'], helps: [] };
+    await alice.patch(`/api/workouts/exercises/${id}`).send({ muscles });
+    const unknown = await alice
+      .patch(`/api/workouts/exercises/${id}`)
+      .send({ muscles: { main: ['pecs'], helps: [] } });
+    const both = await alice
+      .patch(`/api/workouts/exercises/${id}`)
+      .send({ muscles: { main: ['quads'], helps: ['quads'] } });
+    expect([unknown.status, both.status]).toEqual([400, 400]);
+    const plan = await alice.get('/api/workouts/plan');
+    expect(plan.body.plan.exercises[0].muscles).toEqual(muscles);
+  });
+
   it('refuses to turn on one side at a time without right-side sets', async () => {
     const created = await alice.post('/api/workouts/exercises').send(squat);
     const id = created.body.plan.exercises[0].id;
