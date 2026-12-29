@@ -65,4 +65,23 @@ describe('RestBar', () => {
     );
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
   });
+
+  // Intent: AETE-66 - on a desktop the timer is a card under the figure, with the same words,
+  // colours and X, and never pinned over the sidebar.
+  it('keeps its words, colour and X as a card in the page flow', async () => {
+    const onClose = vi.fn();
+    render(<RestBar active={workout({})} now={after(180)} holdLabel="" onClose={onClose} card />);
+    const timer = screen.getByRole('timer');
+    expect(timer).toHaveAttribute('data-state', 'rest-done');
+    expect(timer).toHaveTextContent('Rest · Bench press · set 1 · 5 reps');
+    expect(screen.getByText('3:00')).toBeInTheDocument();
+    expect(getComputedStyle(timer).position).not.toBe('fixed');
+    await userEvent.click(screen.getByRole('button', { name: 'End rest' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays pinned to the bottom as a bar', () => {
+    render(<RestBar active={workout({})} now={after(5)} holdLabel="" onClose={vi.fn()} />);
+    expect(getComputedStyle(screen.getByRole('timer')).position).toBe('fixed');
+  });
 });
