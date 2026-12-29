@@ -24,6 +24,7 @@ const exercise = (overrides: Partial<Exercise>): Exercise => ({
   weightIsEach: false,
   note: null,
   goesUpOnItsOwn: true,
+  muscles: null,
   ...overrides,
 });
 

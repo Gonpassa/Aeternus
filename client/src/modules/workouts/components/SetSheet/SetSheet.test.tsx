@@ -16,6 +16,7 @@ const bench: Exercise = {
   weightIsEach: false,
   note: null,
   goesUpOnItsOwn: true,
+  muscles: null,
 };
 
 const open = (exercise: Exercise, onSave = vi.fn(), onClear = vi.fn()) =>

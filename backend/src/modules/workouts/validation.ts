@@ -1,8 +1,11 @@
 import {
   EXERCISE_KINDS,
+  MUSCLES,
   WORKOUT_SIDES,
   type ExerciseInput,
   type ExerciseKind,
+  type ExerciseMuscles,
+  type MuscleId,
   type ExerciseRange,
   type PlanFile,
   type PlanFileExercise,
@@ -39,11 +42,37 @@ export const parseRangeText = (text: unknown): ExerciseRange | null => {
 // Only a lift with a weight keeps one; a bodyweight or timed exercise has none to ask for.
 const hasWeight = (kind: ExerciseKind): boolean => kind === 'weight and reps';
 
+const MUSCLE_IDS: readonly string[] = MUSCLES.map((muscle) => muscle.id);
+
+const parseMuscleList = (raw: unknown): Parsed<MuscleId[]> => {
+  if (!Array.isArray(raw) || !raw.every((id) => typeof id === 'string' && MUSCLE_IDS.includes(id))) {
+    return fail('Muscles must be a list of known muscle ids.');
+  }
+  if (new Set(raw).size !== raw.length) return fail('A muscle can be listed only once.');
+  return { ok: true, value: raw as MuscleId[] };
+};
+
+// Null is "not set": the client then uses its starter list for the name.
+export const parseMuscles = (raw: unknown): Parsed<ExerciseMuscles | null> => {
+  if (raw === undefined || raw === null) return { ok: true, value: null };
+  if (!isObject(raw)) return fail('Muscles must be an object with main and helps lists.');
+  const main = parseMuscleList(raw.main);
+  if (!main.ok) return main;
+  const helps = parseMuscleList(raw.helps);
+  if (!helps.ok) return helps;
+  if (main.value.some((id) => helps.value.includes(id))) {
+    return fail('A muscle cannot be both main and helping.');
+  }
+  return { ok: true, value: { main: main.value, helps: helps.value } };
+};
+
 // The whole of an Exercise is validated each time, so a PATCH merges onto the stored row first
 // and a half-edited Exercise (one-sided with no right sets) cannot be stored.
 export const parseExerciseInput = (raw: unknown): Parsed<Required<ExerciseInput>> => {
   if (!isObject(raw)) return fail('An exercise must be an object.');
   const { name, kind, sets, setsRight, oneSideAtATime, range, weight, weightIsEach, note } = raw;
+  const muscles = parseMuscles(raw.muscles);
+  if (!muscles.ok) return muscles;
   if (typeof name !== 'string' || collapse(name) === '' || collapse(name).length > MAX_NAME) {
     return fail('An exercise needs a name of up to 120 characters.');
   }
@@ -93,6 +122,7 @@ export const parseExerciseInput = (raw: unknown): Parsed<Required<ExerciseInput>
       weightIsEach: hasWeight(exerciseKind) && weightIsEach === true,
       note: noteText,
       goesUpOnItsOwn: hasWeight(exerciseKind) && raw.goesUpOnItsOwn === true,
+      muscles: muscles.value,
     },
   };
 };

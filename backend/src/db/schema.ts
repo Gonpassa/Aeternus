@@ -799,6 +799,9 @@ export const exercises = pgTable(
     weightIsEach: boolean('weight_is_each').notNull().default(false),
     note: text('note'),
     goesUpOnItsOwn: boolean('goes_up_on_its_own').notNull().default(false),
+    // Both null until the muscles are set on the Exercise; the client's starter list fills in.
+    musclesMain: text('muscles_main').array(),
+    musclesHelping: text('muscles_helping').array(),
     // Finished workouts in a row where a lift that goes up on its own had a set below the top
     // of its range; the third takes 10% off the weight and starts the count again.
     shortWorkoutsInARow: integer('short_workouts_in_a_row').notNull().default(0),

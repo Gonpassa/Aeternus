@@ -23,6 +23,8 @@ const exerciseValues = (userId: number, input: Required<ExerciseInput>) => ({
   weightIsEach: input.weightIsEach,
   note: input.note,
   goesUpOnItsOwn: input.goesUpOnItsOwn,
+  musclesMain: input.muscles === null ? null : input.muscles.main,
+  musclesHelping: input.muscles === null ? null : input.muscles.helps,
 });
 
 export const listExercises = (userId: number): Promise<ExerciseRow[]> =>

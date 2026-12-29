@@ -39,8 +39,30 @@ describe('parseExerciseInput', () => {
         weightIsEach: false,
         note: null,
         goesUpOnItsOwn: false,
+        muscles: null,
       },
     });
+  });
+
+  // AETE-65 spec 7: the PATCH accepts known ids, none repeated, none in both lists.
+  it('keeps muscles that are known, distinct and in one list only', () => {
+    const muscles = { main: ['chest'], helps: ['front-shoulders', 'triceps'] };
+    expect(parseExerciseInput({ ...squat, muscles })).toMatchObject({ ok: true, value: { muscles } });
+    expect(parseExerciseInput({ ...squat, muscles: null })).toMatchObject({
+      ok: true,
+      value: { muscles: null },
+    });
+  });
+
+  it.each([
+    ['an unknown id', { main: ['pecs'], helps: [] }],
+    ['a repeat in one list', { main: ['chest', 'chest'], helps: [] }],
+    ['an id in both lists', { main: ['chest'], helps: ['chest'] }],
+    ['a missing list', { main: ['chest'] }],
+    ['a list that is not a list', { main: 'chest', helps: [] }],
+    ['not an object', 'chest'],
+  ])('refuses muscles with %s', (_what, muscles) => {
+    expect(parseExerciseInput({ ...squat, muscles }).ok).toBe(false);
   });
 
   it('wants right-side sets exactly when done one side at a time', () => {

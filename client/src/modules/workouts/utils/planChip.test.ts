@@ -14,6 +14,7 @@ const bench: Exercise = {
   weightIsEach: false,
   note: null,
   goesUpOnItsOwn: true,
+  muscles: null,
 };
 
 // The chip on a plan row, as the workout screen writes it.

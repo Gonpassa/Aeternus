@@ -154,6 +154,18 @@ const config = defineConfig({
         moodAngry: { value: '#7A2E1E' },
         moodCalm: { value: '#C9743A' },
         moodSteady: { value: '#B8860B' },
+        // The body figure: main work, helping work, an unworked muscle and the skin around
+        // them, each with the line that draws it. Rust stays for errors.
+        muscle: {
+          main: { value: '#C4473A' },
+          mainLine: { value: '#A63A2F' },
+          helps: { value: '#EDB9AF' },
+          helpsLine: { value: '#D79A8F' },
+          rest: { value: '#E6DFD2' },
+          restLine: { value: '#CEC4B4' },
+          skin: { value: '#F4F0EA' },
+          skinLine: { value: '#D8CFC1' },
+        },
       },
       fonts: {
         heading: { value: "'Fraunces', ui-serif, serif" },

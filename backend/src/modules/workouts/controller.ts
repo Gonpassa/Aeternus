@@ -1,5 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
-import type { ApiErrorResponse, Exercise, Routine, WorkoutPlanResponse } from '@nee3/shared-types';
+import type {
+  ApiErrorResponse,
+  Exercise,
+  MuscleId,
+  Routine,
+  WorkoutPlanResponse,
+} from '@nee3/shared-types';
 import {
   countRoutines,
   createExercise as createExerciseRecord,
@@ -55,6 +61,10 @@ export const serializeExercise = (row: ExerciseRow): Exercise => ({
   weightIsEach: row.weightIsEach,
   note: row.note,
   goesUpOnItsOwn: row.goesUpOnItsOwn,
+  muscles:
+    row.musclesMain === null || row.musclesHelping === null
+      ? null
+      : { main: row.musclesMain as MuscleId[], helps: row.musclesHelping as MuscleId[] },
 });
 
 const loadPlan = async (userId: number): Promise<WorkoutPlanResponse> => {

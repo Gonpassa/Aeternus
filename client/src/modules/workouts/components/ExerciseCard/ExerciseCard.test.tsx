@@ -17,6 +17,7 @@ const bench: Exercise = {
   weightIsEach: false,
   note: null,
   goesUpOnItsOwn: true,
+  muscles: null,
 };
 
 const active = (sets: ActiveWorkout['sets']): ActiveWorkout => ({
