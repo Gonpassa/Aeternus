@@ -217,7 +217,7 @@ _Avoid_: Abandoned, failed, dropped, cancelled
 Lifting logged on a phone in the gym, in the manner of StrongLifts 5x5. Workouts covers the plan (what the user lifts and in what order) and logging a workout against it. Workouts reads no other module's data. An Exercise's kind is made from the **Tracker** field kinds (ADR 0020), so the building blocks are shared, but a set or a plan is never a Tracker reading: nothing here is written to a Goal.
 
 **Exercise**:
-One lift or hold in the user's library, kept once however many Routines use it. Has a name and a **kind** - weight and reps, reps only, or a hold - a number of sets (or left and right sets), a **range** of reps or seconds, a weight in lb (null is asked the first time it is done), an **each** flag for dumbbells (the weight is per hand), a note, and whether it **goes up on its own**. A weight is a number in lb, reps a count, a hold a duration, and one side at a time a pair.
+One lift or hold in the user's library, kept once however many Routines use it. Has a name and a **kind** - weight and reps, reps only, or a hold - a number of sets (or left and right sets), a **range** of reps or seconds, a weight in lb (null is asked the first time it is done), an **each** flag for dumbbells (the weight is per hand), a note, whether it **goes up on its own**, and the **Muscles** it works (main and helping, null until set; a starter list of common lifts fills in by name). A weight is a number in lb, reps a count, a hold a duration, and one side at a time a pair.
 _Avoid_: Movement, lift (a hold is not a lift), template
 
 **One side at a time**:

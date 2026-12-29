@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { MUSCLES, type MuscleId } from '@nee3/shared-types';
 import { statesOf } from '../../utils/muscles.ts';
 import { BodyFigure } from './BodyFigure.tsx';
-import { VIEW_GAP, viewSize } from './BodyFigure.utils.ts';
 
 const bench = statesOf({ main: ['chest'], helps: ['front-shoulders', 'triceps'] });
 const paths = (container: HTMLElement, id: MuscleId) =>
@@ -59,10 +58,14 @@ describe('BodyFigure', () => {
     await userEvent.hover(first!);
     expect(screen.getByRole('tooltip')).toHaveTextContent('Adductors · inner thigh');
     expect(screen.getByRole('tooltip')).toHaveTextContent('Main in Copenhagen plank');
-    paths(container, 'adductors').forEach((path) =>
-      expect(path).toHaveAttribute('data-hot', 'true'),
-    );
+    paths(container, 'adductors').forEach((path) => {
+      expect(path).toHaveAttribute('data-hot', 'true');
+      expect(path.getAttribute('style')).toContain(
+        'color-mix(in srgb, var(--chakra-colors-muscle-main) 80%, black)',
+      );
+    });
     expect(paths(container, 'quads')[0]).not.toHaveAttribute('data-hot');
+    expect(paths(container, 'quads')[0]!.getAttribute('style')).not.toContain('color-mix');
     await userEvent.unhover(first!);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
@@ -107,7 +110,13 @@ describe('BodyFigure', () => {
   // AETE-66's workout page keeps the figure in a 300 px column.
   it('fits a 300 px column at the heights the pages use', () => {
     [280, 300].forEach((height) => {
-      expect(viewSize(height).width * 2 + VIEW_GAP).toBeLessThanOrEqual(300);
+      const { container, unmount } = render(<BodyFigure states={bench} height={height} />);
+      const widths = Array.from(container.querySelectorAll('svg')).map((svg) =>
+        Number(svg.getAttribute('width')?.replace('px', '')),
+      );
+      expect(widths).toHaveLength(2);
+      expect(widths[0]! + widths[1]! + 4).toBeLessThanOrEqual(300);
+      unmount();
     });
   });
 });

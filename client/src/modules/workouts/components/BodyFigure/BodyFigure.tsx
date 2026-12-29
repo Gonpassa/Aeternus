@@ -1,22 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { MUSCLES, type MuscleId } from '@nee3/shared-types';
+import type { MuscleId } from '@nee3/shared-types';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
-import type { MuscleState } from '../../utils/muscles.ts';
+import { hintOf, nameOf, type MuscleState } from '../../utils/muscles.ts';
 import { BODY_OUTLINE, BODY_VIEWBOX, MUSCLE_PATHS, type BodyView } from './bodyPaths.ts';
 import { VIEW_GAP, anchorOf, viewSize } from './BodyFigure.utils.ts';
 
 const VIEWS: BodyView[] = ['front', 'back'];
 const LABEL_GAP = 12;
+// The phone's sticky header (MobileNav, 4rem) covers the top of the window, so a label that
+// would reach it flips below the muscle.
+const HEADER_HEIGHT = 64;
 
 // The figure's colours are theme tokens (muscle.main, muscle.mainLine, ...); an SVG path takes
 // them as CSS variables.
+// WebKit ignores CSS filters on SVG, so the muscle under the pointer is drawn 20% darker by
+// mixing its colour with black, which every engine draws.
+const darker = (value: string): string => `color-mix(in srgb, ${value} 80%, black)`;
+
 const color = (token: string): string =>
   `var(--chakra-colors-muscle-${token.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})`;
-
-const nameOf = (id: MuscleId): string => MUSCLES.find((muscle) => muscle.id === id)?.name ?? id;
-const hintOf = (id: MuscleId): string | undefined =>
-  (MUSCLES.find((muscle) => muscle.id === id) as { hint?: string } | undefined)?.hint;
 
 interface Spot {
   id: MuscleId;
@@ -105,7 +108,7 @@ export function BodyFigure({
     setLabelBox({
       width: box.width,
       height: box.height,
-      below: top - box.height - LABEL_GAP < 0 && top > 0,
+      below: top - box.height - LABEL_GAP < HEADER_HEIGHT,
     });
   }, [spotView, spotIndex, height]);
 
@@ -154,10 +157,9 @@ export function BodyFigure({
                     data-state={state}
                     data-hot={hot ? 'true' : undefined}
                     style={{
-                      fill: color(state),
-                      stroke: color(`${state}Line`),
+                      fill: hot ? darker(color(state)) : color(state),
+                      stroke: hot ? darker(color(`${state}Line`)) : color(`${state}Line`),
                       cursor: editable ? 'pointer' : 'default',
-                      filter: hot ? 'brightness(0.8)' : undefined,
                     }}
                     onPointerDown={(event) => {
                       lastPointer.current = event.pointerType;

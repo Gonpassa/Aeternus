@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MuscleId, WorkoutPlan } from '@nee3/shared-types';
 import { exercise } from '../components/testPlan.ts';
-import { musclesFor, nameKey, planMuscles } from './muscles.ts';
+import { exerciseRows, musclesFor, nameKey, planMuscles } from './muscles.ts';
 
 // Intent: AETE-65 spec 7 - saved muscles win, else the starter list by a loosely matched
 // name, else none.
@@ -106,5 +106,23 @@ describe('planMuscles', () => {
       null,
     );
     expect(only.every((m) => m.state === 'rest')).toBe(true);
+  });
+});
+
+// Intent: AETE-65 spec 7 - an exercise with no saved or starter muscles says so.
+describe('exerciseRows', () => {
+  it('says muscles are not set yet when there are none', () => {
+    expect(exerciseRows(null)).toEqual([
+      { label: 'Muscles', state: 'rest', ids: [], empty: 'Muscles not set yet.' },
+    ]);
+  });
+});
+
+// Intent: AETE-65 spec 7 - an exercise with no saved or starter muscles says so.
+describe('exerciseRows', () => {
+  it('says muscles are not set yet when there are none', () => {
+    expect(exerciseRows(null)).toEqual([
+      { label: 'Muscles', state: 'rest', ids: [], empty: 'Muscles not set yet.' },
+    ]);
   });
 });

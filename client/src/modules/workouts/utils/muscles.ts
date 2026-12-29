@@ -65,6 +65,12 @@ const STARTER = new Map<string, ExerciseMuscles>(
 export const musclesFor = (exercise: Pick<Exercise, 'name' | 'muscles'>): ExerciseMuscles | null =>
   exercise.muscles ?? STARTER.get(nameKey(exercise.name)) ?? null;
 
+export const nameOf = (id: MuscleId): string =>
+  MUSCLES.find((muscle) => muscle.id === id)?.name ?? id;
+
+export const hintOf = (id: MuscleId): string | undefined =>
+  (MUSCLES.find((muscle) => muscle.id === id) as { hint?: string } | undefined)?.hint;
+
 export type MuscleState = 'main' | 'helps' | 'rest';
 
 export interface PlanMuscle {
@@ -125,7 +131,7 @@ export interface MuscleRow {
   label: string;
   state: MuscleState;
   ids: MuscleId[];
-  // Said when the row is empty; a row with no words and no chips is left out.
+  // Said in place of the chips when the row is empty; without it the row reads "None".
   empty?: string;
 }
 
@@ -133,6 +139,8 @@ const idsIn = (state: MuscleState, states: Record<MuscleId, MuscleState>): Muscl
   MUSCLES.filter(({ id }) => states[id] === state).map(({ id }) => id);
 
 export const exerciseRows = (muscles: ExerciseMuscles | null): MuscleRow[] => {
+  if (!muscles)
+    return [{ label: 'Muscles', state: 'rest', ids: [], empty: 'Muscles not set yet.' }];
   const states = statesOf(muscles);
   return [
     { label: 'Works', state: 'main', ids: idsIn('main', states) },

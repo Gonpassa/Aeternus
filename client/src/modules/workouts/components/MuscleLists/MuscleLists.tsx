@@ -1,11 +1,9 @@
-import { MUSCLES, type MuscleId } from '@nee3/shared-types';
+import type { MuscleId } from '@nee3/shared-types';
 import { ChipButton } from '../../../../atoms/ChipButton/ChipButton.tsx';
 import { Dot } from '../../../../atoms/Dot/Dot.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
-import type { MuscleRow } from '../../utils/muscles.ts';
-
-const nameOf = (id: MuscleId): string => MUSCLES.find((muscle) => muscle.id === id)?.name ?? id;
+import { nameOf, type MuscleRow } from '../../utils/muscles.ts';
 
 export interface MuscleListsProps {
   rows: MuscleRow[];
