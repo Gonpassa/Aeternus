@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { Routine, WorkoutPlan } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
@@ -25,7 +26,7 @@ import { ExercisePicker } from '../ExercisePicker/ExercisePicker.tsx';
 import { RoutineRow } from '../RoutineRow/RoutineRow.tsx';
 
 // A Routine in turn order: its turn pill, name and count, then a card of its rows and a foot
-// to add an exercise. Edit mode turns the name into a field, adds remove and the arrows to
+// to add an exercise. The name opens the routine's graphs page. Edit mode turns the name into a field, adds remove and the arrows to
 // each row and the routine, and offers Delete routine.
 export function RoutineSection({
   plan,
@@ -100,7 +101,9 @@ export function RoutineSection({
           />
         ) : (
           <Heading as="h2" variant="card" flex="1" minW="0">
-            {routine.name}
+            <Link to="/workouts/routines/$routineId" params={{ routineId: String(routine.id) }}>
+              {routine.name} ›
+            </Link>
           </Heading>
         )}
         {editing ? (

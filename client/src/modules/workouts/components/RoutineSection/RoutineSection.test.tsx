@@ -14,8 +14,22 @@ const calls = vi.hoisted(() => ({
   deleteRoutine: vi.fn(),
 }));
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, params }: { children: ReactNode; params: { exerciseId: string } }) => (
-    <a href={`/workouts/exercises/${params.exerciseId}`}>{children}</a>
+  Link: ({
+    children,
+    params,
+  }: {
+    children: ReactNode;
+    params: { exerciseId?: string; routineId?: string };
+  }) => (
+    <a
+      href={
+        params.routineId
+          ? `/workouts/routines/${params.routineId}`
+          : `/workouts/exercises/${params.exerciseId}`
+      }
+    >
+      {children}
+    </a>
   ),
 }));
 vi.mock('../../api/workoutHooks.ts', () => {
@@ -51,6 +65,17 @@ describe('RoutineSection rows', () => {
     const pullUp = screen.getByRole('link', { name: /Pull-up/ });
     expect(within(pullUp).getByText('3×8–10')).toBeInTheDocument();
     expect(within(pullUp).queryByText('Goes up')).not.toBeInTheDocument();
+  });
+
+  // Intent (AETE-91, the captain): outside Edit the routine's name links to its graphs page with a ›.
+  it('links the routine name to its graphs page outside Edit, and not in Edit', () => {
+    const { rerender } = render(
+      <RoutineSection plan={plan} routine={backAndChest!} turn={1} editing={false} />,
+    );
+    const link = screen.getByRole('link', { name: 'Back and chest ›' });
+    expect(link).toHaveAttribute('href', '/workouts/routines/10');
+    rerender(<RoutineSection plan={plan} routine={backAndChest!} turn={1} editing />);
+    expect(screen.queryByRole('link', { name: /Back and chest/ })).not.toBeInTheDocument();
   });
 
   it('offers New exercise first, then what the routine lacks A to Z, adding at the end', async () => {

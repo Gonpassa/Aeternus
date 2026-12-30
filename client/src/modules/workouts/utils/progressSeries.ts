@@ -95,3 +95,17 @@ export const describeProgress = (progress: Progress, noun: string): string => {
   if (progress.next !== null) parts.push(`next ${valueText(progress.next, progress.unit)}`);
   return `${noun}: ${parts.join('; ')}`;
 };
+
+const SIDE_LETTERS: Record<WorkoutSide, string> = { both: '', left: 'L ', right: 'R ' };
+
+// Where a routine's graph card says an exercise started and is now: "165 → 200 lb",
+// "Best set 5 → 9 reps", "L 18 → 30 s · R 20 → 30 s".
+export const startedNowText = (progress: Progress): string => {
+  const lines = progress.series.map(({ side, points }) => {
+    const first = (points[0] as ProgressPoint).value;
+    const last = (points[points.length - 1] as ProgressPoint).value;
+    return `${SIDE_LETTERS[side]}${first} → ${last} ${progress.unit}`;
+  });
+  const joined = lines.join(' · ');
+  return progress.unit === 'reps' ? `Best set ${joined}` : joined;
+};
