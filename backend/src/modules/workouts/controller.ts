@@ -35,6 +35,7 @@ import {
   parsePlanFile,
   parseSlotRequest,
 } from './validation';
+import { loadStarterPlan } from './loadStarterPlan';
 
 export const badRequest = (res: Response, error: string): void => {
   res.status(400).json({ error } satisfies ApiErrorResponse);
@@ -232,5 +233,18 @@ export const loadPlanFile = handle(async (req, res) => {
     return;
   }
   await importPlan(userId, parsed.value);
+  await sendPlan(res, userId, 201);
+});
+
+// Same rule as loading a plan file: only into an empty plan.
+export const useStarterPlan = handle(async (req, res) => {
+  const userId = getUserId(req);
+  if ((await countRoutines(userId)) > 0) {
+    res.status(409).json({
+      error: 'The starter plan loads into an empty plan; remove your routines first.',
+    } satisfies ApiErrorResponse);
+    return;
+  }
+  await loadStarterPlan(userId);
   await sendPlan(res, userId, 201);
 });

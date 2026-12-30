@@ -80,6 +80,7 @@ export const endpoints = {
   // Workouts: every read and write answers with the whole plan, which is small and read as one.
   workoutPlan: '/workouts/plan',
   workoutPlanImport: '/workouts/plan/import',
+  workoutPlanStarter: '/workouts/plan/starter',
   workoutExercises: '/workouts/exercises',
   workoutExercise: (id: number) => `/workouts/exercises/${id}`,
   workoutRoutines: '/workouts/routines',

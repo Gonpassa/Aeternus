@@ -38,6 +38,20 @@ describe('auth routes (integration)', () => {
       expect(meRes.body.user.username).toBe('alice');
     });
 
+    it('gives a new account the starter plan', async () => {
+      const a = agent();
+      await a
+        .post('/api/auth/register')
+        .send({ username: 'alice', email: 'alice@example.com', password: 'abcd' });
+
+      const plan = await a.get('/api/workouts/plan');
+      expect(plan.body.plan.routines.map((r: { name: string }) => r.name)).toEqual([
+        'Back and chest',
+        'Shoulders and triceps',
+        'Legs',
+      ]);
+    });
+
     it('returns 400 for an invalid email', async () => {
       const res = await agent()
         .post('/api/auth/register')

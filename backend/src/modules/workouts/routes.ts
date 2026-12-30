@@ -13,6 +13,7 @@ import {
   setSlotOrder,
   updateExercise,
   updateRoutine,
+  useStarterPlan,
 } from './controller';
 import {
   discard,
@@ -30,6 +31,7 @@ router.use(ensureAuth);
 
 router.get('/plan', getPlan);
 router.post('/plan/import', loadPlanFile);
+router.post('/plan/starter', useStarterPlan);
 router.post('/exercises', createExercise);
 router.patch('/exercises/:exerciseId', updateExercise);
 router.post('/routines', createRoutine);

@@ -131,3 +131,9 @@ export const useImportPlanFile = () =>
     const { data } = await apiClient.post<WorkoutPlanResponse>(endpoints.workoutPlanImport, file);
     return data;
   });
+
+export const useStarterPlan = () =>
+  usePlanWrite<void>(async () => {
+    const { data } = await apiClient.post<WorkoutPlanResponse>(endpoints.workoutPlanStarter);
+    return data;
+  });
