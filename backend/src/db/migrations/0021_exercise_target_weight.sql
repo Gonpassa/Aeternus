@@ -1,1 +1,0 @@
-ALTER TABLE "exercises" ADD COLUMN "target_weight" numeric;

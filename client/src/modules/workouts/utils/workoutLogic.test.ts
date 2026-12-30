@@ -22,7 +22,6 @@ const exercise = (overrides: Partial<Exercise>): Exercise => ({
   range: { min: 5, max: 5 },
   weight: 200,
   weightIsEach: false,
-  targetWeight: null,
   note: null,
   goesUpOnItsOwn: true,
   muscles: null,

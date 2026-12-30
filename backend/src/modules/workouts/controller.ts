@@ -59,7 +59,6 @@ export const serializeExercise = (row: ExerciseRow): Exercise => ({
   range: { min: row.rangeMin, max: row.rangeMax },
   weight: row.weight === null ? null : Number(row.weight),
   weightIsEach: row.weightIsEach,
-  targetWeight: row.targetWeight === null ? null : Number(row.targetWeight),
   note: row.note,
   goesUpOnItsOwn: row.goesUpOnItsOwn,
   muscles:

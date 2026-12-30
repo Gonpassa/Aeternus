@@ -29,22 +29,6 @@ describe('ExerciseForm', () => {
     );
   });
 
-  // AETE-91 (the captain chose ahead=target): a target weight field, saved with the exercise.
-  it('saves the typed target weight, and none for a hold', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
-    render(
-      <ExerciseForm exercise={exercise(1, 'Bench press')} pending={false} onSubmit={onSubmit} />,
-    );
-    await userEvent.type(screen.getByRole('textbox', { name: 'Target weight' }), '225{Enter}');
-    await userEvent.click(screen.getByRole('button', { name: 'Save exercise' }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ targetWeight: 225 }));
-
-    await userEvent.click(screen.getByRole('radio', { name: 'Hold' }));
-    expect(screen.queryByRole('textbox', { name: 'Target weight' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Save exercise' }));
-    expect(onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({ targetWeight: null }));
-  });
-
   it('asks for a weight the first time when it is left empty', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(

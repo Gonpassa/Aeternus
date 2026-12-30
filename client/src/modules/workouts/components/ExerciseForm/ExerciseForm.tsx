@@ -46,7 +46,6 @@ export function ExerciseForm({
   const [min, setMin] = useState(exercise?.range.min ?? 8);
   const [max, setMax] = useState(exercise?.range.max ?? 8);
   const [weight, setWeight] = useState<number | null>(exercise?.weight ?? null);
-  const [target, setTarget] = useState<number | null>(exercise?.targetWeight ?? null);
   const [each, setEach] = useState(exercise?.weightIsEach ?? false);
   const [goesUp, setGoesUp] = useState(exercise?.goesUpOnItsOwn ?? false);
   const [note, setNote] = useState(exercise?.note ?? '');
@@ -73,7 +72,6 @@ export function ExerciseForm({
         setsRight: oneSide ? setsRight : null,
         range: { min, max },
         weight: lifts ? weight : null,
-        targetWeight: lifts ? target : null,
         weightIsEach: lifts && each,
         goesUpOnItsOwn: lifts && goesUp,
         note,
@@ -164,24 +162,6 @@ export function ExerciseForm({
             />
             <Text variant="muted" textStyle="label">
               Leave it empty to be asked the first time.
-            </Text>
-          </Stack>
-          <Stack direction="column" gap="1.5">
-            <Text textStyle="label">Target weight in lb</Text>
-            <Stepper
-              aria-label="Target weight"
-              value={target}
-              min={0}
-              max={2000}
-              step={WEIGHT_STEP}
-              allowEmpty
-              decimal
-              placeholder="None"
-              unit="lb"
-              onChange={setTarget}
-            />
-            <Text variant="muted" textStyle="label">
-              Draws a dashed line on the progress graph. Leave it empty for none.
             </Text>
           </Stack>
           <Checkbox checked={each} onChange={setEach}>
