@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { ApiErrorResponse } from '@nee3/shared-types';
 import { validateRegisterInput, validateLoginInput } from './validation';
 import { createUser, DuplicateUserError } from '../db/users';
+import { loadStarterPlan } from '../modules/workouts/loadStarterPlan';
 import passport from '../config/passport';
 
 export const register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -19,6 +20,13 @@ export const register = async (req: Request, res: Response, next: NextFunction):
 
   try {
     const user = await createUser(username, email, password);
+    try {
+      await loadStarterPlan(user.id);
+    } catch (planErr) {
+      // A missing starter plan must never turn a made account into a failed sign-up.
+      // eslint-disable-next-line no-console
+      console.error('Could not load the starter plan for a new account', planErr);
+    }
     req.logIn(user, (err) => {
       if (err) {
         next(err);

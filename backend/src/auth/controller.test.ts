@@ -2,12 +2,15 @@ import { Request, Response, NextFunction } from 'express';
 import { register, login, logout, me } from './controller';
 import * as userService from '../db/users';
 import { DuplicateUserError } from '../db/users';
+import { loadStarterPlan } from '../modules/workouts/loadStarterPlan';
 import passport from '../config/passport';
 
 jest.mock('../db/users', () => ({
   ...jest.requireActual('../db/users'),
   createUser: jest.fn(),
 }));
+
+jest.mock('../modules/workouts/loadStarterPlan', () => ({ loadStarterPlan: jest.fn() }));
 
 jest.mock('../config/passport', () => ({
   __esModule: true,
@@ -92,6 +95,24 @@ describe('register', () => {
     expect(logIn).toHaveBeenCalledWith(fakeUser, expect.any(Function));
     expect(res.status).toHaveBeenCalledWith(201);
     expect(res.json).toHaveBeenCalledWith({ user: fakeUser });
+  });
+
+  it('still returns 201 when the starter plan fails to load', async () => {
+    mockedCreateUser.mockResolvedValue(fakeUser);
+    (loadStarterPlan as jest.Mock).mockRejectedValueOnce(new Error('boom'));
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const logIn = jest.fn((_user, cb: (err?: unknown) => void) => cb());
+    const req = {
+      body: { username: 'alice', email: 'alice@example.com', password: 'abcd' },
+      logIn,
+    } as unknown as Request;
+    const res = buildRes();
+
+    await register(req, res, jest.fn() as NextFunction);
+
+    expect(consoleError).toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(201);
+    consoleError.mockRestore();
   });
 
   it('calls next with the error when req.logIn fails', async () => {
