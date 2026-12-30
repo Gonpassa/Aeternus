@@ -20,6 +20,7 @@ vi.mock('../../../api/workoutHooks.ts', () => ({
   useReplaceSlot: () => ({ mutateAsync: calls.replace, isPending: false }),
 }));
 vi.mock('../../WeightsByDate/WeightsByDate.tsx', () => ({ WeightsByDate: () => null }));
+vi.mock('../../ProgressCard/ProgressCard.tsx', () => ({ ProgressCard: () => null }));
 
 const [bench, pullUp, lat, squat] = plan.exercises;
 

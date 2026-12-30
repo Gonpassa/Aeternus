@@ -92,6 +92,7 @@ export const endpoints = {
   workoutState: '/workouts/state',
   workoutHistory: '/workouts/history',
   workoutExerciseWeights: (exerciseId: number) => `/workouts/exercises/${exerciseId}/weights`,
+  workoutExerciseProgress: (exerciseId: number) => `/workouts/exercises/${exerciseId}/progress`,
   workoutSets: '/workouts/sets',
   workoutSummary: (clientId: string) => `/workouts/sessions/${clientId}/summary`,
   workoutFinish: (clientId: string) => `/workouts/sessions/${clientId}/finish`,

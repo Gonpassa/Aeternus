@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import type {
+  ExerciseProgressEntry,
   ExerciseWeightEntry,
   WorkoutHistoryCard,
   WorkoutHistoryLine,
@@ -129,6 +130,47 @@ export const listExerciseWeights = async (
     } else if (!entry.weights.includes(weight)) {
       entry.weights.push(weight);
     }
+  }
+  return entries;
+};
+
+// Each finished workout that has a done set of an Exercise, oldest first, with those sets. A
+// swap done under another name still counts, because the sets key on the Exercise id.
+export const listExerciseProgress = async (
+  userId: number,
+  exerciseId: number,
+): Promise<ExerciseProgressEntry[]> => {
+  const rows = await db
+    .select({
+      clientId: workouts.clientId,
+      startedAt: workouts.startedAt,
+      side: workoutSets.side,
+      reps: workoutSets.reps,
+      weight: workoutSets.weight,
+    })
+    .from(workoutSets)
+    .innerJoin(workouts, eq(workouts.id, workoutSets.workoutId))
+    .where(
+      and(
+        eq(workouts.userId, userId),
+        eq(workoutSets.exerciseId, exerciseId),
+        isNotNull(workouts.finishedAt),
+        doneSet,
+      ),
+    )
+    .orderBy(asc(workouts.startedAt), asc(workouts.id), asc(workoutSets.loggedAt));
+  const entries: ExerciseProgressEntry[] = [];
+  for (const row of rows) {
+    let entry = entries.find((one) => one.clientId === row.clientId);
+    if (!entry) {
+      entry = { clientId: row.clientId, startedAt: row.startedAt.toISOString(), sets: [] };
+      entries.push(entry);
+    }
+    entry.sets.push({
+      side: row.side,
+      reps: row.reps as number,
+      weight: row.weight === null ? null : Number(row.weight),
+    });
   }
   return entries;
 };

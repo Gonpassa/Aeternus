@@ -1,6 +1,7 @@
 import type {
   ExerciseWeightsResponse,
   OpenWorkout,
+  ExerciseProgressResponse,
   WorkoutHistoryResponse,
   WeightOutcome,
   WorkoutStateResponse,
@@ -20,7 +21,11 @@ import {
   type AppliedWeight,
 } from '../../db/workoutLog';
 import type { ExerciseRow, WorkoutRow } from '../../db/schema';
-import { listExerciseWeights, listWorkoutHistory } from '../../db/workoutHistory';
+import {
+  listExerciseProgress,
+  listExerciseWeights,
+  listWorkoutHistory,
+} from '../../db/workoutHistory';
 import { getUserId } from '../../types/request';
 import { badRequest, handle, notFound } from './controller';
 import { expectedSets, progress } from './progression';
@@ -188,4 +193,11 @@ export const getExerciseWeights = handle(async (req, res) => {
   if (!Number.isInteger(exerciseId) || exerciseId <= 0) return notFound(res, 'Exercise');
   const entries = await listExerciseWeights(getUserId(req), exerciseId);
   res.json({ entries } satisfies ExerciseWeightsResponse);
+});
+
+export const getExerciseProgress = handle(async (req, res) => {
+  const exerciseId = Number(req.params.exerciseId);
+  if (!Number.isInteger(exerciseId) || exerciseId <= 0) return notFound(res, 'Exercise');
+  const entries = await listExerciseProgress(getUserId(req), exerciseId);
+  res.json({ entries } satisfies ExerciseProgressResponse);
 });
