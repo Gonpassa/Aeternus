@@ -12,37 +12,33 @@ export const listSourceTitles = async (
   return rows.map((row) => row.title);
 };
 
-// Writes every Source and note in one transaction, so a failure leaves nothing behind. The
-// catalog lists the Source with the newest note first and the reading page lists notes oldest
-// first, so stamps run backwards across Sources and forwards inside each: the first Source in
-// the file reads first on Read and each Source's notes read in file order. One transaction has
-// one now(), hence the explicit millisecond offsets.
+// Writes every Source and note in one transaction, so a failure leaves nothing behind. Sources
+// go in last-to-first because every ordering falls back to the id: the catalog lists the newest
+// id first (listSourcesByUser) and a Source's notes read oldest id first (listNotesBySource), so
+// the first Source in the file lists first on Read and its notes keep file order. One
+// transaction shares one now(), which leaves the id as the only tiebreak.
 export const insertPreparedSources = async (
   client: Pick<PoolClient, 'query'>,
   userId: number,
   sources: readonly PreparedSource[],
 ): Promise<{ sources: number; notes: number }> => {
-  let offsetMs = 0;
   let noteCount = 0;
   await client.query('BEGIN');
   try {
     for (const source of [...sources].reverse()) {
       const created = await client.query<{ id: number }>(
-        `INSERT INTO sources (user_id, title, kind, author, url, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, now() + $6 * interval '1 millisecond',
-                 now() + $6 * interval '1 millisecond')
+        `INSERT INTO sources (user_id, title, kind, author, url)
+         VALUES ($1, $2, $3, $4, $5)
          RETURNING id`,
-        [userId, source.title, source.kind, source.author, source.url, offsetMs],
+        [userId, source.title, source.kind, source.author, source.url],
       );
-      offsetMs += 1;
       const sourceId = created.rows[0]?.id;
       if (sourceId === undefined) throw new Error('Insert did not return a row');
       for (const note of source.notes) {
         await client.query(
           `INSERT INTO notes (user_id, kind, source_id, body, excerpt, section, position,
-                              open_question, created_at, updated_at)
-           VALUES ($1, 'literature', $2, $3, $4, $5, $6, $7, now() + $8 * interval '1 millisecond',
-                   now() + $8 * interval '1 millisecond')`,
+                              open_question)
+           VALUES ($1, 'literature', $2, $3, $4, $5, $6, $7)`,
           [
             userId,
             sourceId,
@@ -51,10 +47,8 @@ export const insertPreparedSources = async (
             note.section,
             note.position,
             note.openQuestion,
-            offsetMs,
           ],
         );
-        offsetMs += 1;
         noteCount += 1;
       }
     }

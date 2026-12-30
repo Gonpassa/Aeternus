@@ -7,8 +7,8 @@ import { createApp } from '../../app';
 import { insertPreparedSources, listSourceTitles } from '../../db/notesImport';
 import { prepareNotesFile } from './notesFile';
 
-// Source: the notes-import plan - "inserts in one transaction so the first Source lists first
-// on Read", and a file that fails part-way leaves nothing behind.
+// Source: docs/notes-import.md - one transaction, the first Source in the file lists first on
+// Read, and a failed load leaves nothing behind.
 describe('notes file import (integration)', () => {
   let userId: number;
   let agent: ReturnType<typeof request.agent>;

@@ -1,15 +1,15 @@
 import { NotesFileError, prepareNotesFile } from './notesFile';
 import { NOTE_SECTION_MAX } from './validation';
 
-// Source: the notes-import plan, "refuses the whole file on the first bad entry or a title
-// already among the user's Sources (case-insensitive)".
+// Source: docs/notes-import.md - the first invalid entry, or a title already among the
+// Sources, refuses the whole file.
 const note = {
   body: 'Primitive man, like us, is adapted to his environment.',
-  section: 'Essay 4',
+  section: 'One',
 };
 const file = (overrides: Record<string, unknown> = {}) => ({
   sources: [
-    { title: 'Modern Man', kind: 'book', author: 'Carl Jung', notes: [note], ...overrides },
+    { title: 'First reading', kind: 'book', author: 'An Author', notes: [note], ...overrides },
   ],
 });
 
@@ -20,8 +20,8 @@ describe('prepareNotesFile', () => {
         notes: [
           {
             body: '  Easily verifiable, and confirmed through experiments.  ',
-            section: 'Essay 4 / Complexes',
-            position: 'Chapter 1',
+            section: 'One / Two',
+            position: 'Three',
             openQuestion: true,
           },
         ],
@@ -31,8 +31,8 @@ describe('prepareNotesFile', () => {
     expect(source?.notes).toEqual([
       {
         body: 'Easily verifiable, and confirmed through experiments.',
-        section: 'Essay 4 / Complexes',
-        position: 'Chapter 1',
+        section: 'One / Two',
+        position: 'Three',
         excerpt: null,
         openQuestion: true,
       },
@@ -40,9 +40,9 @@ describe('prepareNotesFile', () => {
   });
 
   it('accepts a Source with no notes and no author', () => {
-    const [source] = prepareNotesFile({ sources: [{ title: 'Varieties', kind: 'book' }] }, []);
+    const [source] = prepareNotesFile({ sources: [{ title: 'Second reading', kind: 'book' }] }, []);
     expect(source).toEqual({
-      title: 'Varieties',
+      title: 'Second reading',
       kind: 'book',
       author: null,
       url: null,
@@ -51,14 +51,14 @@ describe('prepareNotesFile', () => {
   });
 
   it('refuses a title already among the Sources in any case, naming it', () => {
-    expect(() => prepareNotesFile(file(), ['MODERN man'])).toThrow(
-      new NotesFileError('Source 1: "Modern Man" is already among your Sources.'),
+    expect(() => prepareNotesFile(file(), ['FIRST reading'])).toThrow(
+      new NotesFileError('Source 1: "First reading" is already among your Sources.'),
     );
   });
 
   it('refuses the same title twice inside the file', () => {
     const twice = { sources: [...file().sources, ...file().sources] };
-    expect(() => prepareNotesFile(twice, [])).toThrow(/Source 2: "Modern Man" is already/);
+    expect(() => prepareNotesFile(twice, [])).toThrow(/Source 2: "First reading" is already/);
   });
 
   it('refuses at the first bad note, naming its place and not its text', () => {
