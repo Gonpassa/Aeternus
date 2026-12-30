@@ -939,7 +939,8 @@ export const MUSCLES = [
 export type MuscleId = (typeof MUSCLES)[number]['id'];
 
 // The named sections of a Muscle, such as the heads of the triceps (CONTEXT.md, Part). Each
-// split Muscle lists its parts in drawing order; a Muscle id on its own means all its parts.
+// split Muscle lists its parts in the order chips and saves use; a Muscle id on its own means
+// all its parts.
 export const MUSCLE_PARTS = {
   chest: [
     { id: 'chest-upper', name: 'Upper chest' },

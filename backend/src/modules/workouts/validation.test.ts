@@ -59,7 +59,10 @@ describe('parseExerciseInput', () => {
 
   // Muscle parts request: a part id is accepted, but never beside its own Muscle.
   it('keeps part ids, in either list, beside whole Muscles of other names', () => {
-    const muscles = { main: ['chest-upper'], helps: ['chest-lower', 'triceps-long'] };
+    const muscles = {
+      main: ['chest-upper'],
+      helps: ['chest-lower', 'triceps-long', 'front-shoulders'],
+    };
     expect(parseExerciseInput({ ...squat, muscles })).toMatchObject({
       ok: true,
       value: { muscles },
