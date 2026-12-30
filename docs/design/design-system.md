@@ -52,7 +52,7 @@ The Workouts figure shades each muscle by how hard it works, with a line colour 
 | `muscle.rest`  | `#E6DFD2` | `#CEC4B4` | not worked       |
 | `muscle.skin`  | `#F4F0EA` | `#D8CFC1` | the body outline |
 
-The muscle under the pointer, or on a focused chip, darkens 20% as a whole with no outline, and an ink label with an arrow names it. Colour never carries the state alone: each view has an `aria-label` naming its lit muscles, and the chips beside it are labelled rows.
+The muscle or part under the pointer, or on a focused chip, darkens 20% (a chip's whole Muscle darkens all its parts) with no outline, and an ink label with an arrow names it. Colour never carries the state alone: each view has an `aria-label` naming its lit muscles, and the chips beside it are labelled rows.
 
 ### Mood taxonomy
 

@@ -933,14 +933,73 @@ export const MUSCLES = [
   { id: 'quads', name: 'Quads' },
   { id: 'hamstrings', name: 'Hamstrings' },
   { id: 'calves', name: 'Calves' },
+  { id: 'shins', name: 'Shins', hint: 'tibialis' },
 ] as const;
 
 export type MuscleId = (typeof MUSCLES)[number]['id'];
 
+// The named sections of a Muscle, such as the heads of the triceps (CONTEXT.md, Part). Each
+// split Muscle lists its parts in the order chips and saves use; a Muscle id on its own means
+// all its parts.
+export const MUSCLE_PARTS = {
+  chest: [
+    { id: 'chest-upper', name: 'Upper chest' },
+    { id: 'chest-middle', name: 'Middle chest' },
+    { id: 'chest-lower', name: 'Lower chest' },
+  ],
+  biceps: [
+    { id: 'biceps-long', name: 'Biceps long head', hint: 'outer' },
+    { id: 'biceps-short', name: 'Biceps short head', hint: 'inner' },
+  ],
+  triceps: [
+    { id: 'triceps-long', name: 'Triceps long head' },
+    { id: 'triceps-lateral', name: 'Triceps lateral head' },
+    { id: 'triceps-medial', name: 'Triceps medial head' },
+  ],
+  traps: [
+    { id: 'traps-upper', name: 'Upper traps' },
+    { id: 'traps-middle', name: 'Middle traps' },
+    { id: 'traps-lower', name: 'Lower traps' },
+  ],
+  glutes: [
+    { id: 'glutes-max', name: 'Gluteus maximus' },
+    { id: 'glutes-medius', name: 'Gluteus medius', hint: 'upper glute' },
+  ],
+  quads: [
+    { id: 'quads-rectus', name: 'Rectus femoris', hint: 'middle quad' },
+    { id: 'quads-outer', name: 'Outer quad' },
+    { id: 'quads-inner', name: 'Inner quad' },
+  ],
+  calves: [
+    { id: 'calves-gastroc', name: 'Gastrocnemius', hint: 'upper calf' },
+    { id: 'calves-soleus', name: 'Soleus', hint: 'lower calf' },
+  ],
+  hamstrings: [
+    { id: 'hamstrings-outer', name: 'Outer hamstring', hint: 'biceps femoris' },
+    { id: 'hamstrings-inner', name: 'Inner hamstrings', hint: 'semitendinosus' },
+  ],
+  forearms: [
+    { id: 'forearms-flexors', name: 'Forearm flexors', hint: 'palm side' },
+    { id: 'forearms-extensors', name: 'Forearm extensors', hint: 'back of the forearm' },
+  ],
+  abs: [
+    { id: 'abs-upper', name: 'Upper abs' },
+    { id: 'abs-lower', name: 'Lower abs' },
+  ],
+} as const;
+
+export type SplitMuscleId = keyof typeof MUSCLE_PARTS;
+
+export type MusclePartId = (typeof MUSCLE_PARTS)[SplitMuscleId][number]['id'];
+
+// What a Workouts figure draws and an Exercise saves: a whole Muscle or one of its parts.
+export type MuscleArea = MuscleId | MusclePartId;
+
 // The muscles an Exercise works hardest, and the ones that only help (CONTEXT.md, Workouts).
+// A Muscle id means all of its parts; a part id means that part alone.
 export interface ExerciseMuscles {
-  main: MuscleId[];
-  helps: MuscleId[];
+  main: MuscleArea[];
+  helps: MuscleArea[];
 }
 
 export interface Exercise {

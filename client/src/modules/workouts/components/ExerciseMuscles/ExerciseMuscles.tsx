@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Exercise, MuscleId } from '@nee3/shared-types';
+import type { Exercise, MuscleArea } from '@nee3/shared-types';
 import { Button } from '../../../../atoms/Button/Button.tsx';
 import { Card } from '../../../../atoms/Card/Card.tsx';
 import { Heading } from '../../../../atoms/Heading/Heading.tsx';
@@ -7,12 +7,14 @@ import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useUpdateExercise } from '../../api/workoutHooks.ts';
 import {
-  MUSCLE_IDS,
+  areasOf,
+  compact,
+  editRows,
   exerciseRows,
+  expand,
   musclesFor,
-  musclesOf,
   nextState,
-  statesOf,
+  type AreaStates,
   type MuscleState,
 } from '../../utils/muscles.ts';
 import { BodyFigure } from '../BodyFigure/BodyFigure.tsx';
@@ -38,30 +40,21 @@ export function ExerciseMuscles({
   pinFigure = false,
 }: ExerciseMusclesProps) {
   const update = useUpdateExercise();
-  const [draft, setDraft] = useState<Record<MuscleId, MuscleState> | null>(null);
-  const [focused, setFocused] = useState<MuscleId | null>(null);
+  const [draft, setDraft] = useState<AreaStates | null>(null);
+  const [focused, setFocused] = useState<MuscleArea | null>(null);
   const muscles = musclesFor(exercise);
-  const states = draft ?? statesOf(muscles);
+  const states = draft ?? expand(muscles);
 
-  const cycle = (id: MuscleId) =>
+  const cycle = (id: MuscleArea) =>
     setDraft((current) => (current ? { ...current, [id]: nextState(current[id]) } : current));
 
   const save = async () => {
     if (!draft) return;
-    await update.mutateAsync({ id: exercise.id, muscles: musclesOf(draft) });
+    await update.mutateAsync({ id: exercise.id, muscles: compact(draft) });
     setDraft(null);
   };
 
-  const rows = draft
-    ? [
-        {
-          label: 'Every muscle',
-          state: 'rest' as const,
-          ids: MUSCLE_IDS,
-          stateOf: (id: MuscleId) => draft[id],
-        },
-      ]
-    : exerciseRows(muscles);
+  const rows = draft ? editRows(draft) : exerciseRows(muscles);
 
   return (
     <Card>
@@ -70,14 +63,14 @@ export function ExerciseMuscles({
           Muscles
         </Heading>
         {!draft && (
-          <Button variant="ghost" onClick={() => setDraft(statesOf(muscles))}>
+          <Button variant="ghost" onClick={() => setDraft(expand(muscles))}>
             Change muscles
           </Button>
         )}
       </Stack>
       {draft && (
         <Text variant="muted" mb="3">
-          Tap a muscle: once for main, again for helps, a third time to clear.
+          Tap a muscle or part: once for main, again for helps, a third time to clear.
         </Text>
       )}
       <Stack
@@ -91,7 +84,7 @@ export function ExerciseMuscles({
         <BodyFigure
           states={states}
           height={figureHeight}
-          describe={(id) => LINE[states[id]]}
+          describe={(id) => LINE[states[areasOf(id)[0]!]]}
           focusedId={focused}
           editable={draft !== null}
           onCycle={cycle}

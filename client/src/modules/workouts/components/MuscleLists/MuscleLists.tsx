@@ -1,4 +1,4 @@
-import type { MuscleId } from '@nee3/shared-types';
+import type { MuscleArea } from '@nee3/shared-types';
 import { ChipButton } from '../../../../atoms/ChipButton/ChipButton.tsx';
 import { Dot } from '../../../../atoms/Dot/Dot.tsx';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
@@ -8,8 +8,8 @@ import { nameOf, type MuscleRow } from '../../utils/muscles.ts';
 export interface MuscleListsProps {
   rows: MuscleRow[];
   // The chip with the keyboard focus (or the mouse over it); the figure labels that muscle.
-  onFocusMuscle?: (id: MuscleId | null) => void;
-  onPressMuscle?: (id: MuscleId) => void;
+  onFocusMuscle?: (id: MuscleArea | null) => void;
+  onPressMuscle?: (id: MuscleArea) => void;
 }
 
 // Muscles as chips in labelled rows, each with the colour it has on the figure. The chips

@@ -11,16 +11,18 @@ describe('MuscleLists', () => {
   it('lists an exercise by Works and Helps', () => {
     render(
       <MuscleLists
-        rows={exerciseRows({ main: ['chest'], helps: ['front-shoulders', 'triceps'] })}
+        rows={exerciseRows({ main: ['chest'], helps: ['front-shoulders', 'triceps-long'] })}
       />,
     );
     expect(
-      within(screen.getByRole('group', { name: 'Works' })).getByRole('button', { name: 'Chest' }),
+      within(screen.getByRole('group', { name: 'Works' })).getByRole('button', {
+        name: 'Chest',
+      }),
     ).toBeInTheDocument();
     const helps = within(screen.getByRole('group', { name: 'Helps' }));
     expect(helps.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Front shoulders',
-      'Triceps',
+      'Triceps long head',
     ]);
   });
 
@@ -36,7 +38,7 @@ describe('MuscleLists', () => {
     render(<MuscleLists rows={planRows(planMuscles(plan, 11))} />);
     expect(
       within(screen.getByRole('group', { name: 'Main work' })).getByRole('button', {
-        name: 'Chest',
+        name: 'Lower chest',
       }),
     ).toBeInTheDocument();
     expect(

@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import type {
   ApiErrorResponse,
   Exercise,
-  MuscleId,
+  MuscleArea,
   Routine,
   WorkoutPlanResponse,
 } from '@nee3/shared-types';
@@ -64,7 +64,7 @@ export const serializeExercise = (row: ExerciseRow): Exercise => ({
   muscles:
     row.musclesMain === null || row.musclesHelping === null
       ? null
-      : { main: row.musclesMain as MuscleId[], helps: row.musclesHelping as MuscleId[] },
+      : { main: row.musclesMain as MuscleArea[], helps: row.musclesHelping as MuscleArea[] },
 });
 
 const loadPlan = async (userId: number): Promise<WorkoutPlanResponse> => {

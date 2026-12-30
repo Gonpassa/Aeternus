@@ -15,7 +15,7 @@ describe('WorkoutMuscles', () => {
     expect(screen.getByRole('heading', { name: 'Back and chest' })).toBeInTheDocument();
     // Bench press works the chest; Pull-up the lats.
     const main = within(screen.getByRole('group', { name: 'Main work' }));
-    expect(main.getByRole('button', { name: 'Chest' })).toBeInTheDocument();
+    expect(main.getByRole('button', { name: 'Lower chest' })).toBeInTheDocument();
     expect(main.getByRole('button', { name: 'Lats' })).toBeInTheDocument();
   });
 
@@ -23,7 +23,7 @@ describe('WorkoutMuscles', () => {
     render(<WorkoutMuscles plan={backAndChest} figureHeight={280} />);
     await userEvent.hover(
       within(screen.getByRole('group', { name: 'Main work' })).getByRole('button', {
-        name: 'Chest',
+        name: 'Lower chest',
       }),
     );
     expect(screen.getByRole('tooltip')).toHaveTextContent('Main in Bench press');
