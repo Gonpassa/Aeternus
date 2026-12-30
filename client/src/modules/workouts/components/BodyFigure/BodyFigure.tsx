@@ -22,9 +22,10 @@ const color = (token: string): string =>
   `var(--chakra-colors-muscle-${token.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})`;
 
 interface Spot {
-  // The area under the pointer, which the label's second line describes.
+  // The area under the pointer, or the first area of the Muscle a chip points at.
   id: MuscleArea;
-  // What the label names and what darkens: the area, or the whole Muscle a chip points at.
+  // What the label names and describes, and what darkens: the area, or the whole Muscle a chip
+  // points at.
   label: MuscleArea;
   view: BodyView;
   index: number;
@@ -59,8 +60,8 @@ export interface BodyFigureProps {
 }
 
 // A man seen from the front and the back with each muscle shaded by how hard it works. A
-// muscle the mouse is over (or a tap pins, on touch) darkens whole and an ink arrow label
-// names it.
+// part the mouse is over (or a tap pins, on touch) darkens, with every piece of it, and an ink
+// arrow label names it; a chip's whole Muscle darkens all its parts.
 export function BodyFigure({
   states,
   height: wanted,
@@ -130,7 +131,7 @@ export function BodyFigure({
     ? Math.max(0, Math.min(anchor.x - labelBox.width / 2, totalWidth - labelBox.width))
     : 0;
   const hint = spot ? hintOf(spot.label) : undefined;
-  const second = spot ? describe?.(spot.id) : undefined;
+  const second = spot ? describe?.(spot.label) : undefined;
 
   return (
     <Stack ref={roomRef} width="100%" justify="center">

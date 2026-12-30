@@ -7,6 +7,7 @@ import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
 import { useUpdateExercise } from '../../api/workoutHooks.ts';
 import {
+  areasOf,
   compact,
   editRows,
   exerciseRows,
@@ -83,7 +84,7 @@ export function ExerciseMuscles({
         <BodyFigure
           states={states}
           height={figureHeight}
-          describe={(id) => LINE[states[id]]}
+          describe={(id) => LINE[states[areasOf(id)[0]!]]}
           focusedId={focused}
           editable={draft !== null}
           onCycle={cycle}

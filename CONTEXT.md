@@ -265,7 +265,7 @@ The phone's localStorage queue of sets not yet saved. Each set carries an id the
 Ends a Workout after a summary of each Exercise's sets and next weight. A lift that goes up on its own gains 5 lb only when every set reached the top of its Range; one set below the top, or left empty, keeps the weight, and the third such Workout in a row takes 10% off, rounded to 5 lb. A lift done at a weight other than the plan's runs that rule on today's weight, saves it as the Exercise's weight, restarts its count of short Workouts at 0, and the summary reads "Today 185 lb, plan 200 lb". Any other lift that reached the top says "Every set reached the top: add load next time" and asks for the new weight. An Exercise with no set logged is not part of the Workout and is left alone.
 
 **Muscle**:
-One of 21 named parts of the body the figure draws: traps, chest, front shoulders, side shoulders, rear shoulders, biceps, triceps, forearms, upper back, lats, abs, obliques, lower back, hip flexors, glutes, abductors (outer hip), adductors (inner thigh), quads, hamstrings, calves and shins (tibialis). A Muscle is a fixed list in shared-types, not a row; an Exercise points at them (ADR 0021). Ten of them are split into Parts.
+One of 21 named regions of the body the figure draws: traps, chest, front shoulders, side shoulders, rear shoulders, biceps, triceps, forearms, upper back, lats, abs, obliques, lower back, hip flexors, glutes, abductors (outer hip), adductors (inner thigh), quads, hamstrings, calves and shins (tibialis). A Muscle is a fixed list in shared-types, not a row; an Exercise points at them (ADR 0021). Ten of them are split into Parts.
 _Avoid_: Body part, muscle group
 
 **Part**:
@@ -273,10 +273,10 @@ A named section of a Muscle, such as a head of the triceps: upper, middle and lo
 _Avoid_: Head, section, region
 
 **Main muscle**:
-A Muscle an Exercise works hardest, drawn in red on the figure. A Routine or the whole plan shows a Muscle as main when any Exercise in it has it main.
+A Muscle or Part an Exercise works hardest, drawn in red on the figure. A Routine or the whole plan shows a Muscle or Part as main when any Exercise in it has it main.
 
 **Helping muscle**:
-A Muscle an Exercise works but does not lead with, drawn in light red. A Muscle in no Exercise of the Routine or plan is **not worked**. One Muscle is never main and helping on the same Exercise.
+A Muscle or Part an Exercise works but does not lead with, drawn in light red. A Muscle or Part in no Exercise of the Routine or plan is **not worked**. One Muscle or Part is never main and helping on the same Exercise, though an Exercise can have one Part of a Muscle main and another helping.
 
 **Past workouts**:
 The page of finished Workouts, newest first, one card each headed by its Routine's name and the date the Workout began, so one left open and finished later keeps the day it was done. Each line is an Exercise with the weight it was done at ("70 lb each" for dumbbells, "bodyweight" for a reps-only line) and the reps of each set done, such as "Bench press, 200 lb, 5 5 5 5 5"; one done at more than one weight groups its sets by weight, such as "200 lb 5 5 3, 185 lb 5 5"; a one-side Exercise shows L and R. An Exercise's own page lists its weight by date, with each weight of a day. Progress only (ADR 0019): no streaks, missed days or lateness.

@@ -3,6 +3,7 @@ import type {
   ExerciseMuscles,
   MuscleArea,
   MuscleId,
+  SplitMuscleId,
   WorkoutPlan,
 } from '@nee3/shared-types';
 import { MUSCLES, MUSCLE_PARTS } from '@nee3/shared-types';
@@ -119,9 +120,7 @@ const STARTER = new Map<string, ExerciseMuscles>(
 export const musclesFor = (exercise: Pick<Exercise, 'name' | 'muscles'>): ExerciseMuscles | null =>
   exercise.muscles ?? STARTER.get(nameKey(exercise.name)) ?? null;
 
-type SplitId = keyof typeof MUSCLE_PARTS;
-
-const isSplit = (id: MuscleId): id is SplitId => id in MUSCLE_PARTS;
+const isSplit = (id: MuscleId): id is SplitMuscleId => id in MUSCLE_PARTS;
 
 interface AreaInfo {
   id: MuscleArea;
@@ -139,7 +138,7 @@ const wholeInfo = (muscle: (typeof MUSCLES)[number]): AreaInfo => ({
 
 const INFO = new Map<MuscleArea, AreaInfo>();
 MUSCLES.forEach((muscle) => INFO.set(muscle.id, wholeInfo(muscle)));
-(Object.keys(MUSCLE_PARTS) as SplitId[]).forEach((muscle) =>
+(Object.keys(MUSCLE_PARTS) as SplitMuscleId[]).forEach((muscle) =>
   MUSCLE_PARTS[muscle].forEach((part) =>
     INFO.set(part.id, {
       id: part.id,
@@ -165,6 +164,10 @@ export const muscleOf = (id: MuscleArea): MuscleId => INFO.get(id)?.muscle ?? (i
 // An area is covered by a Muscle id (all its parts) or by its own id.
 export const covers = (saved: MuscleArea, area: MuscleArea): boolean =>
   saved === area || saved === muscleOf(area);
+
+// The figure's areas a saved id stands for: a Muscle's parts, or the area itself.
+export const areasOf = (id: MuscleArea): MuscleArea[] =>
+  MUSCLE_AREAS.filter((area) => covers(id, area));
 
 export type MuscleState = 'main' | 'helps' | 'rest';
 
@@ -237,8 +240,18 @@ export const planMuscles = (plan: WorkoutPlan, routineId: number | null): PlanMu
   });
 };
 
-// The figure's input: one state per area.
-export const statesOf = (muscles: ExerciseMuscles | null): AreaStates => expand(muscles);
+// A plan's reading of one chip or label: for a whole Muscle, the exercises of all its parts, so
+// a label never names only the first part's exercises.
+export const planMuscleOf = (muscles: PlanMuscle[], id: MuscleArea): PlanMuscle => {
+  const areas = new Set(areasOf(id));
+  const covered = muscles.filter((muscle) => areas.has(muscle.id));
+  const mainIn = [...new Set(covered.flatMap((muscle) => muscle.mainIn))];
+  const helpsIn = [...new Set(covered.flatMap((muscle) => muscle.helpsIn))];
+  let state: MuscleState = 'rest';
+  if (mainIn.length > 0) state = 'main';
+  else if (helpsIn.length > 0) state = 'helps';
+  return { id, state, mainIn, helpsIn };
+};
 
 export interface MuscleRow {
   label: string;
@@ -293,7 +306,7 @@ export const editRows = (states: AreaStates): MuscleRow[] => {
     ...MUSCLES.filter(({ id }) => isSplit(id)).map(({ id, name }) => ({
       label: name,
       state: 'rest' as const,
-      ids: MUSCLE_PARTS[id as SplitId].map((part) => part.id) as MuscleArea[],
+      ids: MUSCLE_PARTS[id as SplitMuscleId].map((part) => part.id) as MuscleArea[],
       stateOf,
     })),
   ];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { plan } from '../testPlan.ts';
+import { exercise, plan } from '../testPlan.ts';
 import { PlanMuscles } from './PlanMuscles.tsx';
 
 // Intent: AETE-65 spec 11 - a card for the whole plan or one routine, scope chips, and label
@@ -49,5 +49,33 @@ describe('PlanMuscles', () => {
       }),
     );
     expect(screen.getByRole('tooltip')).toHaveTextContent('Not worked in your plan');
+  });
+
+  // Muscle parts request: a whole-Muscle chip names the exercises of every one of its parts.
+  it('names every exercise behind a whole-Muscle chip, not only its first part', async () => {
+    const chestDay = {
+      exercises: [exercise(1, 'Bench press'), exercise(2, 'Incline dumbbell press')],
+      routines: [
+        {
+          id: 10,
+          name: 'Chest',
+          slots: [
+            { id: 1, exerciseId: 1 },
+            { id: 2, exerciseId: 2 },
+          ],
+        },
+      ],
+    };
+    render(<PlanMuscles plan={chestDay} figureHeight={300} />);
+    // Upper chest is Incline's main work and the other two are Bench press's, so only the
+    // whole chip reads all three.
+    await userEvent.hover(
+      within(screen.getByRole('group', { name: 'Main work' })).getByRole('button', {
+        name: 'Chest',
+      }),
+    );
+    const label = screen.getByRole('tooltip');
+    expect(label).toHaveTextContent('Bench press');
+    expect(label).toHaveTextContent('Incline dumbbell press');
   });
 });

@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { MuscleArea } from '@nee3/shared-types';
-import { MUSCLE_AREAS, statesOf } from '../../utils/muscles.ts';
+import { MUSCLE_AREAS, expand } from '../../utils/muscles.ts';
 import { BodyFigure } from './BodyFigure.tsx';
 
-const bench = statesOf({
+const bench = expand({
   main: ['chest-middle', 'chest-lower'],
   helps: ['chest-upper', 'front-shoulders', 'triceps'],
 });
@@ -32,10 +32,21 @@ describe('BodyFigure', () => {
     );
   });
 
-  it('draws every muscle and part on at least one view, and no calf raise lights the shins', () => {
+  it('draws every muscle and part on at least one view', () => {
     const { container } = render(<BodyFigure states={bench} height={280} />);
     MUSCLE_AREAS.forEach((id) => expect(paths(container, id).length).toBeGreaterThan(0));
     expect(paths(container, 'shins').length).toBeGreaterThan(0);
+  });
+
+  // Muscle parts request: a saved calves lights the gastrocnemius and soleus, never the shins.
+  it('keeps the shins at rest when the calves are saved whole', () => {
+    const { container } = render(
+      <BodyFigure states={expand({ main: ['calves'], helps: [] })} height={280} />,
+    );
+    paths(container, 'shins').forEach((path) => expect(path).toHaveAttribute('data-state', 'rest'));
+    paths(container, 'calves-soleus').forEach((path) =>
+      expect(path).toHaveAttribute('data-state', 'main'),
+    );
   });
 
   it('names the lit muscles of each view for a screen reader', () => {
@@ -53,14 +64,14 @@ describe('BodyFigure', () => {
   });
 
   it('says no muscle is worked when none is', () => {
-    render(<BodyFigure states={statesOf(null)} height={280} />);
+    render(<BodyFigure states={expand(null)} height={280} />);
     expect(screen.getAllByRole('img', { name: /No muscles worked\.$/ })).toHaveLength(2);
   });
 
   it('labels the muscle under the mouse with its name, hint and second line, and darkens it whole', async () => {
     const { container } = render(
       <BodyFigure
-        states={statesOf({ main: ['adductors'], helps: [] })}
+        states={expand({ main: ['adductors'], helps: [] })}
         height={280}
         describe={(id) => (id === 'adductors' ? 'Main in Copenhagen plank' : undefined)}
       />,
