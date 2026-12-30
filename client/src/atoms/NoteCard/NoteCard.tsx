@@ -47,8 +47,10 @@ export const NoteCard = forwardRef<HTMLDivElement, NoteCardProps>(function NoteC
           // would put a focusable input behind aria-hidden.
           aria-hidden={typeof catalogNumber === 'string' ? 'true' : undefined}
           textStyle="label"
-          whiteSpace="nowrap"
-          flexShrink={0}
+          // A long Locator wraps inside the card, right-aligned, rather than running past it.
+          minW="0"
+          textAlign="right"
+          overflowWrap="anywhere"
           fontWeight="400"
           color="muted"
         >
