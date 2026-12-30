@@ -35,7 +35,7 @@ describe('PlanMuscles', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('Not worked in Legs');
     await userEvent.unhover(lats);
     const chest = within(screen.getByRole('group', { name: 'Main work' })).getByRole('button', {
-      name: 'Chest',
+      name: 'Lower chest',
     });
     await userEvent.hover(chest);
     expect(screen.getByRole('tooltip')).toHaveTextContent('Main in Bench press');

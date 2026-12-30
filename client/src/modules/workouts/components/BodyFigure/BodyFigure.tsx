@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { MuscleId } from '@nee3/shared-types';
+import type { MuscleArea } from '@nee3/shared-types';
 import { Stack } from '../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../atoms/Text/Text.tsx';
-import { hintOf, nameOf, type MuscleState } from '../../utils/muscles.ts';
+import { covers, hintOf, nameOf, type AreaStates, type MuscleState } from '../../utils/muscles.ts';
 import { BODY_OUTLINE, BODY_VIEWBOX, MUSCLE_PATHS, type BodyView } from './bodyPaths.ts';
 import { VIEW_GAP, anchorOf, fitHeight, viewSize } from './BodyFigure.utils.ts';
 
@@ -22,12 +22,15 @@ const color = (token: string): string =>
   `var(--chakra-colors-muscle-${token.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})`;
 
 interface Spot {
-  id: MuscleId;
+  // The area under the pointer, which the label's second line describes.
+  id: MuscleArea;
+  // What the label names and what darkens: the area, or the whole Muscle a chip points at.
+  label: MuscleArea;
   view: BodyView;
   index: number;
 }
 
-const ariaLabel = (view: BodyView, states: Record<MuscleId, MuscleState>): string => {
+const ariaLabel = (view: BodyView, states: AreaStates): string => {
   const ids = [...new Set(MUSCLE_PATHS[view].map((path) => path.id))];
   const named = (state: MuscleState) =>
     ids
@@ -44,15 +47,15 @@ const ariaLabel = (view: BodyView, states: Record<MuscleId, MuscleState>): strin
 };
 
 export interface BodyFigureProps {
-  states: Record<MuscleId, MuscleState>;
+  states: AreaStates;
   // Each view's height in pixels; the two views sit side by side.
   height: number;
   // The second line of a muscle's label, such as "Main in Bench press".
-  describe?: (id: MuscleId) => string | undefined;
-  // A muscle whose chip has the keyboard focus, labelled as if the mouse were over it.
-  focusedId?: MuscleId | null;
+  describe?: (id: MuscleArea) => string | undefined;
+  // A muscle or part whose chip has the keyboard focus, labelled as if the mouse were over it.
+  focusedId?: MuscleArea | null;
   editable?: boolean;
-  onCycle?: (id: MuscleId) => void;
+  onCycle?: (id: MuscleArea) => void;
 }
 
 // A man seen from the front and the back with each muscle shaded by how hard it works. A
@@ -78,13 +81,10 @@ export function BodyFigure({
 
   const focusSpot = (): Spot | null => {
     if (!focusedId) return null;
-    const view = VIEWS.find((one) => MUSCLE_PATHS[one].some((path) => path.id === focusedId));
+    const view = VIEWS.find((one) => MUSCLE_PATHS[one].some((path) => covers(focusedId, path.id)));
     if (!view) return null;
-    return {
-      id: focusedId,
-      view,
-      index: MUSCLE_PATHS[view].findIndex((path) => path.id === focusedId),
-    };
+    const index = MUSCLE_PATHS[view].findIndex((path) => covers(focusedId, path.id));
+    return { id: MUSCLE_PATHS[view][index]!.id, label: focusedId, view, index };
   };
   const spot = hover ?? pinned ?? focusSpot();
   // A card narrower than the two views (a 360 or 375 px phone) shrinks the figure to fit.
@@ -129,7 +129,7 @@ export function BodyFigure({
   const left = anchor
     ? Math.max(0, Math.min(anchor.x - labelBox.width / 2, totalWidth - labelBox.width))
     : 0;
-  const hint = spot ? hintOf(spot.id) : undefined;
+  const hint = spot ? hintOf(spot.label) : undefined;
   const second = spot ? describe?.(spot.id) : undefined;
 
   return (
@@ -160,7 +160,7 @@ export function BodyFigure({
                 />
                 {MUSCLE_PATHS[view].map((path, index) => {
                   const state = states[path.id];
-                  const hot = spot?.id === path.id;
+                  const hot = spot ? covers(spot.label, path.id) : false;
                   return (
                     <path
                       // eslint-disable-next-line react/no-array-index-key -- the drawing is fixed
@@ -179,13 +179,18 @@ export function BodyFigure({
                         lastPointer.current = event.pointerType;
                       }}
                       onPointerEnter={(event) => {
-                        if (event.pointerType !== 'touch') setHover({ id: path.id, view, index });
+                        if (event.pointerType !== 'touch')
+                          setHover({ id: path.id, label: path.id, view, index });
                       }}
                       onPointerLeave={() => setHover(null)}
                       onClick={() => {
                         if (editable) onCycle?.(path.id);
                         else if (lastPointer.current === 'touch') {
-                          setPinned(pinned?.id === path.id ? null : { id: path.id, view, index });
+                          setPinned(
+                            pinned?.id === path.id
+                              ? null
+                              : { id: path.id, label: path.id, view, index },
+                          );
                         }
                       }}
                     />
@@ -245,7 +250,7 @@ export function BodyFigure({
                 transform="rotate(45deg)"
               />
               <Stack position="relative" display="block">
-                {nameOf(spot.id)}
+                {nameOf(spot.label)}
                 {hint ? ` · ${hint}` : ''}
               </Stack>
               {second && (

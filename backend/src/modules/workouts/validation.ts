@@ -1,11 +1,12 @@
 import {
   EXERCISE_KINDS,
   MUSCLES,
+  MUSCLE_PARTS,
   WORKOUT_SIDES,
   type ExerciseInput,
   type ExerciseKind,
   type ExerciseMuscles,
-  type MuscleId,
+  type MuscleArea,
   type ExerciseRange,
   type PlanFile,
   type PlanFileExercise,
@@ -42,14 +43,21 @@ export const parseRangeText = (text: unknown): ExerciseRange | null => {
 // Only a lift with a weight keeps one; a bodyweight or timed exercise has none to ask for.
 const hasWeight = (kind: ExerciseKind): boolean => kind === 'weight and reps';
 
-const MUSCLE_IDS: readonly string[] = MUSCLES.map((muscle) => muscle.id);
+// Each part id with the Muscle it belongs to.
+const PART_MUSCLE = new Map<string, string>(
+  Object.entries(MUSCLE_PARTS).flatMap(([muscle, parts]) =>
+    parts.map((part): [string, string] => [part.id, muscle]),
+  ),
+);
 
-const parseMuscleList = (raw: unknown): Parsed<MuscleId[]> => {
-  if (!Array.isArray(raw) || !raw.every((id) => typeof id === 'string' && MUSCLE_IDS.includes(id))) {
+const AREA_IDS: readonly string[] = [...MUSCLES.map((muscle) => muscle.id), ...PART_MUSCLE.keys()];
+
+const parseMuscleList = (raw: unknown): Parsed<MuscleArea[]> => {
+  if (!Array.isArray(raw) || !raw.every((id) => typeof id === 'string' && AREA_IDS.includes(id))) {
     return fail('Muscles must be a list of known muscle ids.');
   }
   if (new Set(raw).size !== raw.length) return fail('A muscle can be listed only once.');
-  return { ok: true, value: raw as MuscleId[] };
+  return { ok: true, value: raw as MuscleArea[] };
 };
 
 // Null is "not set": the client then uses its starter list for the name.
@@ -62,6 +70,12 @@ export const parseMuscles = (raw: unknown): Parsed<ExerciseMuscles | null> => {
   if (!helps.ok) return helps;
   if (main.value.some((id) => helps.value.includes(id))) {
     return fail('A muscle cannot be both main and helping.');
+  }
+  // A Muscle id already means all of its parts, so a part beside it, in either list, is a
+  // contradiction rather than a refinement.
+  const listed = new Set<string>([...main.value, ...helps.value]);
+  if ([...listed].some((id) => listed.has(PART_MUSCLE.get(id) ?? ''))) {
+    return fail('A muscle part cannot be listed beside its own muscle.');
   }
   return { ok: true, value: { main: main.value, helps: helps.value } };
 };

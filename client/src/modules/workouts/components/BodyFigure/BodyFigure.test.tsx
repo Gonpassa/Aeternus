@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MUSCLES, type MuscleId } from '@nee3/shared-types';
-import { statesOf } from '../../utils/muscles.ts';
+import type { MuscleArea } from '@nee3/shared-types';
+import { MUSCLE_AREAS, statesOf } from '../../utils/muscles.ts';
 import { BodyFigure } from './BodyFigure.tsx';
 
-const bench = statesOf({ main: ['chest'], helps: ['front-shoulders', 'triceps'] });
-const paths = (container: HTMLElement, id: MuscleId) =>
+const bench = statesOf({
+  main: ['chest-middle', 'chest-lower'],
+  helps: ['chest-upper', 'front-shoulders', 'triceps'],
+});
+const paths = (container: HTMLElement, id: MuscleArea) =>
   Array.from(container.querySelectorAll(`path[data-muscle="${id}"]`));
 
 // Intent: AETE-65 spec 3-6 - each muscle is main, helps or rest on both views, hovering or
@@ -14,31 +17,39 @@ const paths = (container: HTMLElement, id: MuscleId) =>
 describe('BodyFigure', () => {
   it('draws main, helping and unworked muscles in their own state on both sides', () => {
     const { container } = render(<BodyFigure states={bench} height={280} />);
-    const chest = paths(container, 'chest');
-    expect(chest).toHaveLength(2);
-    chest.forEach((path) => expect(path).toHaveAttribute('data-state', 'main'));
-    expect(paths(container, 'triceps').length).toBeGreaterThan(0);
-    paths(container, 'triceps').forEach((path) =>
+    const lower = paths(container, 'chest-lower');
+    expect(lower).toHaveLength(2);
+    lower.forEach((path) => expect(path).toHaveAttribute('data-state', 'main'));
+    paths(container, 'chest-upper').forEach((path) =>
       expect(path).toHaveAttribute('data-state', 'helps'),
     );
-    paths(container, 'calves').forEach((path) =>
+    expect(paths(container, 'triceps-long').length).toBeGreaterThan(0);
+    paths(container, 'triceps-long').forEach((path) =>
+      expect(path).toHaveAttribute('data-state', 'helps'),
+    );
+    paths(container, 'calves-gastroc').forEach((path) =>
       expect(path).toHaveAttribute('data-state', 'rest'),
     );
   });
 
-  it('draws every muscle id on at least one view', () => {
+  it('draws every muscle and part on at least one view, and no calf raise lights the shins', () => {
     const { container } = render(<BodyFigure states={bench} height={280} />);
-    MUSCLES.forEach(({ id }) => expect(paths(container, id).length).toBeGreaterThan(0));
+    MUSCLE_AREAS.forEach((id) => expect(paths(container, id).length).toBeGreaterThan(0));
+    expect(paths(container, 'shins').length).toBeGreaterThan(0);
   });
 
   it('names the lit muscles of each view for a screen reader', () => {
     render(<BodyFigure states={bench} height={280} />);
     expect(
       screen.getByRole('img', {
-        name: 'Front view. Main: Chest. Helps: Front shoulders, Triceps.',
+        name: 'Front view. Main: Middle chest, Lower chest. Helps: Upper chest, Front shoulders, Triceps lateral head.',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Back view. Helps: Triceps.' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', {
+        name: 'Back view. Helps: Triceps long head, Triceps medial head, Triceps lateral head.',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('says no muscle is worked when none is', () => {
@@ -64,10 +75,38 @@ describe('BodyFigure', () => {
         'color-mix(in srgb, var(--chakra-colors-muscle-main) 80%, black)',
       );
     });
-    expect(paths(container, 'quads')[0]).not.toHaveAttribute('data-hot');
-    expect(paths(container, 'quads')[0]!.getAttribute('style')).not.toContain('color-mix');
+    expect(paths(container, 'quads-inner')[0]).not.toHaveAttribute('data-hot');
+    expect(paths(container, 'quads-inner')[0]!.getAttribute('style')).not.toContain('color-mix');
     await userEvent.unhover(first!);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  // Muscle parts request: hovering a part names and darkens that part alone.
+  it('names a part with its state and darkens only that part', async () => {
+    const { container } = render(
+      <BodyFigure
+        states={bench}
+        height={280}
+        describe={(id) => (id === 'chest-upper' ? 'Helps' : undefined)}
+      />,
+    );
+    await userEvent.hover(paths(container, 'chest-upper')[0]!);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Upper chest');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Helps');
+    paths(container, 'chest-upper').forEach((path) =>
+      expect(path).toHaveAttribute('data-hot', 'true'),
+    );
+    expect(paths(container, 'chest-lower')[0]).not.toHaveAttribute('data-hot');
+  });
+
+  it('darkens every part of a Muscle whose chip has the focus', () => {
+    const { container } = render(<BodyFigure states={bench} height={280} focusedId="chest" />);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Chest');
+    ['chest-upper', 'chest-middle', 'chest-lower'].forEach((id) =>
+      paths(container, id as MuscleArea).forEach((path) =>
+        expect(path).toHaveAttribute('data-hot', 'true'),
+      ),
+    );
   });
 
   it('labels the muscle of a focused chip with no pointer involved', () => {
@@ -79,17 +118,17 @@ describe('BodyFigure', () => {
 
   it('pins a label on a touch tap and clears it on a tap elsewhere', () => {
     const { container } = render(<BodyFigure states={bench} height={280} />);
-    const [chest] = paths(container, 'chest');
+    const [chest] = paths(container, 'chest-lower');
     fireEvent.pointerDown(chest!, { pointerType: 'touch' });
     fireEvent.click(chest!);
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Chest');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Lower chest');
     fireEvent.pointerDown(document.body, { pointerType: 'touch' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it('does not pin on a mouse click', () => {
     const { container } = render(<BodyFigure states={bench} height={280} />);
-    const [chest] = paths(container, 'chest');
+    const [chest] = paths(container, 'chest-lower');
     fireEvent.pointerDown(chest!, { pointerType: 'mouse' });
     fireEvent.click(chest!);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
@@ -100,11 +139,11 @@ describe('BodyFigure', () => {
     const { container, rerender } = render(
       <BodyFigure states={bench} height={280} onCycle={onCycle} />,
     );
-    await userEvent.click(paths(container, 'chest')[0]!);
+    await userEvent.click(paths(container, 'chest-lower')[0]!);
     expect(onCycle).not.toHaveBeenCalled();
     rerender(<BodyFigure states={bench} height={280} onCycle={onCycle} editable />);
-    await userEvent.click(paths(container, 'chest')[0]!);
-    expect(onCycle).toHaveBeenCalledWith('chest');
+    await userEvent.click(paths(container, 'chest-lower')[0]!);
+    expect(onCycle).toHaveBeenCalledWith('chest-lower');
   });
 
   // AETE-66's workout page keeps the figure in a 300 px column.

@@ -265,8 +265,12 @@ The phone's localStorage queue of sets not yet saved. Each set carries an id the
 Ends a Workout after a summary of each Exercise's sets and next weight. A lift that goes up on its own gains 5 lb only when every set reached the top of its Range; one set below the top, or left empty, keeps the weight, and the third such Workout in a row takes 10% off, rounded to 5 lb. A lift done at a weight other than the plan's runs that rule on today's weight, saves it as the Exercise's weight, restarts its count of short Workouts at 0, and the summary reads "Today 185 lb, plan 200 lb". Any other lift that reached the top says "Every set reached the top: add load next time" and asks for the new weight. An Exercise with no set logged is not part of the Workout and is left alone.
 
 **Muscle**:
-One of 20 named parts of the body the figure draws: traps, chest, front shoulders, side shoulders, rear shoulders, biceps, triceps, forearms, upper back, lats, abs, obliques, lower back, hip flexors, glutes, abductors (outer hip), adductors (inner thigh), quads, hamstrings and calves. A Muscle is a fixed list in shared-types, not a row; an Exercise points at them (ADR 0021).
+One of 21 named parts of the body the figure draws: traps, chest, front shoulders, side shoulders, rear shoulders, biceps, triceps, forearms, upper back, lats, abs, obliques, lower back, hip flexors, glutes, abductors (outer hip), adductors (inner thigh), quads, hamstrings, calves and shins (tibialis). A Muscle is a fixed list in shared-types, not a row; an Exercise points at them (ADR 0021). Ten of them are split into Parts.
 _Avoid_: Body part, muscle group
+
+**Part**:
+A named section of a Muscle, such as a head of the triceps: upper, middle and lower chest, the long and short head of the biceps, the long, lateral and medial heads of the triceps, upper, middle and lower traps, gluteus maximus and medius, rectus femoris and the outer and inner quad, gastrocnemius and soleus, the outer and inner hamstring, forearm flexors and extensors, and upper and lower abs. A Muscle saved whole means all of its Parts; a Part saved alone means that Part only. An Exercise never lists a Part beside its own Muscle (ADR 0022).
+_Avoid_: Head, section, region
 
 **Main muscle**:
 A Muscle an Exercise works hardest, drawn in red on the figure. A Routine or the whole plan shows a Muscle as main when any Exercise in it has it main.

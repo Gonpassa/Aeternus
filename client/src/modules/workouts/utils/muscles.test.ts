@@ -1,15 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import type { MuscleId, WorkoutPlan } from '@nee3/shared-types';
+import type { MuscleArea, WorkoutPlan } from '@nee3/shared-types';
 import { exercise } from '../components/testPlan.ts';
-import { exerciseRows, musclesFor, nameKey, planMuscles } from './muscles.ts';
+import {
+  compact,
+  exerciseRows,
+  expand,
+  musclesFor,
+  nameKey,
+  planMuscles,
+  planRows,
+} from './muscles.ts';
 
 // Intent: AETE-65 spec 7 - saved muscles win, else the starter list by a loosely matched
 // name, else none.
 describe('musclesFor', () => {
   it('reads the starter list for a name that has no saved muscles', () => {
     expect(musclesFor(exercise(1, 'Bench press'))).toEqual({
-      main: ['chest'],
-      helps: ['front-shoulders', 'triceps'],
+      main: ['chest-middle', 'chest-lower'],
+      helps: ['chest-upper', 'front-shoulders', 'triceps'],
     });
   });
 
@@ -20,8 +28,8 @@ describe('musclesFor', () => {
 
   it('matches a name after lowercasing, trimming, folding spaces and dropping punctuation', () => {
     const bulgarian = {
-      main: ['quads', 'glutes'],
-      helps: ['adductors', 'abductors'],
+      main: ['quads-outer', 'quads-inner', 'glutes-max'],
+      helps: ['quads-rectus', 'glutes-medius', 'adductors', 'abductors'],
     };
     expect(musclesFor(exercise(1, '  bulgarian   SPLIT squat. '))).toEqual(bulgarian);
     expect(musclesFor(exercise(2, 'Pull up'))).toEqual(musclesFor(exercise(3, 'Pull-up')));
@@ -68,7 +76,7 @@ describe('planMuscles', () => {
   };
   const of = (routineId: number | null) => {
     const byId = Object.fromEntries(planMuscles(plan, routineId).map((m) => [m.id, m]));
-    return (id: MuscleId) => byId[id]!;
+    return (id: MuscleArea) => byId[id]!;
   };
 
   it('makes a muscle main when any exercise in the plan works it hardest', () => {
@@ -78,25 +86,27 @@ describe('planMuscles', () => {
       mainIn: ['Overhead press'],
       helpsIn: ['Bench press'],
     });
-    expect(whole('chest')).toMatchObject({ state: 'main', mainIn: ['Bench press'] });
-    expect(whole('traps')).toMatchObject({
+    expect(whole('chest-lower')).toMatchObject({ state: 'main', mainIn: ['Bench press'] });
+    expect(whole('chest-upper')).toMatchObject({
       state: 'helps',
-      helpsIn: ['Overhead press', 'Barbell row'],
+      helpsIn: ['Bench press', 'Overhead press'],
     });
+    expect(whole('traps-upper')).toMatchObject({ state: 'helps', helpsIn: ['Overhead press'] });
+    expect(whole('traps-middle')).toMatchObject({ state: 'helps', helpsIn: ['Barbell row'] });
   });
 
   it('leaves a muscle no exercise in scope touches not worked, and counts an exercise once', () => {
     const push = of(10);
-    expect(push('quads')).toMatchObject({ state: 'rest', mainIn: [], helpsIn: [] });
+    expect(push('quads-inner')).toMatchObject({ state: 'rest', mainIn: [], helpsIn: [] });
     expect(push('lats').state).toBe('rest');
-    expect(of(null)('chest').mainIn).toEqual(['Bench press']);
+    expect(of(null)('chest-lower').mainIn).toEqual(['Bench press']);
   });
 
   it('narrows to one routine, ignoring exercises in other routines or in none', () => {
     const legs = of(11);
-    expect(legs('quads').state).toBe('main');
+    expect(legs('quads-outer').state).toBe('main');
     expect(legs('lats').state).toBe('main');
-    expect(legs('biceps').state).toBe('helps');
+    expect(legs('biceps-long').state).toBe('helps');
     expect(legs('side-shoulders').state).toBe('rest');
   });
 
@@ -115,5 +125,77 @@ describe('exerciseRows', () => {
     expect(exerciseRows(null)).toEqual([
       { label: 'Muscles', state: 'rest', ids: [], empty: 'Muscles not set yet.' },
     ]);
+  });
+});
+
+// Muscle parts request: a saved Muscle id means all of its parts, and a save compacts back.
+describe('expand and compact', () => {
+  it('lights all three chest parts for a save from before the parts', () => {
+    const states = expand({ main: ['chest'], helps: ['front-shoulders', 'triceps'] });
+    expect([states['chest-upper'], states['chest-middle'], states['chest-lower']]).toEqual([
+      'main',
+      'main',
+      'main',
+    ]);
+    expect(states['triceps-lateral']).toBe('helps');
+    expect(states['front-shoulders']).toBe('helps');
+  });
+
+  it('lets main win when a part is main and its Muscle helps', () => {
+    const states = expand({ main: ['chest-upper'], helps: ['chest'] });
+    expect(states['chest-upper']).toBe('main');
+    expect(states['chest-lower']).toBe('helps');
+  });
+
+  it('gives a Bench press back as parts where they differ and Muscle ids where they agree', () => {
+    const bench = musclesFor(exercise(1, 'Bench press'))!;
+    expect(compact(expand(bench))).toEqual({
+      main: ['chest-middle', 'chest-lower'],
+      helps: ['chest-upper', 'front-shoulders', 'triceps'],
+    });
+  });
+
+  it('gives a Barbell row back with each Muscle id its parts share', () => {
+    const row = musclesFor(exercise(1, 'Barbell row'))!;
+    expect(compact(expand(row))).toEqual({
+      main: ['upper-back', 'lats'],
+      helps: [
+        'traps-middle',
+        'traps-lower',
+        'rear-shoulders',
+        'biceps',
+        'forearms-flexors',
+        'lower-back',
+      ],
+    });
+  });
+
+  it('stores a Muscle id when the parts all agree, and nothing for a Muscle left alone', () => {
+    const states = expand({ main: ['chest-upper', 'chest-middle', 'chest-lower'], helps: [] });
+    expect(compact(states)).toEqual({ main: ['chest'], helps: [] });
+  });
+
+  it('keeps shins apart from calves', () => {
+    const states = expand({ main: ['calves'], helps: [] });
+    expect(states['calves-gastroc']).toBe('main');
+    expect(states['calves-soleus']).toBe('main');
+    expect(states.shins).toBe('rest');
+  });
+});
+
+describe('chips', () => {
+  it('names a Muscle when all its parts share a state and the parts otherwise', () => {
+    const rows = exerciseRows({
+      main: ['triceps'],
+      helps: ['chest-upper'],
+    });
+    expect(rows[0]!.ids).toEqual(['triceps']);
+    expect(rows[1]!.ids).toEqual(['chest-upper']);
+  });
+
+  it('lists an unworked split Muscle once under Not worked', () => {
+    const rows = planRows(planMuscles({ exercises: [], routines: [] }, null));
+    expect(rows[2]!.ids).toContain('chest');
+    expect(rows[2]!.ids).not.toContain('chest-upper');
   });
 });

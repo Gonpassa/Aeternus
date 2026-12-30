@@ -122,6 +122,22 @@ describe('workouts routes (integration)', () => {
     expect(plan.body.plan.exercises[0].muscles).toEqual(muscles);
   });
 
+  // Muscle parts request: part ids go into the same columns and come back as saved.
+  it('saves muscle parts and refuses a part beside its own muscle', async () => {
+    const created = await alice.post('/api/workouts/exercises').send(squat);
+    const id = created.body.plan.exercises[0].id;
+    const muscles = { main: ['chest-middle', 'chest-lower'], helps: ['chest-upper', 'triceps'] };
+    const saved = await alice.patch(`/api/workouts/exercises/${id}`).send({ muscles });
+    expect(saved.status).toBe(200);
+    expect(saved.body.plan.exercises[0].muscles).toEqual(muscles);
+    const beside = await alice
+      .patch(`/api/workouts/exercises/${id}`)
+      .send({ muscles: { main: ['chest'], helps: ['chest-upper'] } });
+    expect(beside.status).toBe(400);
+    const plan = await alice.get('/api/workouts/plan');
+    expect(plan.body.plan.exercises[0].muscles).toEqual(muscles);
+  });
+
   it('refuses to turn on one side at a time without right-side sets', async () => {
     const created = await alice.post('/api/workouts/exercises').send(squat);
     const id = created.body.plan.exercises[0].id;

@@ -47,11 +47,37 @@ describe('parseExerciseInput', () => {
   // AETE-65 spec 7: the PATCH accepts known ids, none repeated, none in both lists.
   it('keeps muscles that are known, distinct and in one list only', () => {
     const muscles = { main: ['chest'], helps: ['front-shoulders', 'triceps'] };
-    expect(parseExerciseInput({ ...squat, muscles })).toMatchObject({ ok: true, value: { muscles } });
+    expect(parseExerciseInput({ ...squat, muscles })).toMatchObject({
+      ok: true,
+      value: { muscles },
+    });
     expect(parseExerciseInput({ ...squat, muscles: null })).toMatchObject({
       ok: true,
       value: { muscles: null },
     });
+  });
+
+  // Muscle parts request: a part id is accepted, but never beside its own Muscle.
+  it('keeps a part id, and a save from before the parts that names whole Muscles', () => {
+    const muscles = { main: ['chest-upper'], helps: ['chest-lower', 'triceps-long'] };
+    expect(parseExerciseInput({ ...squat, muscles })).toMatchObject({
+      ok: true,
+      value: { muscles },
+    });
+  });
+
+  it.each([
+    ['in one list', { main: ['chest', 'chest-upper'], helps: [] }],
+    ['across the two lists', { main: ['chest'], helps: ['chest-upper'] }],
+    ['across the two lists the other way', { main: ['triceps-long'], helps: ['triceps'] }],
+  ])('refuses a part beside its own Muscle %s', (_where, muscles) => {
+    expect(parseExerciseInput({ ...squat, muscles }).ok).toBe(false);
+  });
+
+  it('refuses a part id that belongs to no Muscle', () => {
+    expect(parseExerciseInput({ ...squat, muscles: { main: ['chest-top'], helps: [] } }).ok).toBe(
+      false,
+    );
   });
 
   it.each([

@@ -1,10 +1,10 @@
-import type { MuscleId, Routine, WorkoutPlan } from '@nee3/shared-types';
+import type { Routine, WorkoutPlan } from '@nee3/shared-types';
 import { Card } from '../../../../../atoms/Card/Card.tsx';
 import { Dot } from '../../../../../atoms/Dot/Dot.tsx';
 import { Heading } from '../../../../../atoms/Heading/Heading.tsx';
 import { Stack } from '../../../../../atoms/Stack/Stack.tsx';
 import { Text } from '../../../../../atoms/Text/Text.tsx';
-import { planMuscles, type MuscleState } from '../../../utils/muscles.ts';
+import { planMuscles, type AreaStates, type MuscleState } from '../../../utils/muscles.ts';
 import { BodyFigure } from '../../BodyFigure/BodyFigure.tsx';
 
 const KEY: { state: Exclude<MuscleState, 'rest'>; label: string }[] = [
@@ -17,7 +17,7 @@ const KEY: { state: Exclude<MuscleState, 'rest'>; label: string }[] = [
 export function RoutineMuscles({ plan, routine }: { plan: WorkoutPlan; routine: Routine }) {
   const states = Object.fromEntries(
     planMuscles(plan, routine.id).map((muscle) => [muscle.id, muscle.state]),
-  ) as Record<MuscleId, MuscleState>;
+  ) as AreaStates;
   return (
     <Card>
       <Heading as="h2" variant="card" mb="3">
