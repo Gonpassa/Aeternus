@@ -14,6 +14,7 @@
     "db:migrate": "ts-node src/db/migrate.ts",
     "seed:test-entries": "USE_TEST_DB=true ts-node src/scripts/seedTestEntries.ts",
     "migrate:mongo": "ts-node src/scripts/migrateMongoJournal.ts",
+    "notes:import": "ts-node src/scripts/importNotes.ts",
     "journal:pull": "ts-node src/scripts/journalChat/pull.ts",
     "journal:chat": "ts-node src/scripts/journalChat/chat.ts",
     "journal:extract": "ts-node src/scripts/journalChat/extract.ts"
