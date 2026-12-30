@@ -314,22 +314,6 @@ describe('workouts routes (integration)', () => {
     expect((await alice.post('/api/workouts/plan/import').send(strongliftsPlan)).status).toBe(409);
   });
 
-  it('loads the starter plan into an empty plan', async () => {
-    const res = await alice.post('/api/workouts/plan/starter');
-    expect(res.status).toBe(201);
-    expect(res.body.plan.routines.map((r: { name: string }) => r.name)).toEqual([
-      'Back and chest',
-      'Shoulders and triceps',
-      'Legs',
-    ]);
-    expect(res.body.plan.exercises).toHaveLength(22);
-  });
-
-  it('will not load the starter plan over a plan that has routines', async () => {
-    await alice.post('/api/workouts/routines').send({ name: 'Mine' });
-    expect((await alice.post('/api/workouts/plan/starter')).status).toBe(409);
-  });
-
   it('keeps each user’s plan to themselves', async () => {
     await alice.post('/api/workouts/plan/import').send(strongliftsPlan);
     expect((await bob.get('/api/workouts/plan')).body.plan.routines).toEqual([]);

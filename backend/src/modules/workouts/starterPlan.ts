@@ -1,8 +1,7 @@
 import type { PlanFile } from '@nee3/shared-types';
 
 // The plan every new account starts with: three Routines that take turns, every weight blank
-// so the first workout asks for each. It is public in this repository on purpose; it holds
-// no personal data.
+// so the first workout asks for each. It is public in this repository on purpose.
 export const starterPlan: PlanFile = {
   routines: [
     {

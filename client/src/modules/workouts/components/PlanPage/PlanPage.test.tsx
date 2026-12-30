@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { plan } from '../testPlan.ts';
 import { PlanPage } from './PlanPage.tsx';
 
-const state = vi.hoisted(() => ({ plan: null as unknown, startStarter: vi.fn() }));
+const state = vi.hoisted(() => ({ plan: null as unknown }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/x">{children}</a>,
 }));
@@ -14,7 +14,6 @@ vi.mock('../../api/workoutHooks.ts', () => {
   return {
     useWorkoutPlan: () => ({ data: state.plan, isPending: false, isError: false }),
     useImportPlanFile: idle,
-    useStarterPlan: () => ({ mutate: state.startStarter, isPending: false }),
     useCreateRoutine: idle,
     useCreateExercise: idle,
     useRenameRoutine: idle,
@@ -48,14 +47,6 @@ describe('PlanPage', () => {
     expect(screen.getByText('No routines yet.')).toBeInTheDocument();
     expect(screen.getByText('Load a plan file')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'New routine' })).toBeInTheDocument();
-  });
-
-  // AETE-90: an empty plan offers the starter plan beside Load a plan file.
-  it('loads the starter plan from the empty plan', async () => {
-    state.plan = { exercises: [], routines: [] };
-    render(<PlanPage tab="routines" onTabChange={vi.fn()} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Use the starter plan' }));
-    expect(state.startStarter).toHaveBeenCalledTimes(1);
   });
 
   it('lists the library A to Z with a chip per routine using each, or Not in a routine', () => {
