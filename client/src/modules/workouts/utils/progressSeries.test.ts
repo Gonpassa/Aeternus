@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ExerciseProgressEntry } from '@nee3/shared-types';
-import { buildProgress, describeProgress, valueText } from './progressSeries.ts';
+import { buildProgress, describeProgress, startedNowText, valueText } from './progressSeries.ts';
 
 const lift = {
   kind: 'weight and reps' as const,
@@ -97,5 +97,41 @@ describe('buildProgress', () => {
       'Weight progress: started 200 lb, now 205 lb; next 205 lb',
     );
     expect(valueText(45, 's')).toBe('45 s');
+  });
+});
+
+// Intent (AETE-91, the captain): "165 → 200 lb", "Best set 5 → 9 reps", "L 18 → 30 s · R 20 → 30 s".
+describe('startedNowText', () => {
+  const shape = { oneSideAtATime: false, weight: null, weightIsEach: false, targetWeight: null };
+  const workout = (
+    id: string,
+    sets: { side: 'both' | 'left' | 'right'; reps: number; weight: number | null }[],
+  ) => ({
+    clientId: id,
+    startedAt: `2026-12-0${id.slice(-1)}T15:00:00.000Z`,
+    sets,
+  });
+  it('reads a lift, reps and a one-side hold', () => {
+    const lifted = buildProgress({ ...shape, kind: 'weight and reps' }, [
+      workout('w1', [{ side: 'both', reps: 5, weight: 165 }]),
+      workout('w2', [{ side: 'both', reps: 5, weight: 200 }]),
+    ]);
+    expect(startedNowText(lifted)).toBe('165 → 200 lb');
+    const reps = buildProgress({ ...shape, kind: 'reps' }, [
+      workout('w1', [{ side: 'both', reps: 5, weight: null }]),
+      workout('w2', [{ side: 'both', reps: 9, weight: null }]),
+    ]);
+    expect(startedNowText(reps)).toBe('Best set 5 → 9 reps');
+    const hold = buildProgress({ ...shape, kind: 'hold', oneSideAtATime: true }, [
+      workout('w1', [
+        { side: 'left', reps: 18, weight: null },
+        { side: 'right', reps: 20, weight: null },
+      ]),
+      workout('w2', [
+        { side: 'left', reps: 30, weight: null },
+        { side: 'right', reps: 30, weight: null },
+      ]),
+    ]);
+    expect(startedNowText(hold)).toBe('L 18 → 30 s · R 20 → 30 s');
   });
 });

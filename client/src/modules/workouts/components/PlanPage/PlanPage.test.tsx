@@ -31,8 +31,8 @@ describe('PlanPage', () => {
     render(<PlanPage tab="routines" onTabChange={vi.fn()} />);
     expect(screen.getByText('Routines take turns in this order.')).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Back and chest',
-      'Legs',
+      'Back and chest ›',
+      'Legs ›',
       'Muscles in your plan',
     ]);
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));

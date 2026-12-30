@@ -36,6 +36,7 @@ import { Route as NotesReviewIndexRouteImport } from './routes/notes/review/inde
 import { Route as NotesTopicsIndexRouteImport } from './routes/notes/topics/index'
 import { Route as NotesTopicsTopicIdRouteImport } from './routes/notes/topics/$topicId'
 import { Route as WorkoutsExercisesExerciseIdRouteImport } from './routes/workouts/exercises/$exerciseId'
+import { Route as WorkoutsRoutinesRoutineIdRouteImport } from './routes/workouts/routines/$routineId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -173,6 +174,12 @@ const WorkoutsExercisesExerciseIdRoute =
     path: '/workouts/exercises/$exerciseId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const WorkoutsRoutinesRoutineIdRoute =
+  WorkoutsRoutinesRoutineIdRouteImport.update({
+    id: '/workouts/routines/$routineId',
+    path: '/workouts/routines/$routineId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/notes/read/new': typeof NotesReadNewRoute
   '/notes/topics/$topicId': typeof NotesTopicsTopicIdRoute
   '/workouts/exercises/$exerciseId': typeof WorkoutsExercisesExerciseIdRoute
+  '/workouts/routines/$routineId': typeof WorkoutsRoutinesRoutineIdRoute
   '/notes/read/': typeof NotesReadIndexRoute
   '/notes/review/': typeof NotesReviewIndexRoute
   '/notes/topics/': typeof NotesTopicsIndexRoute
@@ -228,6 +236,7 @@ export interface FileRoutesByTo {
   '/notes/read/new': typeof NotesReadNewRoute
   '/notes/topics/$topicId': typeof NotesTopicsTopicIdRoute
   '/workouts/exercises/$exerciseId': typeof WorkoutsExercisesExerciseIdRoute
+  '/workouts/routines/$routineId': typeof WorkoutsRoutinesRoutineIdRoute
   '/notes/read': typeof NotesReadIndexRoute
   '/notes/review': typeof NotesReviewIndexRoute
   '/notes/topics': typeof NotesTopicsIndexRoute
@@ -258,6 +267,7 @@ export interface FileRoutesById {
   '/notes/read/new': typeof NotesReadNewRoute
   '/notes/topics/$topicId': typeof NotesTopicsTopicIdRoute
   '/workouts/exercises/$exerciseId': typeof WorkoutsExercisesExerciseIdRoute
+  '/workouts/routines/$routineId': typeof WorkoutsRoutinesRoutineIdRoute
   '/notes/read/': typeof NotesReadIndexRoute
   '/notes/review/': typeof NotesReviewIndexRoute
   '/notes/topics/': typeof NotesTopicsIndexRoute
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | '/notes/read/new'
     | '/notes/topics/$topicId'
     | '/workouts/exercises/$exerciseId'
+    | '/workouts/routines/$routineId'
     | '/notes/read/'
     | '/notes/review/'
     | '/notes/topics/'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/notes/read/new'
     | '/notes/topics/$topicId'
     | '/workouts/exercises/$exerciseId'
+    | '/workouts/routines/$routineId'
     | '/notes/read'
     | '/notes/review'
     | '/notes/topics'
@@ -347,6 +359,7 @@ export interface FileRouteTypes {
     | '/notes/read/new'
     | '/notes/topics/$topicId'
     | '/workouts/exercises/$exerciseId'
+    | '/workouts/routines/$routineId'
     | '/notes/read/'
     | '/notes/review/'
     | '/notes/topics/'
@@ -377,6 +390,7 @@ export interface RootRouteChildren {
   NotesReadNewRoute: typeof NotesReadNewRoute
   NotesTopicsTopicIdRoute: typeof NotesTopicsTopicIdRoute
   WorkoutsExercisesExerciseIdRoute: typeof WorkoutsExercisesExerciseIdRoute
+  WorkoutsRoutinesRoutineIdRoute: typeof WorkoutsRoutinesRoutineIdRoute
   NotesReadIndexRoute: typeof NotesReadIndexRoute
   NotesReviewIndexRoute: typeof NotesReviewIndexRoute
   NotesTopicsIndexRoute: typeof NotesTopicsIndexRoute
@@ -573,6 +587,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkoutsExercisesExerciseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workouts/routines/$routineId': {
+      id: '/workouts/routines/$routineId'
+      path: '/workouts/routines/$routineId'
+      fullPath: '/workouts/routines/$routineId'
+      preLoaderRoute: typeof WorkoutsRoutinesRoutineIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -601,6 +622,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotesReadNewRoute: NotesReadNewRoute,
   NotesTopicsTopicIdRoute: NotesTopicsTopicIdRoute,
   WorkoutsExercisesExerciseIdRoute: WorkoutsExercisesExerciseIdRoute,
+  WorkoutsRoutinesRoutineIdRoute: WorkoutsRoutinesRoutineIdRoute,
   NotesReadIndexRoute: NotesReadIndexRoute,
   NotesReviewIndexRoute: NotesReviewIndexRoute,
   NotesTopicsIndexRoute: NotesTopicsIndexRoute,
