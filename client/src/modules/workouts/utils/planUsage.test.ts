@@ -12,7 +12,6 @@ const exercise = (id: number, name: string): Exercise => ({
   range: { min: 8, max: 8 },
   weight: null,
   weightIsEach: false,
-  targetWeight: null,
   note: null,
   goesUpOnItsOwn: false,
   muscles: null,

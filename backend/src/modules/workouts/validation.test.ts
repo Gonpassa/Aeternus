@@ -37,25 +37,11 @@ describe('parseExerciseInput', () => {
         range: { min: 5, max: 5 },
         weight: 45,
         weightIsEach: false,
-        targetWeight: null,
         note: null,
         goesUpOnItsOwn: false,
         muscles: null,
       },
     });
-  });
-
-  // AETE-91 (the captain chose ahead=target): a weight the lift is working towards.
-  it('keeps a target weight only on a weight and reps exercise, above zero', () => {
-    expect(parseExerciseInput({ ...squat, targetWeight: 225 })).toMatchObject({
-      ok: true,
-      value: { targetWeight: 225 },
-    });
-    expect(parseExerciseInput({ ...squat, targetWeight: 0 }).ok).toBe(false);
-    expect(parseExerciseInput({ ...squat, targetWeight: '225' }).ok).toBe(false);
-    expect(parseExerciseInput({ ...squat, kind: 'hold', weight: null, targetWeight: 225 }).ok).toBe(
-      false,
-    );
   });
 
   // AETE-65 spec 7: the PATCH accepts known ids, none repeated, none in both lists.

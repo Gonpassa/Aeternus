@@ -76,7 +76,6 @@ export function ProgressGraph({ progress, label, variant = 'full' }: ProgressGra
   const numbers = [
     ...days.map((point) => point.value),
     ...(progress.next === null ? [] : [progress.next]),
-    ...(progress.target === null ? [] : [progress.target]),
   ];
   const low = Math.min(...numbers);
   const high = Math.max(...numbers);
@@ -123,18 +122,6 @@ export function ProgressGraph({ progress, label, variant = 'full' }: ProgressGra
         aria-label={describeProgress(progress, label)}
         style={{ display: 'block', overflow: 'visible' }}
       >
-        {progress.target !== null && (
-          <line
-            data-testid="target-line"
-            x1={PAD}
-            x2={WIDTH - PAD}
-            y1={yAt(progress.target)}
-            y2={yAt(progress.target)}
-            stroke={MOSS}
-            strokeWidth="1.5"
-            strokeDasharray="5 4"
-          />
-        )}
         {progress.series.map(({ side, points }) => {
           const color = lineColor(side);
           const coords = points.map((point) => ({
@@ -222,11 +209,6 @@ export function ProgressGraph({ progress, label, variant = 'full' }: ProgressGra
               </Text>
             )}
           </Stack>
-          {progress.target !== null && (
-            <Text variant="muted" textStyle="label">
-              Dashed line: target {valueText(progress.target, progress.unit)}
-            </Text>
-          )}
           {callout.length > 0 && (
             <Stack direction="column" gap="0.5" role="status">
               <Text textStyle="label">{dateText(callout[0]?.point.startedAt as string)}</Text>

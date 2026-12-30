@@ -7,7 +7,6 @@ const lift = {
   oneSideAtATime: false,
   weight: 205,
   weightIsEach: false,
-  targetWeight: null,
 };
 const set = (reps: number, weight: number | null, side: 'both' | 'left' | 'right' = 'both') => ({
   side,
@@ -20,8 +19,7 @@ const day = (clientId: string, startedAt: string, sets: ExerciseProgressEntry['s
   sets,
 });
 
-// Intent (AETE-91, the captain): one point per workout, a lift's heaviest weight (or its
-// estimated one-rep max), reps-only best set reps, holds the longest hold, L and R for one side.
+// Intent (AETE-91, the captain): one point per workout, a lift's heaviest weight, reps-only best set reps, holds the longest hold, L and R for one side.
 describe('buildProgress', () => {
   const bench = [
     day('w1', '2026-12-01T15:00:00.000Z', [set(5, 200), set(5, 200), set(3, 200)]),
@@ -36,17 +34,8 @@ describe('buildProgress', () => {
     expect(progress.next).toBe(205);
   });
 
-  it('draws the best set’s weight x (1 + reps / 30) for e1rm, with no next or target', () => {
-    const progress = buildProgress({ ...lift, targetWeight: 225 }, bench, 'e1rm');
-    // 200 x (1 + 5/30) = 233.3; 205 x (1 + 5/30) = 239.2 beats 205 x (1 + 4/30) = 232.3.
-    expect(progress.series[0]?.points.map((point) => point.value)).toEqual([233.3, 239.2]);
-    expect(progress.next).toBeNull();
-    expect(progress.target).toBeNull();
-  });
-
-  it('carries the target weight and reads dumbbells as each', () => {
-    const progress = buildProgress({ ...lift, weightIsEach: true, targetWeight: 80 }, bench);
-    expect(progress.target).toBe(80);
+  it('reads dumbbells as each', () => {
+    const progress = buildProgress({ ...lift, weightIsEach: true }, bench);
     expect(progress.unit).toBe('lb each');
   });
 
@@ -102,7 +91,7 @@ describe('buildProgress', () => {
 
 // Intent (AETE-91, the captain): "165 → 200 lb", "Best set 5 → 9 reps", "L 18 → 30 s · R 20 → 30 s".
 describe('startedNowText', () => {
-  const shape = { oneSideAtATime: false, weight: null, weightIsEach: false, targetWeight: null };
+  const shape = { oneSideAtATime: false, weight: null, weightIsEach: false };
   const workout = (
     id: string,
     sets: { side: 'both' | 'left' | 'right'; reps: number; weight: number | null }[],
