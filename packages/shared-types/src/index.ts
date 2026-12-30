@@ -1016,6 +1016,8 @@ export interface Exercise {
   weight: number | null;
   // Dumbbells: the weight is per hand.
   weightIsEach: boolean;
+  // Pounds the user is working towards, drawn as a dashed line on the progress graph. Null for none.
+  targetWeight: number | null;
   note: string | null;
   goesUpOnItsOwn: boolean;
   // Null until set; the client then falls back to its starter list by name.
@@ -1031,6 +1033,7 @@ export interface ExerciseInput {
   range: ExerciseRange;
   weight?: number | null;
   weightIsEach?: boolean;
+  targetWeight?: number | null;
   note?: string | null;
   goesUpOnItsOwn?: boolean;
   muscles?: ExerciseMuscles | null;
@@ -1209,4 +1212,16 @@ export interface ExerciseWeightEntry {
 
 export interface ExerciseWeightsResponse {
   entries: ExerciseWeightEntry[];
+}
+
+// One finished workout's done sets of an Exercise, for its progress graph.
+export interface ExerciseProgressEntry {
+  clientId: string;
+  startedAt: string;
+  sets: { side: WorkoutSide; reps: number; weight: number | null }[];
+}
+
+// Oldest first, so the graph reads left to right.
+export interface ExerciseProgressResponse {
+  entries: ExerciseProgressEntry[];
 }

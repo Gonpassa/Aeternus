@@ -797,6 +797,8 @@ export const exercises = pgTable(
     rangeMax: integer('range_max').notNull(),
     weight: numeric('weight'),
     weightIsEach: boolean('weight_is_each').notNull().default(false),
+    // A weight the user is working towards; the progress graph draws it as a dashed line.
+    targetWeight: numeric('target_weight'),
     note: text('note'),
     goesUpOnItsOwn: boolean('goes_up_on_its_own').notNull().default(false),
     // Both null until the muscles are set on the Exercise; the client's starter list fills in.

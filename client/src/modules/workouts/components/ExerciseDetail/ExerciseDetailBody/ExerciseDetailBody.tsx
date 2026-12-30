@@ -12,6 +12,7 @@ import { useCreateExercise, useReplaceSlot, useUpdateExercise } from '../../../a
 import { addedExercise, exercisesNotIn, routinesUsing } from '../../../utils/planUsage.ts';
 import { ExerciseMuscles } from '../../ExerciseMuscles/ExerciseMuscles.tsx';
 import { ExerciseForm } from '../../ExerciseForm/ExerciseForm.tsx';
+import { ProgressCard } from '../../ProgressCard/ProgressCard.tsx';
 import { WeightsByDate } from '../../WeightsByDate/WeightsByDate.tsx';
 import { ExercisePicker } from '../../ExercisePicker/ExercisePicker.tsx';
 
@@ -112,6 +113,7 @@ export function ExerciseDetailBody({
             Replace in {from.name}
           </Button>
         )}
+        <ProgressCard exercise={exercise} />
         {!wide && muscles}
         <ExerciseForm
           key={exercise.id}

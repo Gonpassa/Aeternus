@@ -21,6 +21,7 @@ const exerciseValues = (userId: number, input: Required<ExerciseInput>) => ({
   rangeMax: input.range.max,
   weight: input.weight === null ? null : String(input.weight),
   weightIsEach: input.weightIsEach,
+  targetWeight: input.targetWeight === null ? null : String(input.targetWeight),
   note: input.note,
   goesUpOnItsOwn: input.goesUpOnItsOwn,
   musclesMain: input.muscles === null ? null : input.muscles.main,

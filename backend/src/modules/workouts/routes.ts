@@ -17,6 +17,7 @@ import {
 import {
   discard,
   finish,
+  getExerciseProgress,
   getExerciseWeights,
   getHistory,
   getState,
@@ -45,6 +46,7 @@ router.delete('/routines/:routineId/slots/:slotId', deleteRoutineSlot);
 router.get('/state', getState);
 router.get('/history', getHistory);
 router.get('/exercises/:exerciseId/weights', getExerciseWeights);
+router.get('/exercises/:exerciseId/progress', getExerciseProgress);
 router.put('/sets', putSet);
 router.get('/sessions/:clientId/summary', getSummary);
 router.post('/sessions/:clientId/finish', finish);

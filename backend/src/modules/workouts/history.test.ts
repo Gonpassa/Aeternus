@@ -171,6 +171,31 @@ describe('workout history routes (integration)', () => {
     expect(other.body.entries).toEqual([]);
   });
 
+  // AETE-91 (the captain): each exercise's progress as a graph, one point per finished workout.
+  it('gives an exercise’s done sets by finished workout, oldest first', async () => {
+    const plan = await loadPlan();
+    const routine = plan.routines[0] as { id: number };
+    const bench = named(plan, 'Bench press');
+    await doWorkout('workout-p-1', routine.id, bench, [5, 5, 5, 5, null]);
+    await doWorkout('workout-p-2', routine.id, { ...bench, weight: 50 }, [5, 5, 5, 5, 5]);
+    await logSet('workout-p-open', routine.id, { ...bench, weight: 55 }, 1, 5);
+
+    const res = await alice.get(`/api/workouts/exercises/${bench.id}/progress`);
+    expect(res.status).toBe(200);
+    expect(res.body.entries.map((e: { clientId: string }) => e.clientId)).toEqual([
+      'workout-p-1',
+      'workout-p-2',
+    ]);
+    expect(res.body.entries[0].sets).toEqual(
+      [5, 5, 5, 5].map((reps) => ({ side: 'both', reps, weight: 45 })),
+    );
+    expect(res.body.entries[1].sets).toHaveLength(5);
+    expect(res.body.entries[1].sets[0]).toMatchObject({ weight: 50 });
+    const other = await bob.get(`/api/workouts/exercises/${bench.id}/progress`);
+    expect(other.body.entries).toEqual([]);
+    expect((await alice.get('/api/workouts/exercises/zero/progress')).status).toBe(404);
+  });
+
   it('carries each-hand dumbbells and bodyweight reps lines', async () => {
     const plan = await loadPlan();
     const routine = plan.routines[0] as { id: number };

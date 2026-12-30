@@ -85,6 +85,7 @@ export const parseMuscles = (raw: unknown): Parsed<ExerciseMuscles | null> => {
 export const parseExerciseInput = (raw: unknown): Parsed<Required<ExerciseInput>> => {
   if (!isObject(raw)) return fail('An exercise must be an object.');
   const { name, kind, sets, setsRight, oneSideAtATime, range, weight, weightIsEach, note } = raw;
+  const { targetWeight } = raw;
   const muscles = parseMuscles(raw.muscles);
   if (!muscles.ok) return muscles;
   if (typeof name !== 'string' || collapse(name) === '' || collapse(name).length > MAX_NAME) {
@@ -119,6 +120,20 @@ export const parseExerciseInput = (raw: unknown): Parsed<Required<ExerciseInput>
     }
     storedWeight = weight;
   }
+  let storedTarget: number | null = null;
+  if (targetWeight !== undefined && targetWeight !== null) {
+    if (!hasWeight(exerciseKind))
+      return fail('Only a weight and reps exercise has a target weight.');
+    if (
+      typeof targetWeight !== 'number' ||
+      !Number.isFinite(targetWeight) ||
+      targetWeight <= 0 ||
+      targetWeight > 2000
+    ) {
+      return fail('A target weight must be a positive number of pounds.');
+    }
+    storedTarget = targetWeight;
+  }
   if (note !== undefined && note !== null && (typeof note !== 'string' || note.length > MAX_NOTE)) {
     return fail('A note must be text of up to 500 characters.');
   }
@@ -133,6 +148,7 @@ export const parseExerciseInput = (raw: unknown): Parsed<Required<ExerciseInput>
       oneSideAtATime: oneSided,
       range: { min: range.min, max: range.max },
       weight: storedWeight,
+      targetWeight: storedTarget,
       weightIsEach: hasWeight(exerciseKind) && weightIsEach === true,
       note: noteText,
       goesUpOnItsOwn: hasWeight(exerciseKind) && raw.goesUpOnItsOwn === true,

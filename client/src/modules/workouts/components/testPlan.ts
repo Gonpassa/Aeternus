@@ -10,6 +10,7 @@ export const exercise = (id: number, name: string, extra: Partial<Exercise> = {}
   range: { min: 5, max: 5 },
   weight: 200,
   weightIsEach: false,
+  targetWeight: null,
   note: null,
   goesUpOnItsOwn: false,
   muscles: null,
