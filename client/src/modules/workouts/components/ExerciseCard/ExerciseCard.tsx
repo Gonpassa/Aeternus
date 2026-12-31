@@ -53,6 +53,7 @@ export function ExerciseCard({
   onEditSet,
   onEditWeight,
   onSwap,
+  onRemove,
   onSaveWeight,
 }: {
   exercise: Exercise;
@@ -62,6 +63,7 @@ export function ExerciseCard({
   onEditSet: (setNumber: number, side: WorkoutSide) => void;
   onEditWeight: () => void;
   onSwap: () => void;
+  onRemove?: () => void;
   onSaveWeight: (weight: number) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -174,6 +176,13 @@ export function ExerciseCard({
                 })}
               </Stack>
             ))}
+          </Stack>
+        )}
+        {onRemove && (
+          <Stack>
+            <Button size="sm" variant="ghost" onClick={onRemove}>
+              Remove from today
+            </Button>
           </Stack>
         )}
       </Stack>

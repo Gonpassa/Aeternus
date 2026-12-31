@@ -14,7 +14,8 @@ export interface LoggedSet {
 }
 
 // The workout in progress, kept on the phone so it survives a locked screen or a reload. `cards`
-// is today's Exercise for each Slot, which a swap changes for today only. `hold` and `rest` are
+// is today's Exercise for each Slot, which a swap changes for today only. A card added for today
+// has `added` and a negative slotId, so it never collides with a Slot's id. `hold` and `rest` are
 // the two things the bar at the bottom can show; both count from the time they began, never
 // from a running counter.
 export interface ActiveWorkout {
@@ -22,7 +23,7 @@ export interface ActiveWorkout {
   routineId: number;
   routineName: string;
   startedAt: string;
-  cards: { slotId: number; exerciseId: number }[];
+  cards: { slotId: number; exerciseId: number; added?: true }[];
   sets: Record<string, LoggedSet>;
   // Today's weight by exercise id, set from the weight button; a lift not in it is done at the
   // plan's weight. A workout stored before weights were kept has none.
@@ -88,8 +89,15 @@ export const startWorkout = (routine: Routine, clientId: string, now: Date): Act
   rest: null,
 });
 
+// A card at the bottom for today only; the routine and plan never change.
+export const addExercise = (active: ActiveWorkout, exerciseId: number): ActiveWorkout => {
+  const lowest = Math.min(0, ...active.cards.map((card) => card.slotId));
+  return { ...active, cards: [...active.cards, { slotId: lowest - 1, exerciseId, added: true }] };
+};
+
 // A workout left open on the server and not on this phone: the cards are the routine's, with
-// the sets the server holds. A swap is for today on the phone that made it, so it is not here.
+// the sets the server holds. A swap is for today on the phone that made it, so it is not here;
+// an exercise with sets and no card gets an added card so its sets are never hidden.
 export const resumeWorkout = (open: OpenWorkout, routine: Routine): ActiveWorkout => {
   const base = startWorkout(routine, open.clientId, new Date(open.startedAt));
   const sets: Record<string, LoggedSet> = Object.fromEntries(
@@ -105,7 +113,14 @@ export const resumeWorkout = (open: OpenWorkout, routine: Routine): ActiveWorkou
     .forEach((set) => {
       if (set.weight !== null) weights[set.exerciseId] = set.weight;
     });
-  return { ...base, sets, weights };
+  const shown = new Set(base.cards.map((card) => card.exerciseId));
+  let next = base;
+  open.sets.forEach((set) => {
+    if (shown.has(set.exerciseId)) return;
+    shown.add(set.exerciseId);
+    next = addExercise(next, set.exerciseId);
+  });
+  return { ...next, sets, weights };
 };
 
 export const swapExercise = (
@@ -117,6 +132,21 @@ export const swapExercise = (
   cards: active.cards.map((card) => (card.slotId === slotId ? { ...card, exerciseId } : card)),
   hold: null,
 });
+
+// A hold running on the removed card's exercise ends with it, as a swap ends it.
+export const removeCard = (active: ActiveWorkout, slotId: number): ActiveWorkout => {
+  const removed = active.cards.find((card) => card.slotId === slotId);
+  const holdIsRemoved =
+    removed !== undefined && active.hold?.key.startsWith(`${removed.exerciseId}-`);
+  return {
+    ...active,
+    cards: active.cards.filter((card) => card.slotId !== slotId),
+    hold: holdIsRemoved ? null : active.hold,
+  };
+};
+
+export const hasLoggedSet = (active: ActiveWorkout, exerciseId: number): boolean =>
+  Object.keys(active.sets).some((key) => key.startsWith(`${exerciseId}-`));
 
 export const cancelHold = (active: ActiveWorkout): ActiveWorkout => ({ ...active, hold: null });
 

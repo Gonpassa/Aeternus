@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '@nee3/shared-types';
 import {
+  addExercise,
   editSet,
   formatClock,
+  removeCard,
   resumeWorkout,
   setTodayWeight,
   setKey,
@@ -249,5 +251,70 @@ describe('editSet', () => {
     expect(cleared.request?.reps).toBeNull();
     expect(cleared.active.sets).toEqual({});
     expect(cleared.active.rest).toBeNull();
+  });
+});
+
+// Intent (AETE-109): an exercise added mid-workout is a card for today only, at the bottom, with
+// its own id that no Slot has, and Remove from today takes it away.
+describe('addExercise and removeCard', () => {
+  it('appends an added card with the next unused negative slot id and keeps the routine', () => {
+    const once = addExercise(fresh(), 7);
+    const twice = addExercise(once, 8);
+    expect(twice.cards).toEqual([
+      { slotId: 1, exerciseId: 1 },
+      { slotId: -1, exerciseId: 7, added: true },
+      { slotId: -2, exerciseId: 8, added: true },
+    ]);
+  });
+
+  it('does not reuse the id of a removed card that is not the last', () => {
+    const three = addExercise(addExercise(addExercise(fresh(), 7), 8), 9);
+    const gone = removeCard(three, -2);
+    expect(addExercise(gone, 10).cards.map((card) => card.slotId)).toEqual([1, -1, -3, -4]);
+  });
+
+  it('ends a hold running on the removed card and keeps another exercise’s hold', () => {
+    const hold = { key: '7-1-both', startedAt: at(1).toISOString() };
+    const added = { ...addExercise(fresh(), 7), hold };
+    expect(removeCard(added, -1).hold).toBeNull();
+    expect(removeCard({ ...added, hold: { ...hold, key: '1-1-both' } }, -1).hold?.key).toBe(
+      '1-1-both',
+    );
+  });
+
+  it('drops only the card with that slot id', () => {
+    const removed = removeCard(addExercise(fresh(), 7), -1);
+    expect(removed.cards).toEqual([{ slotId: 1, exerciseId: 1 }]);
+  });
+});
+
+// Intent (AETE-109): resuming on another device shows an added exercise's sets, never hiding them.
+describe('resumeWorkout with an added exercise', () => {
+  const routine = { id: 9, name: 'Back and chest', slots: [{ id: 1, exerciseId: 1 }] };
+  const saved = (exerciseId: number, setNumber: number) => ({
+    clientId: `s${exerciseId}-${setNumber}`,
+    exerciseId,
+    setNumber,
+    side: 'both' as const,
+    reps: 5,
+    weight: 100,
+    loggedAt: at(setNumber).toISOString(),
+  });
+
+  it('appends one added card per exercise with sets and no card', () => {
+    const resumed = resumeWorkout(
+      {
+        clientId: 'workout-client-id-0001',
+        routineId: 9,
+        startedAt: at(0).toISOString(),
+        sets: [saved(1, 1), saved(7, 1), saved(7, 2), saved(8, 1)],
+      },
+      routine,
+    );
+    expect(resumed.cards).toEqual([
+      { slotId: 1, exerciseId: 1 },
+      { slotId: -1, exerciseId: 7, added: true },
+      { slotId: -2, exerciseId: 8, added: true },
+    ]);
   });
 });
