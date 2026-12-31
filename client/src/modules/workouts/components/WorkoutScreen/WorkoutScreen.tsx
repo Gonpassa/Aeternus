@@ -25,17 +25,21 @@ import { useActiveWorkout, writeActive } from '../../utils/activeWorkoutStore.ts
 import { enqueueSet } from '../../utils/outbox.ts';
 import { enqueueWeight, usePendingWeights } from '../../utils/weightOutbox.ts';
 import {
+  addExercise,
   cancelHold,
   editSet,
   endRest,
+  removeCard,
   setKey,
   setTodayWeight,
   swapExercise,
   tapSet,
   todayWeight,
+  hasLoggedSet,
   type ActiveWorkout,
 } from '../../utils/workoutLogic.ts';
 import { ExerciseCard } from '../ExerciseCard/ExerciseCard.tsx';
+import { AddSheet } from '../AddSheet/AddSheet.tsx';
 import { DiscardDialog } from '../DiscardDialog/DiscardDialog.tsx';
 import { FinishSheet } from '../FinishSheet/FinishSheet.tsx';
 import { RestBar } from '../RestBar/RestBar.tsx';
@@ -58,6 +62,7 @@ export function WorkoutScreen() {
     setNumber: number;
     side: WorkoutSide;
   } | null>(null);
+  const [adding, setAdding] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const finish = useFinishWorkout();
@@ -153,6 +158,11 @@ export function WorkoutScreen() {
             }
             onEditWeight={() => setWeighing(exercise.id)}
             onSwap={() => setSwapping(card.slotId)}
+            onRemove={
+              card.added && !hasLoggedSet(active, exercise.id)
+                ? () => update(removeCard(active, card.slotId))
+                : undefined
+            }
             onSaveWeight={(weight) => {
               enqueueWeight(exercise.id, weight);
               flushWorkoutWeights(queryClient);
@@ -161,6 +171,9 @@ export function WorkoutScreen() {
         );
       })}
       {active.cards.length === 0 && <Text variant="muted">This routine has no exercises.</Text>}
+      <Button variant="outline" w="100%" onClick={() => setAdding(true)}>
+        Add exercise
+      </Button>
     </>
   );
 
@@ -215,6 +228,17 @@ export function WorkoutScreen() {
               onPick={(exerciseId) => {
                 update(swapExercise(active, swapped.slotId, exerciseId));
                 setSwapping(null);
+              }}
+            />
+          )}
+          {adding && plan.data && (
+            <AddSheet
+              plan={plan.data}
+              onToday={active.cards.map((card) => card.exerciseId)}
+              onClose={() => setAdding(false)}
+              onPick={(exerciseId) => {
+                update(addExercise(active, exerciseId));
+                setAdding(false);
               }}
             />
           )}

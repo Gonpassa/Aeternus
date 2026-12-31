@@ -258,6 +258,9 @@ The count shown after a logged set. It counts up from the set's saved time with 
 **Swap**:
 Using another Exercise from the library in place of one in a Workout, for today only. The plan page's Replace is the lasting change to a Slot.
 
+**Add (to a Workout)**:
+Putting an Exercise from the library on a Workout in progress, for today only, from the Add exercise button after the last card. The card joins at the bottom; the Routine and plan never change. The picker leaves out the Exercises already on today's cards, and Remove from today takes the card back until its first set is logged. The plan page's Add exercise is the lasting change.
+
 **Outbox**:
 The phone's localStorage queue of sets not yet saved. Each set carries an id the phone makes and the server keeps one row per id, so a resend is harmless; the queue is sent on open, when the phone is online and when the app comes back on screen.
 

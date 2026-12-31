@@ -39,6 +39,7 @@ const renderCard = (
     onEditSet?: () => void;
     onEditWeight?: () => void;
     onSaveWeight?: (weight: number) => void;
+    onRemove?: () => void;
     weights?: Record<number, number>;
   } = {},
 ) =>
@@ -51,6 +52,7 @@ const renderCard = (
       onEditSet={handlers.onEditSet ?? vi.fn()}
       onEditWeight={handlers.onEditWeight ?? vi.fn()}
       onSwap={vi.fn()}
+      onRemove={handlers.onRemove}
       onSaveWeight={handlers.onSaveWeight ?? vi.fn()}
     />,
   );
@@ -124,5 +126,17 @@ describe('ExerciseCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
     await userEvent.click(screen.getByRole('button', { name: 'Bench press set 2: empty' }));
     expect(onTap).toHaveBeenCalledWith(2, 'both');
+  });
+
+  // Intent (AETE-109): an exercise added for today can be taken back out, drawn only when the
+  // screen passes onRemove.
+  it('shows Remove from today only when given onRemove and calls it', async () => {
+    const onRemove = vi.fn();
+    const { unmount } = renderCard(bench, {});
+    expect(screen.queryByRole('button', { name: 'Remove from today' })).not.toBeInTheDocument();
+    unmount();
+    renderCard(bench, {}, { onRemove });
+    await userEvent.click(screen.getByRole('button', { name: 'Remove from today' }));
+    expect(onRemove).toHaveBeenCalledOnce();
   });
 });
