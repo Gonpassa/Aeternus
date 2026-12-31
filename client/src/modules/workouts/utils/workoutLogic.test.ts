@@ -273,6 +273,15 @@ describe('addExercise and removeCard', () => {
     expect(addExercise(gone, 10).cards.map((card) => card.slotId)).toEqual([1, -1, -3, -4]);
   });
 
+  it('ends a hold running on the removed card and keeps another exercise’s hold', () => {
+    const hold = { key: '7-1-both', startedAt: at(1).toISOString() };
+    const added = { ...addExercise(fresh(), 7), hold };
+    expect(removeCard(added, -1).hold).toBeNull();
+    expect(removeCard({ ...added, hold: { ...hold, key: '1-1-both' } }, -1).hold?.key).toBe(
+      '1-1-both',
+    );
+  });
+
   it('drops only the card with that slot id', () => {
     const removed = removeCard(addExercise(fresh(), 7), -1);
     expect(removed.cards).toEqual([{ slotId: 1, exerciseId: 1 }]);

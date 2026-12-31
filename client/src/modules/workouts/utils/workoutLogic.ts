@@ -133,10 +133,17 @@ export const swapExercise = (
   hold: null,
 });
 
-export const removeCard = (active: ActiveWorkout, slotId: number): ActiveWorkout => ({
-  ...active,
-  cards: active.cards.filter((card) => card.slotId !== slotId),
-});
+// A hold running on the removed card's exercise ends with it, as a swap ends it.
+export const removeCard = (active: ActiveWorkout, slotId: number): ActiveWorkout => {
+  const removed = active.cards.find((card) => card.slotId === slotId);
+  const holdIsRemoved =
+    removed !== undefined && active.hold?.key.startsWith(`${removed.exerciseId}-`);
+  return {
+    ...active,
+    cards: active.cards.filter((card) => card.slotId !== slotId),
+    hold: holdIsRemoved ? null : active.hold,
+  };
+};
 
 export const hasLoggedSet = (active: ActiveWorkout, exerciseId: number): boolean =>
   Object.keys(active.sets).some((key) => key.startsWith(`${exerciseId}-`));
